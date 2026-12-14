@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מסך הניהול של המשרד</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9ecea,#12171a);--ink:light-dark(#1d272c,#e7eeec);--muted:light-dark(#5c6a70,#9aa8ad);
+--plate:light-dark(#fff,#1d2529);--edge:light-dark(#cfd6d2,#33424a);--frame:light-dark(#2a353b,#0b0f11);
+--floor:light-dark(#b9a58a,#5a4a38);--floor-line:light-dark(#a8937a,#4c3e2f);--shade:light-dark(rgba(20,28,32,.3),rgba(0,0,0,.5));
+--ok:light-dark(#2f7d4f,#6fcf93);--ok-bg:light-dark(#e1f1e6,#183323);--part:light-dark(#9a6a12,#e7b75a);--part-bg:light-dark(#f7ecd4,#35290f);
+--new:light-dark(#2d5f8f,#7fb3e6);--new-bg:light-dark(#e0ebf6,#15283b);--bad:light-dark(#b03a48,#ec7684);--bad-bg:light-dark(#f8e1e4,#3a1a1f);
+--acc:light-dark(#2d5f8f,#7fb3e6);
+--display:"Secular One","Assistant",system-ui,sans-serif;--body:"Assistant",system-ui,"Segoe UI",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:0}
+.sub{color:var(--muted);margin:6px 0 0;max-width:64ch}
+.month{display:flex;align-items:center;gap:6px;background:var(--plate);border:1.5px solid var(--edge);border-radius:10px;padding:4px;box-shadow:0 2px 0 var(--shade)}
+.month b{font-family:var(--display);font-weight:400;font-size:22px;padding:0 10px;min-width:150px;text-align:center}
+button,select,input,textarea{font:inherit;color:inherit}
+.ib{width:44px;height:44px;border-radius:8px;border:0;background:transparent;font-size:20px;cursor:pointer}
+.ib:hover{background:var(--bg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.stat{background:var(--plate);border:1.5px solid var(--edge);border-radius:8px;padding:5px 12px;min-width:92px}
+.stat b{display:block;font-family:var(--display);font-weight:400;font-size:22px;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+.building{background:var(--frame);border-radius:10px;padding:10px;display:grid;gap:10px}
+.room{position:relative;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--rc) 18%,var(--bg) 82%);padding:58px 14px 42px}
+.room::after{content:"";position:absolute;inset:auto 0 0 0;height:28px;background:var(--floor);background-image:repeating-linear-gradient(90deg,transparent 0 46px,var(--floor-line) 46px 48px)}
+.sign{position:absolute;top:14px;right:14px;display:flex;gap:8px;align-items:center;background:var(--plate);border:1.5px solid var(--edge);border-radius:6px;padding:3px 10px 4px;font-weight:800;font-size:15px;box-shadow:0 2px 0 var(--shade)}
+.sign i{font-style:normal;color:var(--rc)}
+.lamp{position:absolute;top:0;left:50%;width:2px;height:16px;background:var(--frame)}
+.lamp::after{content:"";position:absolute;top:14px;left:-11px;width:24px;height:10px;border-radius:12px 12px 2px 2px;background:var(--rc)}
+.inner{position:relative;z-index:1}
+.card{background:var(--plate);border:1.5px solid var(--edge);border-radius:8px;box-shadow:0 2px 0 var(--shade)}
+form.add{display:grid;gap:10px;padding:12px}
+form.add label{display:grid;gap:3px;font-size:13px;font-weight:700;color:var(--muted)}
+.proj{max-width:360px}
+.lines{display:grid;gap:8px}
+.line{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,3fr) auto auto;gap:8px;align-items:end;padding:8px;border:1.5px dashed var(--edge);border-radius:8px}
+.line .n{font-family:var(--display);font-size:18px;color:var(--muted);align-self:center;text-align:center}
+.line .det{grid-column:2 / -1;display:none}
+.line.open .det{display:grid}
+.line .opts{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.addbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.tog{min-height:44px;border:1.5px solid var(--edge);background:var(--plate);border-radius:8px;padding:0 12px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.line.open .tog{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rm{width:44px;height:44px;border:0;background:transparent;font-size:20px;color:var(--muted);cursor:pointer;border-radius:8px}
+.rm:hover{background:var(--bg)}
+.edit{grid-column:2 / -1;display:grid;gap:6px}
+.edit .row{display:flex;gap:8px;flex-wrap:wrap}
+.dt{white-space:pre-wrap}
+.tokp{margin-bottom:10px}.tokp>div{padding:14px;display:grid;gap:6px}
+.log{grid-column:2 / -1;font-size:13.5px}.log summary{cursor:pointer;color:var(--muted);font-weight:700;min-height:32px;display:flex;align-items:center}
+.log ol{margin:4px 0 0;padding-inline-start:20px;display:grid;gap:4px}.log li b{font-weight:800}
+.foot{color:var(--muted);font-size:14px;margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.foot a{color:inherit}
+select,input[type=text],textarea{width:100%;min-height:44px;font-size:16px;background:var(--bg);border:1.5px solid var(--edge);border-radius:8px;padding:8px 10px}
+textarea{min-height:44px;resize:vertical}
+.chk{display:flex!important;align-items:center;gap:8px;grid-auto-flow:column;font-weight:600!important;color:var(--ink)!important}
+.chk input{width:20px;height:20px}
+.btn{min-height:44px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:800;padding:0 18px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--edge)}
+.btn.danger{background:var(--bad);color:#fff}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--edge);background:var(--plate);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{font-weight:600;opacity:.75;margin-right:4px}
+.tasks{display:grid;gap:8px}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;padding:10px 12px;align-items:start}
+.av{width:36px;height:36px;border-radius:50%;background:var(--wc);color:#fff;display:grid;place-items:center;font-weight:800}
+.tt{font-weight:800;font-size:16px;line-height:1.3}
+.tm{font-size:13px;color:var(--muted)}
+.res{grid-column:2 / -1;font-size:14px;background:var(--bg);border-radius:6px;padding:6px 10px;white-space:pre-wrap}
+.res b{font-size:12px;color:var(--muted);display:block}
+.side{display:grid;gap:6px;justify-items:end}
+.pill{display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:1px 10px;white-space:nowrap}
+.st-new{color:var(--new);background:var(--new-bg)}.st-work{color:var(--part);background:var(--part-bg)}.st-check{color:#6a4c93;background:color-mix(in srgb,#6a4c93 14%,var(--plate))}
+.st-done{color:var(--ok);background:var(--ok-bg)}.st-wait{color:var(--bad);background:var(--bad-bg)}.st-fail{color:var(--bad);background:var(--bad-bg)}.st-cancel{color:var(--muted);background:var(--bg)}
+.side select{min-height:36px;font-size:14px;padding:4px 8px;width:auto}
+.lnk{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;min-height:32px}
+.empty{padding:14px;color:var(--muted);font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-top:10px}
+.msg{padding:10px 14px;margin-bottom:10px;font-weight:700}
+dialog{border:1.5px solid var(--edge);border-radius:10px;background:var(--plate);color:var(--ink);padding:18px;max-width:420px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+@media(max-width:760px){.line{grid-template-columns:24px minmax(0,1fr) auto auto}.line label:has(.l-title){grid-column:2 / -1;grid-row:2}.line .tog{grid-row:1;grid-column:3}.line .rm{grid-row:1;grid-column:4}.task{grid-template-columns:auto minmax(0,1fr)}.side{grid-column:1 / -1;justify-items:start;grid-auto-flow:column;justify-content:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>מסך הניהול של המשרד</h1>
+      <p class="sub">משימות חודשיות לכל פרויקט. אתה כותב, מאיה מתחילה מיד בענן: העובד מבצע, עובד אחר בודק, כל צעד נרשם ביומן, ומאיה שולחת לך סיכום בוואטסאפ.</p>
+    </div>
+    <div class="month" role="group" aria-label="חודש">
+      <button class="ib" id="next" aria-label="החודש הבא" type="button">›</button>
+      <b id="mlabel">…</b>
+      <button class="ib" id="prev" aria-label="החודש הקודם" type="button">‹</button>
+    </div>
+  </header>
+
+  <form class="card tokp" id="tok-form"><div id="tok" hidden>
+    <b>חיבור למשרד</b>
+    <p class="tm" id="tok-msg"></p>
+    <p class="tm">המשימות נשמרות במאגר הפרטי של המשרד ב-GitHub. הדבק כאן את המפתח שיצרת (פעם אחת, הוא נשמר רק בדפדפן הזה).</p>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="tok-in" autocomplete="off" placeholder="github_pat_..." style="flex:1 1 260px"><button class="btn" type="submit">התחברות</button></div>
+  </div></form>
+  <div id="msg"></div>
+  <div class="stats" id="stats"></div>
+
+  <div class="building">
+    <section class="room" style="--rc:#3d4a52">
+      <div class="lamp"></div>
+      <div class="sign"><i>101</i>משימה חדשה</div>
+      <div class="inner">
+        <form class="add card" id="add">
+          <label class="proj">פרויקט<select id="f-project" required></select></label>
+          <div id="lines" class="lines"></div>
+          <div class="addbar">
+            <button class="btn ghost" type="button" id="more">+ עוד משימה לפרויקט הזה</button>
+            <button class="btn" type="submit" id="save">שמירת המשימות</button>
+          </div>
+        </form>
+        <div class="flow">
+          <span class="pill st-new">חדשה</span>›<span class="pill st-work">בעבודה</span>›<span class="pill st-check">בבדיקה</span>›<span class="pill st-done">בוצעה</span>
+          <span>· <span class="pill st-wait">מחכה לאישור שלך</span> כשהמשימה עולה כסף או יוצאת החוצה</span>
+        </div>
+      </div>
+    </section>
+    <div class="filters" id="filters" role="group" aria-label="סינון לפי פרויקט" style="margin:0;padding:4px 2px"></div>
+    <div id="rooms" style="display:grid;gap:10px"></div>
+  </div>
+  <p class="foot"><a href="https://github.com/nadavbunfed/mindmark-office/blob/main/mindmark/tasks/runs.md" target="_blank" rel="noopener">ריצות ועלויות</a> · <a href="https://github.com/nadavbunfed/mindmark-office/actions/workflows/office-tasks.yml" target="_blank" rel="noopener">מאיה עובדת עכשיו?</a> · <a href="https://github.com/nadavbunfed/mindmark-office/blob/main/mindmark/dashboard.md" target="_blank" rel="noopener">לוח המצב</a> · <button class="lnk" type="button" id="tok-out">התנתקות</button></p>
+</div>
+
+<dialog id="dlg">
+  <p id="dlg-text" style="margin-top:0;font-weight:700"></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn ghost" type="button" id="dlg-no">ביטול</button>
+    <button class="btn danger" type="button" id="dlg-yes">מחיקה</button>
+  </div>
+</dialog>
+
+<script>
+{
+let PROJECTS = [["office","המשרד (כללי)","#3d4a52"]]; // הרשימה המלאה נטענת מהמאגר הפרטי (mindmark/tasks/projects.json) אחרי החיבור
+const WORKERS = [
+  ["auto","מאיה תשייך","#5b6b73"],["מאיה","מנהלת המשרד","#5b6b73"],["אלון","קידום ו-SEO","#3f7d2e"],["שירה","כתיבת תוכן","#6a4c93"],
+  ["יונתן","ביקורת תוכן","#6a4c93"],["טל","עיצוב","#c0612b"],["עומר","בניית אתרים","#c0612b"],["דנה","בדיקות ומהירות","#b03a48"],
+  ["יעל","עדכוני גוגל","#1f7a7a"],["רון","מחקר נישות","#1f7a7a"],["מיכל","אתרי לידים ושוכרים","#2d5f8f"],["עידו","לקוחות הסוכנות","#2d5f8f"],
+  ["אבי","פיננסים","#a17a12"],["ליה","סושיאל","#b0467e"]
+];
+const ST = {new:["חדשה","st-new"],work:["בעבודה","st-work"],check:["בבדיקה","st-check"],done:["בוצעה","st-done"],wait:["מחכה לאישור שלך","st-wait"],pc:["מחכה למחשב","st-wait"],fail:["נתקעה","st-fail"],cancel:["בוטלה","st-cancel"]};
+const MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+let proj = Object.fromEntries(PROJECTS.map((p) => [p[0], p]));
+const work = Object.fromEntries(WORKERS.map((w) => [w[0], w]));
+const d0 = new Date();
+let month = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}`;
+try { const m = localStorage.getItem("mm-month"); if (m && /^\d{4}-\d{2}$/.test(m)) month = m; } catch {}
+let filter = "all";
+let tasks = [];
+let db = null;
+let unsub = null;
+// ---- GitHub: המשימות נשמרות במאגר הפרטי של המשרד, וכל שמירה מפעילה את מאיה בענן ----
+const REPO = "nadavbunfed/mindmark-office";
+const API = `https://api.github.com/repos/${REPO}/contents/mindmark/tasks`;
+let token = ""; try { token = localStorage.getItem("mm-gh-token") || ""; } catch {}
+const shas = {}; const cache = {};
+const b64 = (str) => { const b = new TextEncoder().encode(str); let x = ""; for (const c of b) x += String.fromCharCode(c); return btoa(x); };
+const gh = async (url, opt = {}) => {
+  const r = await fetch(url, { cache: "no-store", ...opt, headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opt.headers || {}) } });
+  if (r.status === 401) { showToken("המפתח לא תקף או שפג תוקפו. הדבק מפתח חדש."); throw new Error("401"); }
+  return r;
+};
+async function loadMonth() {
+  const r = await gh(`${API}/${month}?ref=main&t=${Date.now()}`);
+  if (r.status === 404) return [];
+  if (!r.ok) throw new Error("GitHub " + r.status);
+  const files = (await r.json()).filter((x) => x.name.endsWith(".json"));
+  const out = [];
+  await Promise.all(files.map(async (x) => {
+    const id = x.name.slice(0, -5); shas[id] = x.sha;
+    if (!cache[x.sha]) { const fr = await gh(`${API}/${month}/${x.name}?ref=main`, { headers: { Accept: "application/vnd.github.raw+json" } }); if (fr.ok) cache[x.sha] = await fr.json(); }
+    if (cache[x.sha]) out.push({ ...cache[x.sha], id });
+  }));
+  return out;
+}
+async function ghPut(t, sha, msg) {
+  const body = { message: msg, content: b64(JSON.stringify(t, null, 2) + "\n"), branch: "main" }; if (sha) body.sha = sha;
+  return gh(`${API}/${t.month}/${t.id}.json`, { method: "PUT", body: JSON.stringify(body) });
+}
+const KEYS = ["status", "title", "details", "worker", "repeat"];
+const LABEL = { status: "סטטוס", title: "נוסח המשימה", details: "פרטים", worker: "עובד", repeat: "חוזרת כל חודש" };
+async function saveTask(obj) {
+  const prev = tasks.find((x) => x.id === obj.id);
+  const iso = new Date().toISOString();
+  const patch = {}; for (const k of KEYS) if (!prev || prev[k] !== obj[k]) patch[k] = obj[k];
+  const what = !prev ? "נוספה במסך" : Object.keys(patch).map((k) => k === "status" ? `שינה סטטוס ל"${(ST[obj.status] || [obj.status])[0]}"` : `עדכן ${LABEL[k]}`).join(", ");
+  const apply = (base) => ({ ...base, ...patch, updated: iso, log: [...(base.log || []), { at: iso, who: "נדב", what }] });
+  let next = prev ? apply(prev) : { ...obj, log: [{ at: iso, who: "נדב", what }] };
+  let r = await ghPut(next, shas[obj.id], `נדב: ${what} – ${obj.title}`.slice(0, 120));
+  if (r.status === 409 || r.status === 422) {
+    const fr = await gh(`${API}/${obj.month}/${obj.id}.json?ref=main&t=${Date.now()}`);
+    if (fr.ok) { const j = await fr.json(); const fresh = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, "")), (c) => c.charCodeAt(0)))); next = apply(fresh); r = await ghPut(next, j.sha, `נדב: ${what}`); }
+  }
+  if (!r.ok) throw new Error("GitHub " + r.status);
+  const j = await r.json(); shas[obj.id] = j.content.sha; cache[j.content.sha] = next;
+  const i = tasks.findIndex((x) => x.id === obj.id); if (i >= 0) tasks[i] = next; else tasks.push(next);
+  render();
+}
+async function deleteTask(id) {
+  const t = tasks.find((x) => x.id === id); if (!t) return;
+  const r = await gh(`${API}/${t.month}/${id}.json`, { method: "DELETE", body: JSON.stringify({ message: `נדב: מחק משימה – ${t.title}`.slice(0, 120), sha: shas[id], branch: "main" }) });
+  if (!r.ok) throw new Error("GitHub " + r.status);
+  tasks = tasks.filter((x) => x.id !== id); render();
+}
+function showToken(msg) {
+  $("tok-msg").textContent = msg || ""; $("tok").hidden = false; $("tok-in").focus();
+}
+
+$("f-project").innerHTML = PROJECTS.map((p) => `<option value="${p[0]}">${esc(p[1])}</option>`).join("");
+const workerOpts = WORKERS.map((w) => `<option value="${w[0]}">${esc(w[0] === "auto" ? w[1] : `${w[0]} · ${w[1]}`)}</option>`).join("");
+let lineSeq = 0;
+function addLine(focus) {
+  const k = ++lineSeq;
+  const div = document.createElement("div");
+  div.className = "line";
+  div.innerHTML = `<span class="n"></span>
+    <label>עובד<select class="l-worker" id="lw${k}">${workerOpts}</select></label>
+    <label>המשימה<input type="text" class="l-title" id="lt${k}" placeholder="למשל: 4 מאמרים חדשים"></label>
+    <button class="tog" type="button" aria-expanded="false">+ פרטים</button>
+    <button class="rm" type="button" aria-label="הסרת השורה">✕</button>
+    <label class="det">פרטים למשימה הזו<textarea class="l-details" rows="3" placeholder="מה בדיוק, מה חשוב לך, קישורים, דוגמאות"></textarea></label>
+    <div class="opts"><label class="chk"><input type="checkbox" class="l-repeat"> חוזרת כל חודש</label></div>`;
+  $("lines").appendChild(div);
+  number();
+  if (focus) div.querySelector(".l-title").focus();
+}
+const number = () => [...$("lines").children].forEach((l, i, a) => { l.querySelector(".n").textContent = i + 1; l.querySelector(".rm").hidden = a.length === 1; });
+$("more").onclick = () => addLine(true);
+$("lines").addEventListener("click", (e) => {
+  const line = e.target.closest(".line"); if (!line) return;
+  if (e.target.closest(".tog")) { const o = line.classList.toggle("open"); e.target.closest(".tog").setAttribute("aria-expanded", o); e.target.closest(".tog").textContent = o ? "− פרטים" : "+ פרטים"; if (o) line.querySelector(".l-details").focus(); }
+  if (e.target.closest(".rm")) { line.remove(); number(); }
+});
+$("lines").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.classList.contains("l-title")) { e.preventDefault(); const line = e.target.closest(".line"); if (line === $("lines").lastElementChild && e.target.value.trim()) addLine(true); else line.nextElementSibling?.querySelector(".l-title").focus(); }
+});
+addLine(false);
+
+const say = (t, bad) => { $("msg").innerHTML = t ? `<div class="card msg" style="color:var(${bad ? "--bad" : "--ok"})">${esc(t)}</div>` : ""; };
+const shift = (n) => { let [y, m] = month.split("-").map(Number); m += n; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } month = `${y}-${String(m).padStart(2, "0")}`; try { localStorage.setItem("mm-month", month); } catch {} listen(); };
+$("prev").onclick = () => shift(-1);
+$("next").onclick = () => shift(1);
+
+function render() {
+  const ae = document.activeElement;
+  const keep = ae && ae.dataset && ae.dataset.f && ae.closest("[data-id]") ? [ae.closest("[data-id]").dataset.id, ae.dataset.f, ae.selectionStart] : null;
+  draw();
+  if (keep) { const el = document.querySelector(`[data-id="${CSS.escape(keep[0])}"] [data-f="${keep[1]}"]`); if (el) { el.focus(); try { el.setSelectionRange(keep[2], keep[2]); } catch {} } }
+}
+function draw() {
+  const [y, m] = month.split("-").map(Number);
+  $("mlabel").textContent = `${MONTHS[m - 1]} ${y}`;
+  const list = tasks.filter((t) => t.status !== "cancel" || filter !== "all");
+  const count = (k) => tasks.filter((t) => t.status === k).length;
+  $("stats").innerHTML = [["משימות החודש", tasks.length], ["בעבודה ובבדיקה", count("work") + count("check")], ["בוצעו", count("done")], ["מחכות לאישור שלך", count("wait")]]
+    .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  const used = PROJECTS.filter((p) => tasks.some((t) => t.project === p[0]));
+  $("filters").innerHTML = [`<button class="chip" type="button" data-f="all" aria-pressed="${filter === "all"}">הכול<small>${tasks.length}</small></button>`]
+    .concat(used.map((p) => `<button class="chip" type="button" data-f="${p[0]}" aria-pressed="${filter === p[0]}">${esc(p[1])}<small>${tasks.filter((t) => t.project === p[0]).length}</small></button>`)).join("");
+  const groups = PROJECTS.filter((p) => (filter === "all" || filter === p[0]) && list.some((t) => t.project === p[0]));
+  if (!groups.length) { $("rooms").innerHTML = `<section class="room" style="--rc:#5b6b73"><div class="lamp"></div><div class="sign"><i>—</i>אין משימות</div><div class="inner"><div class="card empty">אין עדיין משימות ל${MONTHS[m - 1]}. הוסף משימה למעלה.</div></div></section>`; return; }
+  $("rooms").innerHTML = groups.map((p, i) => {
+    const rows = list.filter((t) => t.project === p[0]).sort((a, b) => (a.created || "").localeCompare(b.created || ""));
+    return `<section class="room" style="--rc:${p[2]}"><div class="lamp"></div><div class="sign"><i>${102 + i}</i>${esc(p[1])}</div><div class="inner tasks">${rows.map(row).join("")}</div></section>`;
+  }).join("");
+}
+function row(t) {
+  const w = work[t.worker] || work.auto;
+  const s = ST[t.status] || ST.new;
+  return `<div class="card task" data-id="${esc(t.id)}" style="--wc:${w[2]}">
+    <span class="av" title="${esc(w[0])}">${esc(w[0] === "auto" ? "?" : w[0][0])}</span>
+    <div><div class="tt">${esc(t.title)}</div>
+      <div class="tm">${esc(w[0] === "auto" ? "מאיה תשייך לעובד" : `${w[0]} · ${w[1]}`)}${t.repeat ? " · חוזרת כל חודש" : ""}${t.reviewer ? ` · נבדק על ידי ${esc(t.reviewer)}` : ""}</div>
+      ${t.details && !editing.has(t.id) ? `<div class="tm dt" style="margin-top:3px">${esc(t.details)}</div>` : ""}</div>
+    <div class="side"><span class="pill ${s[1]}">${s[0]}</span>
+      <select aria-label="שינוי סטטוס" data-act="status">${Object.entries(ST).map(([k, v]) => `<option value="${k}"${k === t.status ? " selected" : ""}>${v[0]}</option>`).join("")}</select>
+      <button class="lnk" type="button" data-act="edit">${t.details ? "עריכת פרטים" : "+ הוספת פרטים"}</button>
+      <button class="lnk" type="button" data-act="del">מחיקה</button></div>
+    ${editing.has(t.id) ? `<div class="edit">
+      <label>המשימה<input type="text" data-f="title" value="${esc(drafts[t.id]?.title ?? t.title)}"></label>
+      <label>פרטים<textarea id="ed-${esc(t.id)}" data-f="details" rows="4" placeholder="מידע נוסף על המשימה הזו">${esc(drafts[t.id]?.details ?? t.details ?? "")}</textarea></label>
+      <div class="row"><button class="btn" type="button" data-act="savedet">שמירה</button><button class="btn ghost" type="button" data-act="cancel">ביטול</button></div>
+    </div>` : ""}
+    ${(t.log || []).length ? `<details class="log"><summary>יומן ובקרה (${t.log.length})</summary><ol>${t.log.map((l) => `<li><b>${esc(l.who)}</b> · ${esc(new Date(l.at).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }))}<br>${esc(l.what)}</li>`).join("")}</ol></details>` : ""}
+    ${t.result ? `<div class="res"><b>תוצאה${t.updated ? ` · ${esc(t.updated.slice(0, 10).split("-").reverse().join("."))}` : ""}</b>${esc(t.result)}</div>` : ""}
+  </div>`;
+}
+
+$("filters").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; render(); });
+$("rooms").addEventListener("change", async (e) => {
+  const sel = e.target.closest("[data-act=status]"); if (!sel || !db) return;
+  const id = sel.closest("[data-id]").dataset.id;
+  const t = tasks.find((x) => x.id === id); if (!t) return;
+  try { await saveTask({ ...t, status: sel.value }); } catch (err) { say("השינוי לא נשמר: " + (err?.message || err), true); }
+});
+let pendingDel = null;
+$("rooms").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act=del]"); if (!b) return;
+  pendingDel = b.closest("[data-id]").dataset.id;
+  const t = tasks.find((x) => x.id === pendingDel);
+  $("dlg-text").textContent = `למחוק את המשימה "${t?.title || ""}"?`;
+  $("dlg").showModal();
+});
+$("dlg-no").onclick = () => { pendingDel = null; $("dlg").close(); };
+$("dlg-yes").onclick = async () => { $("dlg").close(); if (!pendingDel || !db) return; try { await deleteTask(pendingDel); } catch (err) { say("המחיקה נכשלה: " + (err?.message || err), true); } pendingDel = null; };
+
+let saving = false;
+$("add").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (saving) return;
+  if (!db) { showToken("כדי לשמור, הדבק את המפתח של GitHub."); return; }
+  const lines = [...$("lines").children].map((l) => ({ l, title: l.querySelector(".l-title").value.trim(), worker: l.querySelector(".l-worker").value, details: l.querySelector(".l-details").value.trim(), repeat: l.querySelector(".l-repeat").checked })).filter((x) => x.title);
+  if (!lines.length) { say("כתוב לפחות משימה אחת.", true); $("lines").querySelector(".l-title").focus(); return; }
+  saving = true; $("save").disabled = true;
+  const project = $("f-project").value;
+  const base = Date.now();
+  let ok = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const x = lines[i];
+    const id = `${month}-${(base + i).toString(36)}`;
+    const now = new Date(base + i).toISOString();
+    try {
+      await saveTask({ id, month, project, worker: x.worker, title: x.title, details: x.details, repeat: x.repeat, status: "new", result: "", reviewer: "", created: now, updated: now });
+      x.l.remove(); ok++;
+    } catch (err) { say(`נשמרו ${ok} מתוך ${lines.length}. המשימה "${x.title}" לא נשמרה: ${err?.message || err}`, true); break; }
+  }
+  if (!$("lines").children.length) addLine(false);
+  number();
+  saving = false; $("save").disabled = false;
+  if (ok === lines.length) say((ok === 1 ? `המשימה נוספה ל${proj[project][1]}.` : `${ok} משימות נוספו ל${proj[project][1]}.`) + " מאיה מתחילה לעבוד תוך כדקה.");
+});
+
+// details editing on an existing task
+const editing = new Set();
+const drafts = {};
+$("rooms").addEventListener("click", async (e) => {
+  const card = e.target.closest("[data-id]"); if (!card) return;
+  const id = card.dataset.id;
+  const t = tasks.find((x) => x.id === id);
+  if (e.target.closest("[data-act=edit]")) { editing.add(id); drafts[id] = { title: t.title, details: t.details || "" }; render(); document.getElementById(`ed-${id}`)?.focus(); }
+  if (e.target.closest("[data-act=cancel]")) { editing.delete(id); delete drafts[id]; render(); }
+  if (e.target.closest("[data-act=savedet]")) {
+    const d = drafts[id]; if (!d || !d.title.trim() || !db) return;
+    try { await saveTask({ ...t, title: d.title.trim(), details: d.details.trim() }); editing.delete(id); delete drafts[id]; render(); }
+    catch (err) { say("הפרטים לא נשמרו: " + (err?.message || err), true); }
+  }
+});
+$("rooms").addEventListener("input", (e) => {
+  const card = e.target.closest("[data-id]"); if (!card || !drafts[card.dataset.id]) return;
+  if (e.target.dataset.f) drafts[card.dataset.id][e.target.dataset.f] = e.target.value;
+});
+
+let poll = null;
+async function refresh(quiet) {
+  if (!db) return;
+  try { const list = await loadMonth(); if (editing.size === 0 || !quiet) tasks = list; else tasks = list.map((x) => tasks.find((y) => y.id === x.id && editing.has(x.id)) || x); if (!quiet) say(""); render(); }
+  catch (err) { if (String(err?.message) !== "401") say("לא הצלחתי לקרוא את המשימות: " + (err?.message || err), true); }
+}
+function listen() {
+  tasks = []; render(); refresh(false);
+  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) refresh(true); }, 20000);
+}
+async function loadProjects() {
+  try {
+    const r = await gh(`${API}/projects.json?ref=main&t=${Date.now()}`, { headers: { Accept: "application/vnd.github.raw+json" } });
+    if (!r.ok) return;
+    const list = await r.json();
+    PROJECTS = list.map((p) => [p.id, p.name, p.color || "#5b6b73"]);
+    proj = Object.fromEntries(PROJECTS.map((p) => [p[0], p]));
+    const cur = $("f-project").value;
+    $("f-project").innerHTML = PROJECTS.map((p) => `<option value="${esc(p[0])}">${esc(p[1])}</option>`).join("");
+    if (proj[cur]) $("f-project").value = cur;
+    render();
+  } catch {}
+}
+function start() { db = token ? {} : null; if (!db) { showToken(""); render(); return; } $("tok").hidden = true; loadProjects(); listen(); }
+$("tok-form").addEventListener("submit", (e) => { e.preventDefault(); const v = $("tok-in").value.trim(); if (!v) return; token = v; try { localStorage.setItem("mm-gh-token", v); } catch {} $("tok-in").value = ""; start(); });
+$("tok-out").onclick = () => { token = ""; try { localStorage.removeItem("mm-gh-token"); } catch {} start(); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(true); });
+start();
+}
+</script>
+</body>
+</html>
