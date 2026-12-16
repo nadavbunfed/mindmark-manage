@@ -18,6 +18,7 @@
 --display:"Secular One","Assistant",system-ui,sans-serif;--body:"Assistant",system-ui,"Segoe UI",Arial,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden],.tokp:has(>[hidden]){display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:24px 16px 48px}
 header{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
@@ -92,6 +93,16 @@ textarea{min-height:44px;resize:vertical}
 .msg{padding:10px 14px;margin-bottom:10px;font-weight:700}
 dialog{border:1.5px solid var(--edge);border-radius:10px;background:var(--plate);color:var(--ink);padding:18px;max-width:420px}
 dialog::backdrop{background:rgba(0,0,0,.35)}
+.leads{padding:6px 12px 10px;overflow-x:auto}
+.leads table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.leads th,.leads td{padding:8px 6px;text-align:center;border-top:1px solid var(--edge)}
+.leads thead th{border-top:0;font-size:13px;color:var(--muted)}
+.leads th:first-child{text-align:start;font-weight:800;overflow-wrap:anywhere}
+.leads td b{font-family:var(--display);font-weight:400;font-size:18px}
+.leads .unk{color:var(--muted);font-size:13px}
+.leads tfoot th,.leads tfoot td{border-top:2px solid var(--ink);font-weight:800}
+.leads .tm{margin:8px 0 0}
+a.stat{text-decoration:none;color:inherit}
 @media(max-width:760px){.line{grid-template-columns:24px minmax(0,1fr) auto auto}.line label:has(.l-title){grid-column:2 / -1;grid-row:2}.line .tog{grid-row:1;grid-column:3}.line .rm{grid-row:1;grid-column:4}.task{grid-template-columns:auto minmax(0,1fr)}.side{grid-column:1 / -1;justify-items:start;grid-auto-flow:column;justify-content:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -140,6 +151,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     </section>
     <div class="filters" id="filters" role="group" aria-label="סינון לפי פרויקט" style="margin:0;padding:4px 2px"></div>
     <div id="rooms" style="display:grid;gap:10px"></div>
+    <div id="leads"></div>
   </div>
   <p class="foot"><a href="https://github.com/nadavbunfed/mindmark-office/blob/main/mindmark/tasks/runs.md" target="_blank" rel="noopener">ריצות ועלויות</a> · <a href="https://github.com/nadavbunfed/mindmark-office/actions/workflows/office-tasks.yml" target="_blank" rel="noopener">מאיה עובדת עכשיו?</a> · <a href="https://github.com/nadavbunfed/mindmark-office/blob/main/mindmark/dashboard.md" target="_blank" rel="noopener">לוח המצב</a> · <button class="lnk" type="button" id="tok-out">התנתקות</button></p>
 </div>
@@ -167,6 +179,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 let proj = Object.fromEntries(PROJECTS.map((p) => [p[0], p]));
 const work = Object.fromEntries(WORKERS.map((w) => [w[0], w]));
+let leads = null;
 const d0 = new Date();
 let month = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}`;
 try { const m = localStorage.getItem("mm-month"); if (m && /^\d{4}-\d{2}$/.test(m)) month = m; } catch {}
@@ -278,7 +291,7 @@ function draw() {
   const list = tasks.filter((t) => t.status !== "cancel" || filter !== "all");
   const count = (k) => tasks.filter((t) => t.status === k).length;
   $("stats").innerHTML = [["משימות החודש", tasks.length], ["בעבודה ובבדיקה", count("work") + count("check")], ["בוצעו", count("done")], ["מחכות לאישור שלך", count("wait")]]
-    .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+    .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("") + drawLeads(m);
   const used = PROJECTS.filter((p) => tasks.some((t) => t.project === p[0]));
   $("filters").innerHTML = [`<button class="chip" type="button" data-f="all" aria-pressed="${filter === "all"}">הכול<small>${tasks.length}</small></button>`]
     .concat(used.map((p) => `<button class="chip" type="button" data-f="${p[0]}" aria-pressed="${filter === p[0]}">${esc(p[1])}<small>${tasks.filter((t) => t.project === p[0]).length}</small></button>`)).join("");
@@ -288,6 +301,27 @@ function draw() {
     const rows = list.filter((t) => t.project === p[0]).sort((a, b) => (a.created || "").localeCompare(b.created || ""));
     return `<section class="room" style="--rc:${p[2]}"><div class="lamp"></div><div class="sign"><i>${102 + i}</i>${esc(p[1])}</div><div class="inner tasks">${rows.map(row).join("")}</div></section>`;
   }).join("");
+}
+// סיכום לידים לחודש שנבחר: טלפונים (מתקשרים שונים), טפסים וסך הכול לכל אתר. מחזיר את הריבוע לשורת הסיכום.
+function drawLeads(m) {
+  const box = $("leads"); if (!leads) { box.innerHTML = ""; return ""; }
+  const room = (html) => `<section class="room" id="leads-room" style="--rc:#2d5f8f"><div class="lamp"></div><div class="sign"><i>סיכום</i>לידים ב${MONTHS[m - 1]}</div><div class="inner"><div class="card leads">${html}</div></div></section>`;
+  const data = leads.months?.[month];
+  if (!data) { box.innerHTML = room(`<p class="tm">אין ספירה לחודש הזה. הספירה קיימת מחודש ${esc(Object.keys(leads.months || {}).sort()[0]?.split("-").reverse().join("/") || "—")}.</p>`); return ""; }
+  const unk = `<span class="unk">לא ידוע</span>`;
+  const rows = Object.entries(data).map(([s, c]) => ({ name: leads.names?.[s] || s, calls: c.calls == null ? null : c.callers, forms: c.forms }));
+  rows.sort((a, b) => ((b.calls || 0) + (b.forms || 0)) - ((a.calls || 0) + (a.forms || 0)));
+  for (const n of leads.untracked || []) rows.push({ name: n, calls: null, forms: null });
+  const total = (x) => x.calls == null && x.forms == null ? unk : `<b>${(x.calls || 0) + (x.forms || 0)}</b>${x.calls == null ? `<br><span class="unk">טפסים בלבד</span>` : x.forms == null ? `<br><span class="unk">טלפונים בלבד</span>` : ""}`;
+  const cell = (v) => v == null ? unk : v;
+  const sum = (k) => rows.reduce((a, x) => a + (x[k] || 0), 0);
+  const now = month === Object.keys(leads.months).sort().at(-1);
+  const upd = new Date(leads.updated);
+  box.innerHTML = room(`<table><thead><tr><th scope="col">אתר</th><th scope="col">טלפונים</th><th scope="col">טפסים</th><th scope="col">סך הכול</th></tr></thead>
+    <tbody>${rows.map((x) => `<tr><th scope="row">${esc(x.name)}</th><td>${cell(x.calls)}</td><td>${cell(x.forms)}</td><td>${total(x)}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">כל האתרים</th><td>${sum("calls")}</td><td>${sum("forms")}</td><td><b>${sum("calls") + sum("forms")}</b></td></tr></tfoot></table>
+    <p class="tm">${now ? `עד ${upd.toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}, מתעדכן כל בוקר. ` : ""}טלפונים: מי שהתקשר כמה פעמים נספר פעם אחת, גם אם לא נענה. טפסים: בלי סינון ספאם. וואטסאפ לא נספר.</p>`);
+  return `<a class="stat" href="#leads-room"><b>${sum("calls") + sum("forms")}</b><span>לידים ב${MONTHS[m - 1]}</span></a>`;
 }
 function row(t) {
   const w = work[t.worker] || work.auto;
@@ -398,10 +432,16 @@ async function loadProjects() {
     render();
   } catch {}
 }
-function start() { db = token ? {} : null; if (!db) { showToken(""); render(); return; } $("tok").hidden = true; loadProjects(); listen(); }
+async function loadLeads() {
+  try {
+    const r = await gh(`https://api.github.com/repos/${REPO}/contents/mindmark/leads/leads.json?ref=main&t=${Date.now()}`, { headers: { Accept: "application/vnd.github.raw+json" } });
+    if (r.ok) { leads = await r.json(); render(); }
+  } catch {}
+}
+function start() { db = token ? {} : null; if (!db) { leads = null; showToken(""); render(); return; } $("tok").hidden = true; loadProjects(); loadLeads(); listen(); }
 $("tok-form").addEventListener("submit", (e) => { e.preventDefault(); const v = $("tok-in").value.trim(); if (!v) return; token = v; try { localStorage.setItem("mm-gh-token", v); } catch {} $("tok-in").value = ""; start(); });
 $("tok-out").onclick = () => { token = ""; try { localStorage.removeItem("mm-gh-token"); } catch {} start(); };
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(true); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(true); loadLeads(); } });
 start();
 }
 </script>
