@@ -558,7 +558,18 @@ $("links").addEventListener("click", async (e) => {
 const CST = { proposed: ["הצעה", "st-new"], approved: ["בכתיבה", "st-work"], ask: ["שאלה אליך", "st-wait"], review: ["טיוטה מחכה לאישור שלך", "st-wait"], ready: ["אושר, בדרך לאתר", "st-work"], scheduled: ["מתוזמן", "st-check"], live: ["באוויר", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
 const CTYPES = ["מאמר", "עמוד שירות", "שיפור עמוד קיים"];
 let cont = null, contSha = null, contBusy = false, sites = [];
-const cpick = {}, drafts2 = {}, cadd = { slug: "", type: "מאמר", list: "", notes: "" }, cans = {};
+const cpick = {}, drafts2 = {}, cadd = { slug: "", type: "מאמר", list: "", notes: "" }, cans = {}, gopen = new Set(), gans = {};
+let gen = null;
+const gmsg = (g) => `היי${g.who && !/איכות/.test(g.who) ? ` ${g.who.split(" ")[0]}` : ""}, אני מכין תוכן חדש לאתר ${g.domain} ורוצה שיהיה כתוב בו מה שנכון אצלך. אפשר לענות בהודעה קולית, קצר ובמילים שלך. מה שלא רלוונטי, דלג.\n\n${g.questions.map((q, i) => `${i + 1}. ${q}`).join("\n\n")}`;
+async function loadGen() { try { const f = await getFile("mindmark/content/interviews/general.json"); if (f) { gen = JSON.parse(f.text); drawCont(); } } catch {} }
+function genRoom() {
+  const list = Object.entries(gen?.sites || {}).filter(([k]) => filter === "all" || filter === k); if (!list.length) return "";
+  return `<section class="room" style="--rc:#6a4c93"><div class="lamp"></div><div class="sign"><i>תכנים</i>שאלות כלליות, פעם אחת לכל אתר</div><div class="inner tasks">${list.map(([k, g]) => `<details class="card" data-gid="${esc(k)}"${gopen.has(k) ? " open" : ""}><summary style="cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><b>${esc(g.domain)}</b><span class="pill ${g.answers ? "st-done" : "st-new"}">${g.answers ? "נענה" : "עוד לא נענה"}</span></summary>
+    <ol style="margin:6px 0 10px;padding-inline-start:22px;display:grid;gap:6px">${g.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ol>
+    <button class="btn ghost" type="button" data-ct="gcopy">העתקת ההודעה לבעל המקצוע</button>
+    <label class="tm" style="display:block;margin-top:10px">התשובות שלו, במילים שלו<textarea rows="5" id="ga-${esc(k)}" data-ga="1">${esc(gans[k] ?? g.answers)}</textarea></label>
+    <button class="btn" type="button" data-ct="gsave">שמירת התשובות</button></details>`).join("")}</div></section>`;
+}
 const contRows = () => (cont?.sites || []).flatMap((s) => s.rows.map((r) => ({ ...r, site: s })));
 // שירה צריכה פרט מבעל המקצוע לפני שהיא כותבת את התוכן הזה
 const asks = (r) => r.status === "approved" && !!r.wait && !r.file;
@@ -566,6 +577,7 @@ const contStat = () => { const c = (k) => contRows().filter((r) => r.status === 
 const hdate = (d) => d ? d.split("-").reverse().map(Number).slice(0, 2).join(".") : "בלי תאריך";
 async function loadSites() {
   try { const f = await getFile("mindmark/security/sites.json"); sites = JSON.parse(f.text).filter((s) => proj[s.slug]).map((s) => ({ slug: s.slug, domain: new URL(s.url).host.replace(/^www\./, "") })); cadd.slug ||= sites[0]?.slug || ""; drawCont(); } catch {}
+  loadGen();
 }
 async function loadCont(reset) {
   if (!db || contBusy) return;
@@ -600,7 +612,7 @@ function drawCont() {
     <label class="w">רשימת מאמרים או מילות מפתח, אחת בכל שורה<textarea rows="4" id="ca-list" data-a="list">${esc(cadd.list)}</textarea></label>
     <label class="w">הערות חשובות לכתיבה (לכל הרשימה)<textarea rows="2" id="ca-notes" data-a="notes">${esc(cadd.notes)}</textarea></label></div>
     <div class="lkbar" style="padding:0"><span class="tm">מה שמוסיפים כאן מאושר לכתיבה. לאתר זה עולה רק אחרי שתאשר את הטיוטה.</span><button class="btn" type="button" data-ct="add">שליחה לשירה</button></div></div></div></section>` : "";
-  box.innerHTML = add + shown.map((s) => `<section class="room" style="--rc:${(proj[s.slug] || [])[2] || "#6a4c93"}"><div class="lamp"></div><div class="sign"><i>תכנים</i>${esc(s.domain)}</div><div class="inner tasks">${s.note ? `<p class="card msg tm" style="margin:0">${esc(s.note)}</p>` : ""}${[...s.rows].sort((a, b) => (a.date || "9").localeCompare(b.date || "9")).map(contCard).join("")}</div></section>`).join("") +
+  box.innerHTML = add + genRoom() + shown.map((s) => `<section class="room" style="--rc:${(proj[s.slug] || [])[2] || "#6a4c93"}"><div class="lamp"></div><div class="sign"><i>תכנים</i>${esc(s.domain)}</div><div class="inner tasks">${s.note ? `<p class="card msg tm" style="margin:0">${esc(s.note)}</p>` : ""}${[...s.rows].sort((a, b) => (a.date || "9").localeCompare(b.date || "9")).map(contCard).join("")}</div></section>`).join("") +
     (contRows().some((r) => r.status === "proposed") ? `<div class="card lkbar"><span class="tm">סימון הוא אישור לכתוב. לאתר זה עולה רק אחרי שתאשר את הטיוטה.</span><button class="btn" type="button" data-ct="save"${n ? "" : " disabled"}>שמירת הבחירות${n ? ` (${n})` : ""}</button></div>` : "");
 }
 function contCard(r) {
@@ -634,7 +646,9 @@ function mdHtml(md) {
     return `<p>${inl(p).replace(/\n/g, "<br>")}</p>`;
   }).join("");
 }
+$("contents").addEventListener("toggle", (e) => { const k = e.target.dataset?.gid; if (k) e.target.open ? gopen.add(k) : gopen.delete(k); }, true);
 $("contents").addEventListener("input", (e) => {
+  if (e.target.dataset.ga) { gans[e.target.closest("[data-gid]").dataset.gid] = e.target.value; return; }
   if (e.target.dataset.a) { cadd[e.target.dataset.a] = e.target.value; return; }
   const c = e.target.closest("[data-cid]"); if (!c) return; const id = c.dataset.cid;
   if (e.target.dataset.an) { cans[id] = e.target.value; return; }
@@ -650,6 +664,8 @@ $("contents").addEventListener("input", (e) => {
 $("contents").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-ct]"); if (!b || !db || contBusy) return;
   const act = b.dataset.ct, id = b.closest("[data-cid]")?.dataset.cid, r = id && contRows().find((x) => x.id === id), d = drafts2[id];
+  const gk = b.closest("[data-gid]")?.dataset.gid;
+  if (act === "gcopy") { const t = gmsg(gen.sites[gk]); try { await navigator.clipboard.writeText(t); b.textContent = "ההודעה הועתקה. אפשר להדביק בוואטסאפ"; } catch { prompt("העתק את ההודעה:", t); } return; }
   if (act === "close") { delete drafts2[id]; drawCont(); return; }
   if (act === "edit") { d.edit = true; drawCont(); $(`dr-${id}`)?.focus(); return; }
   contBusy = true; b.disabled = true; const iso = new Date().toISOString();
@@ -664,6 +680,12 @@ $("contents").addEventListener("click", async (e) => {
         delete drafts2[id];
       } else d.edit = false;
       say(act === "ok" ? "הטיוטה אושרה. עומר מכין את ההעלאה." : "התיקונים נשמרו."); if (act === "ok") refresh(true);
+    }
+    if (act === "gsave") {
+      const a = (gans[gk] ?? gen.sites[gk].answers).trim(); if (!a) throw new Error("אין עדיין תשובות לשמור");
+      const f = await getFile("mindmark/content/interviews/general.json"), data = JSON.parse(f.text), g = data.sites[gk];
+      g.answers = a; g.answered = iso; await putFile("mindmark/content/interviews/general.json", JSON.stringify(data, null, 2) + "\n", f.sha, `נדב: תשובות כלליות – ${g.domain}`);
+      gen = data; delete gans[gk]; say(`התשובות של ${g.domain} נשמרו. שירה תשתמש בהן רק איפה שהמאמר צריך.`);
     }
     if (act === "answer") {
       const a = (cans[id] || "").trim(); if (!a) throw new Error("כתוב תשובה, או \"לכתוב בלי\"");
