@@ -126,6 +126,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 a.stat{text-decoration:none;color:inherit}
 @media(max-width:760px){.line{grid-template-columns:24px minmax(0,1fr) auto auto}.line label:has(.l-title){grid-column:2 / -1;grid-row:2}.line .tog{grid-row:1;grid-column:3}.line .rm{grid-row:1;grid-column:4}.task{grid-template-columns:auto minmax(0,1fr)}.side{grid-column:1 / -1;justify-items:start;grid-auto-flow:column;justify-content:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.read figure{margin:14px 0}.read img{display:block;max-width:100%;height:auto;border-radius:8px}
 </style>
 </head>
 <body>
@@ -554,12 +555,14 @@ $("links").addEventListener("click", async (e) => {
   linkBusy = false; render(); drawLinks();
 });
 // ---- תכנים: הקובץ mindmark/content/<חודש>.json, שורה לכל תוכן. נדב מסמן, מוסיף רשימה משלו, כותב הערות, קורא טיוטות ומאשר ----
-const CST = { proposed: ["הצעה", "st-new"], approved: ["בכתיבה", "st-work"], review: ["טיוטה מחכה לאישור שלך", "st-wait"], ready: ["אושר, בדרך לאתר", "st-work"], scheduled: ["מתוזמן", "st-check"], live: ["באוויר", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
+const CST = { proposed: ["הצעה", "st-new"], approved: ["בכתיבה", "st-work"], ask: ["שאלה אליך", "st-wait"], review: ["טיוטה מחכה לאישור שלך", "st-wait"], ready: ["אושר, בדרך לאתר", "st-work"], scheduled: ["מתוזמן", "st-check"], live: ["באוויר", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
 const CTYPES = ["מאמר", "עמוד שירות", "שיפור עמוד קיים"];
 let cont = null, contSha = null, contBusy = false, sites = [];
-const cpick = {}, drafts2 = {}, cadd = { slug: "", type: "מאמר", list: "", notes: "" };
+const cpick = {}, drafts2 = {}, cadd = { slug: "", type: "מאמר", list: "", notes: "" }, cans = {};
 const contRows = () => (cont?.sites || []).flatMap((s) => s.rows.map((r) => ({ ...r, site: s })));
-const contStat = () => { const c = (k) => contRows().filter((r) => r.status === k).length, a = c("review"), n = c("proposed"); return (a ? `<a class="stat" href="#contents"><b>${a}</b><span>טיוטות לאישור שלך</span></a>` : "") + (n ? `<a class="stat" href="#contents"><b>${n}</b><span>הצעות תוכן</span></a>` : ""); };
+// שירה צריכה פרט מבעל המקצוע לפני שהיא כותבת את התוכן הזה
+const asks = (r) => r.status === "approved" && !!r.wait && !r.file;
+const contStat = () => { const c = (k) => contRows().filter((r) => r.status === k).length, a = c("review"), n = c("proposed"), q = contRows().filter(asks).length; return (q ? `<a class="stat" href="#contents"><b>${q}</b><span>שאלות של שירה</span></a>` : "") + (a ? `<a class="stat" href="#contents"><b>${a}</b><span>טיוטות לאישור שלך</span></a>` : "") + (n ? `<a class="stat" href="#contents"><b>${n}</b><span>הצעות תוכן</span></a>` : ""); };
 const hdate = (d) => d ? d.split("-").reverse().map(Number).slice(0, 2).join(".") : "בלי תאריך";
 async function loadSites() {
   try { const f = await getFile("mindmark/security/sites.json"); sites = JSON.parse(f.text).filter((s) => proj[s.slug]).map((s) => ({ slug: s.slug, domain: new URL(s.url).host.replace(/^www\./, "") })); cadd.slug ||= sites[0]?.slug || ""; drawCont(); } catch {}
@@ -601,9 +604,9 @@ function drawCont() {
     (contRows().some((r) => r.status === "proposed") ? `<div class="card lkbar"><span class="tm">סימון הוא אישור לכתוב. לאתר זה עולה רק אחרי שתאשר את הטיוטה.</span><button class="btn" type="button" data-ct="save"${n ? "" : " disabled"}>שמירת הבחירות${n ? ` (${n})` : ""}</button></div>` : "");
 }
 function contCard(r) {
-  const st = CST[r.status] || CST.proposed, p = cpick[r.id] || {}, d = drafts2[r.id], v = (k) => esc(p[k] ?? r[k] ?? "");
+  const st = CST[asks(r) ? "ask" : r.status] || CST.proposed, p = cpick[r.id] || {}, d = drafts2[r.id], v = (k) => esc(p[k] ?? r[k] ?? "");
   const meta = `${esc(r.type)}${r.kw ? ` · הביטוי: ${esc(r.kw)}` : ""}${r.volume != null ? ` · ${Number(r.volume).toLocaleString("he-IL")} חיפושים בחודש` : ""}${r.by ? ` · הציע: ${esc(r.by)}` : ""}`;
-  const miss = r.wait ? `<div class="miss">חסר: ${esc(r.wait)}</div>` : "";
+  const miss = asks(r) ? `<div class="miss" style="white-space:pre-line">שירה שואלת: ${esc(r.wait)}</div><label class="tm" style="display:block">התשובה של בעל המקצוע, במילים שלו. אין תשובה? כתוב "לכתוב בלי"<textarea rows="3" id="an-${esc(r.id)}" data-an="1">${esc(cans[r.id] || "")}</textarea></label><button class="btn" type="button" data-ct="answer">שליחת התשובה לשירה</button>` : r.wait ? `<div class="miss">חסר: ${esc(r.wait)}</div>` : "";
   if (r.status === "proposed") {
     const id = (k) => `ct-${esc(r.id)}-${k}`;
     return `<div class="card lk${p.on ? " on" : ""}" data-cid="${esc(r.id)}"><div class="lkh"><label><input type="checkbox" id="${id("on")}" data-k="on"${p.on ? " checked" : ""}><span><span class="tt">${esc(r.topic)}</span> ${r.rec ? `<span class="pill st-done">מומלץ</span>` : ""}<br><span class="tm">${meta}</span></span></label><span class="pill ${st[1]}">${st[0]}</span></div>
@@ -621,6 +624,8 @@ const BODY = /(<!--\s*body:start\s*-->)([\s\S]*?)(<!--\s*body:end\s*-->)/;
 function mdHtml(md) {
   const inl = (t) => esc(t).replace(/\[([^\]]+)\]\(((?:https?:|\/)[^)\s]+)\)/g, "<u>$1</u>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   return md.replace(/<!--[\s\S]*?-->/g, "").trim().split(/\n{2,}/).map((p) => {
+    const im = p.trim().match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+    if (im) return /^https:\/\//.test(im[2]) ? `<figure><img src="${esc(im[2])}" alt="${esc(im[1])}" loading="lazy"></figure>` : /^(sites|clients)\/[\w./-]+\.(webp|png|jpe?g)$/.test(im[2]) ? `<figure><img data-img="${esc(im[2])}" alt="${esc(im[1])}"></figure>` : "";
     const h = p.match(/^(#{1,4}) ([^\n]+)\n?([\s\S]*)$/); if (h) return `<h${h[1].length}>${inl(h[2])}</h${h[1].length}>${h[3].trim() ? `<p>${inl(h[3])}</p>` : ""}`;
     const l = p.trim().split("\n");
     if (l.length > 1 && l.every((x) => /^\|.*\|\s*$/.test(x))) return `<table>${l.filter((x) => !/^\|[\s:|-]+\|\s*$/.test(x)).map((x, i) => `<tr>${x.trim().slice(1, -1).split("|").map((c) => i ? `<td>${inl(c.trim())}</td>` : `<th>${inl(c.trim())}</th>`).join("")}</tr>`).join("")}</table>`;
@@ -632,6 +637,7 @@ function mdHtml(md) {
 $("contents").addEventListener("input", (e) => {
   if (e.target.dataset.a) { cadd[e.target.dataset.a] = e.target.value; return; }
   const c = e.target.closest("[data-cid]"); if (!c) return; const id = c.dataset.cid;
+  if (e.target.dataset.an) { cans[id] = e.target.value; return; }
   if (e.target.dataset.dr) { drafts2[id].body = e.target.value; return; }
   const k = e.target.dataset.k; if (!k) return;
   const r = contRows().find((x) => x.id === id), p = (cpick[id] ??= {});
@@ -659,6 +665,12 @@ $("contents").addEventListener("click", async (e) => {
       } else d.edit = false;
       say(act === "ok" ? "הטיוטה אושרה. עומר מכין את ההעלאה." : "התיקונים נשמרו."); if (act === "ok") refresh(true);
     }
+    if (act === "answer") {
+      const a = (cans[id] || "").trim(); if (!a) throw new Error("כתוב תשובה, או \"לכתוב בלי\"");
+      await saveCont((t) => { const x = t.sites.flatMap((s) => s.rows).find((y) => y.id === id); (x.answers ||= []).push({ q: x.wait, a, at: iso }); x.wait = ""; x.updated = iso; }, `נדב: ענה לשירה – ${r.topic}`.slice(0, 120));
+      delete cans[id]; await contTask(r.site.slug, "שירה", "content", `לכתוב אחרי תשובה: ${r.topic}`, [r], "ענה במסך על השאלה של שירה. אישור לכתוב, לא לפרסם", 0);
+      say("התשובה נשמרה. שירה מתחילה לכתוב."); refresh(true);
+    }
     if (act === "save") {
       const want = JSON.parse(JSON.stringify(cpick)), F = ["topic", "kw", "date", "notes"];
       if (contRows().some((x) => want[x.id]?.on && !(want[x.id].topic ?? x.topic).trim())) throw new Error("חסר נושא באחת השורות שסימנת");
@@ -682,6 +694,16 @@ $("contents").addEventListener("click", async (e) => {
   } catch (err) { say("לא נשמר: " + (err?.message || err), true); $("msg").scrollIntoView({ block: "center" }); }
   contBusy = false; render(); drawCont();
 });
+// איור מהמאגר הפרטי: נטען עם המפתח, ונשמר בזיכרון של הדף
+const pics = {};
+async function fillPics() {
+  for (const im of document.querySelectorAll("#contents img[data-img]:not([src])")) {
+    const p = im.dataset.img;
+    try { pics[p] ||= gh(`${LAPI}${encodeURI(p)}?ref=main`, { headers: { Accept: "application/vnd.github.raw+json" } }).then(async (x) => { if (!x.ok) throw new Error(x.status); return URL.createObjectURL(new Blob([await x.arrayBuffer()], { type: p.endsWith("png") ? "image/png" : p.endsWith("webp") ? "image/webp" : "image/jpeg" })); }); im.src = await pics[p]; }
+    catch { delete pics[p]; im.replaceWith(Object.assign(document.createElement("p"), { className: "miss", textContent: "האיור עוד לא נשמר: " + im.alt })); }
+  }
+}
+new MutationObserver(fillPics).observe($("contents"), { childList: true, subtree: true });
 function wordFile(r, md) {
   const inl = (t) => esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   const html = md.trim().split(/\n{2,}/).map((p) => { const h = p.match(/^(#{1,3}) (.+)$/s); if (h) return `<h${h[1].length}>${inl(h[2])}</h${h[1].length}>`; if (/^[-*] /.test(p)) return `<ul>${p.split("\n").map((l) => `<li>${inl(l.replace(/^[-*] /, ""))}</li>`).join("")}</ul>`; return `<p>${inl(p).replace(/\n/g, "<br>")}</p>`; }).join("");
