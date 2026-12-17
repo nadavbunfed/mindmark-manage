@@ -105,7 +105,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .lkbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px}
 .art textarea{min-height:340px;line-height:1.7}
 .art{display:grid;gap:8px}.art .row{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:760px){.lkf{grid-template-columns:1fr}}
+.ct{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;align-items:start}
+.ct .d{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct .more{grid-column:2 / -1}
+.ct a{color:inherit;overflow-wrap:anywhere}
+.miss{color:var(--bad);font-weight:700}
+.read{background:var(--bg);border-radius:8px;padding:12px 16px;line-height:1.75;max-height:70vh;overflow:auto}
+.read h1,.read h2,.read h3{line-height:1.3;margin:1em 0 .3em}.read table{border-collapse:collapse;width:100%}.read td,.read th{border:1px solid var(--edge);padding:6px 8px;text-align:start}
+.lkf select{min-height:44px}
+@media(max-width:760px){.lkf{grid-template-columns:1fr}.ct{grid-template-columns:minmax(0,1fr) auto}.ct .tt{grid-column:1 / -1;grid-row:2}.ct .more{grid-column:1 / -1}}
 .leads{padding:6px 12px 10px;overflow-x:auto}
 .leads table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .leads th,.leads td{padding:8px 6px;text-align:center;border-top:1px solid var(--edge)}
@@ -164,6 +172,7 @@ a.stat{text-decoration:none;color:inherit}
     </section>
     <div class="filters" id="filters" role="group" aria-label="סינון לפי פרויקט" style="margin:0;padding:4px 2px"></div>
     <div id="rooms" style="display:grid;gap:10px"></div>
+    <div id="contents" style="display:grid;gap:10px"></div>
     <div id="links" style="display:grid;gap:10px"></div>
     <div id="leads"></div>
   </div>
@@ -305,8 +314,8 @@ function draw() {
   const list = tasks.filter((t) => t.status !== "cancel" || filter !== "all");
   const count = (k) => tasks.filter((t) => t.status === k).length;
   $("stats").innerHTML = [["משימות החודש", tasks.length], ["בעבודה ובבדיקה", count("work") + count("check")], ["בוצעו", count("done")], ["מחכות לאישור שלך", count("wait")]]
-    .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("") + linkStat() + drawLeads(m);
-  const used = PROJECTS.filter((p) => tasks.some((t) => t.project === p[0]));
+    .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("") + contStat() + linkStat() + drawLeads(m);
+  const used = PROJECTS.filter((p) => tasks.some((t) => t.project === p[0]) || (cont?.sites || []).some((s) => s.slug === p[0]));
   $("filters").innerHTML = [`<button class="chip" type="button" data-f="all" aria-pressed="${filter === "all"}">הכול<small>${tasks.length}</small></button>`]
     .concat(used.map((p) => `<button class="chip" type="button" data-f="${p[0]}" aria-pressed="${filter === p[0]}">${esc(p[1])}<small>${tasks.filter((t) => t.project === p[0]).length}</small></button>`)).join("");
   const groups = PROJECTS.filter((p) => (filter === "all" || filter === p[0]) && list.some((t) => t.project === p[0]));
@@ -359,7 +368,7 @@ function row(t) {
   </div>`;
 }
 
-$("filters").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; render(); });
+$("filters").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; render(); drawCont(); });
 $("rooms").addEventListener("change", async (e) => {
   const sel = e.target.closest("[data-act=status]"); if (!sel || !db) return;
   const id = sel.closest("[data-id]").dataset.id;
@@ -430,8 +439,8 @@ async function refresh(quiet) {
   catch (err) { if (String(err?.message) !== "401") say("לא הצלחתי לקרוא את המשימות: " + (err?.message || err), true); }
 }
 function listen() {
-  tasks = []; render(); refresh(false); loadLinks(true);
-  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) { refresh(true); loadLinks(); } }, 20000);
+  tasks = []; render(); refresh(false); loadLinks(true); loadCont(true);
+  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) { refresh(true); loadLinks(); loadCont(); } }, 20000);
 }
 async function loadProjects() {
   try {
@@ -544,6 +553,135 @@ $("links").addEventListener("click", async (e) => {
   } catch (err) { say("לא נשמר: " + (err?.message || err), true); $("msg").scrollIntoView({ block: "center" }); }
   linkBusy = false; render(); drawLinks();
 });
+// ---- תכנים: הקובץ mindmark/content/<חודש>.json, שורה לכל תוכן. נדב מסמן, מוסיף רשימה משלו, כותב הערות, קורא טיוטות ומאשר ----
+const CST = { proposed: ["הצעה", "st-new"], approved: ["בכתיבה", "st-work"], review: ["טיוטה מחכה לאישור שלך", "st-wait"], ready: ["אושר, בדרך לאתר", "st-work"], scheduled: ["מתוזמן", "st-check"], live: ["באוויר", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
+const CTYPES = ["מאמר", "עמוד שירות", "שיפור עמוד קיים"];
+let cont = null, contSha = null, contBusy = false, sites = [];
+const cpick = {}, drafts2 = {}, cadd = { slug: "", type: "מאמר", list: "", notes: "" };
+const contRows = () => (cont?.sites || []).flatMap((s) => s.rows.map((r) => ({ ...r, site: s })));
+const contStat = () => { const c = (k) => contRows().filter((r) => r.status === k).length, a = c("review"), n = c("proposed"); return (a ? `<a class="stat" href="#contents"><b>${a}</b><span>טיוטות לאישור שלך</span></a>` : "") + (n ? `<a class="stat" href="#contents"><b>${n}</b><span>הצעות תוכן</span></a>` : ""); };
+const hdate = (d) => d ? d.split("-").reverse().map(Number).slice(0, 2).join(".") : "בלי תאריך";
+async function loadSites() {
+  try { const f = await getFile("mindmark/security/sites.json"); sites = JSON.parse(f.text).filter((s) => proj[s.slug]).map((s) => ({ slug: s.slug, domain: new URL(s.url).host.replace(/^www\./, "") })); cadd.slug ||= sites[0]?.slug || ""; drawCont(); } catch {}
+}
+async function loadCont(reset) {
+  if (!db || contBusy) return;
+  if (reset) { cont = null; contSha = null; for (const k in cpick) delete cpick[k]; for (const k in drafts2) delete drafts2[k]; drawCont(); }
+  const m = month;
+  try {
+    const f = await getFile(`mindmark/content/${m}.json`);
+    if (m !== month || contBusy || (f?.sha || null) === contSha) return;
+    if (!reset && $("contents").contains(document.activeElement)) return; // לא מרעננים באמצע הקלדה
+    cont = f ? JSON.parse(f.text) : null; contSha = f?.sha || null; render(); drawCont();
+  } catch (err) { if (reset && String(err?.message) !== "401") say("לא הצלחתי לקרוא את התכנים: " + (err?.message || err), true); }
+}
+async function saveCont(change, message) {
+  for (let i = 0; ; i++) {
+    const f = await getFile(`mindmark/content/${month}.json`), data = f ? JSON.parse(f.text) : { month, sites: [] };
+    change(data);
+    try { contSha = await putFile(`mindmark/content/${month}.json`, JSON.stringify(data, null, 2) + "\n", f?.sha, message); cont = data; return; }
+    catch (e) { if (i >= 2 || ![409, 422].includes(e.status)) throw e; }
+  }
+}
+async function contTask(slug, worker, kind, title, rows, what, i) {
+  const now = new Date(), iso = now.toISOString(), cm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const t = { id: `${cm}-ct${(Date.now() + i).toString(36)}`, month: cm, project: slug, worker, kind, title: title.slice(0, 160), details: `mindmark/content/${month}.json, השורות: ${rows.map((x) => x.id).join(", ")}`, repeat: false, status: "new", result: "", reviewer: "", created: iso, updated: iso, log: [{ at: iso, who: "נדב", what }] };
+  const x = await ghPut(t, null, `נדב: ${title}`.slice(0, 120)); if (!x.ok) throw new Error(`הבחירה נשמרה, אבל המשימה לא נפתחה (GitHub ${x.status})`);
+}
+function drawCont() {
+  const box = $("contents"); if (!db) { box.innerHTML = ""; return; }
+  const opt = (a, v) => a.map((x) => `<option value="${esc(x[0])}"${x[0] === v ? " selected" : ""}>${esc(x[1])}</option>`).join("");
+  const n = Object.keys(cpick).length, shown = (cont?.sites || []).filter((s) => filter === "all" || filter === s.slug);
+  const add = sites.length ? `<section class="room" style="--rc:#6a4c93"><div class="lamp"></div><div class="sign"><i>תכנים</i>הוספת תכנים לחודש הזה</div><div class="inner"><div class="card lk" id="cadd">
+    <div class="lkf"><label>לאיזה אתר<select id="ca-slug" data-a="slug">${opt(sites.map((s) => [s.slug, s.domain]), cadd.slug)}</select></label><label>סוג התוכן<select id="ca-type" data-a="type">${opt(CTYPES.map((t) => [t, t]), cadd.type)}</select></label>
+    <label class="w">רשימת מאמרים או מילות מפתח, אחת בכל שורה<textarea rows="4" id="ca-list" data-a="list">${esc(cadd.list)}</textarea></label>
+    <label class="w">הערות חשובות לכתיבה (לכל הרשימה)<textarea rows="2" id="ca-notes" data-a="notes">${esc(cadd.notes)}</textarea></label></div>
+    <div class="lkbar" style="padding:0"><span class="tm">מה שמוסיפים כאן מאושר לכתיבה. לאתר זה עולה רק אחרי שתאשר את הטיוטה.</span><button class="btn" type="button" data-ct="add">שליחה לשירה</button></div></div></div></section>` : "";
+  box.innerHTML = add + shown.map((s) => `<section class="room" style="--rc:${(proj[s.slug] || [])[2] || "#6a4c93"}"><div class="lamp"></div><div class="sign"><i>תכנים</i>${esc(s.domain)}</div><div class="inner tasks">${s.note ? `<p class="card msg tm" style="margin:0">${esc(s.note)}</p>` : ""}${[...s.rows].sort((a, b) => (a.date || "9").localeCompare(b.date || "9")).map(contCard).join("")}</div></section>`).join("") +
+    (contRows().some((r) => r.status === "proposed") ? `<div class="card lkbar"><span class="tm">סימון הוא אישור לכתוב. לאתר זה עולה רק אחרי שתאשר את הטיוטה.</span><button class="btn" type="button" data-ct="save"${n ? "" : " disabled"}>שמירת הבחירות${n ? ` (${n})` : ""}</button></div>` : "");
+}
+function contCard(r) {
+  const st = CST[r.status] || CST.proposed, p = cpick[r.id] || {}, d = drafts2[r.id], v = (k) => esc(p[k] ?? r[k] ?? "");
+  const meta = `${esc(r.type)}${r.kw ? ` · הביטוי: ${esc(r.kw)}` : ""}${r.volume != null ? ` · ${Number(r.volume).toLocaleString("he-IL")} חיפושים בחודש` : ""}${r.by ? ` · הציע: ${esc(r.by)}` : ""}`;
+  const miss = r.wait ? `<div class="miss">חסר: ${esc(r.wait)}</div>` : "";
+  if (r.status === "proposed") {
+    const id = (k) => `ct-${esc(r.id)}-${k}`;
+    return `<div class="card lk${p.on ? " on" : ""}" data-cid="${esc(r.id)}"><div class="lkh"><label><input type="checkbox" id="${id("on")}" data-k="on"${p.on ? " checked" : ""}><span><span class="tt">${esc(r.topic)}</span> ${r.rec ? `<span class="pill st-done">מומלץ</span>` : ""}<br><span class="tm">${meta}</span></span></label><span class="pill ${st[1]}">${st[0]}</span></div>
+      ${r.why ? `<div class="tm">${esc(r.why)}</div>` : ""}${r.url ? `<div class="tm"><a href="${esc(r.url)}" target="_blank" rel="noopener">העמוד הקיים</a></div>` : ""}${miss}
+      <div class="lkf"><label class="w">הנושא<input type="text" id="${id("topic")}" data-k="topic" value="${v("topic")}"></label><label>הביטוי<input type="text" id="${id("kw")}" data-k="kw" value="${v("kw")}"></label><label>תאריך פרסום<input type="date" id="${id("date")}" data-k="date" value="${v("date")}" style="min-height:44px;font-size:16px;background:var(--bg);border:1.5px solid var(--edge);border-radius:8px;padding:8px 10px"></label>
+      <label class="w">הערות חשובות לכתיבה<textarea rows="3" id="${id("notes")}" data-k="notes">${v("notes")}</textarea></label></div></div>`;
+  }
+  const url = r.url && !/^https?:/.test(r.url) ? `https://${contRows().find((x) => x.id === r.id)?.site.domain}${r.url}` : r.url;
+  return `<div class="card ct" data-cid="${esc(r.id)}"><span class="d">${hdate(r.date)}</span><span class="tt">${esc(r.topic)}</span><span class="pill ${st[1]}">${st[0]}</span>
+    <div class="more tm">${meta}${r.notes ? `<div class="dt">${esc(r.notes)}</div>` : ""}${miss}${r.status === "live" && url ? `<div><a href="${esc(url)}" target="_blank" rel="noopener">לעמוד באתר</a></div>` : ""}</div>
+    ${r.file && r.status !== "live" ? `<div class="more art">${d ? `${d.edit ? `<label class="tm" for="dr-${esc(r.id)}">הטיוטה. אפשר לתקן כאן</label><textarea id="dr-${esc(r.id)}" data-dr="1">${esc(d.body)}</textarea>` : `<div class="read">${mdHtml(d.body)}</div>`}<div class="row">${r.status === "review" ? `<button class="btn" type="button" data-ct="ok">אישור הטיוטה</button>` : ""}<button class="btn ghost" type="button" data-ct="${d.edit ? "savedr" : "edit"}">${d.edit ? "שמירת התיקונים" : "תיקון הטקסט"}</button><button class="lnk" type="button" data-ct="close">סגירה</button></div>` : `<div><button class="btn ghost" type="button" data-ct="open">קריאת הטיוטה</button></div>`}</div>` : ""}</div>`;
+}
+// הטיוטה כמו שהגולש יקרא אותה: בלי טבלת הראש ובלי ההערות הפנימיות
+const BODY = /(<!--\s*body:start\s*-->)([\s\S]*?)(<!--\s*body:end\s*-->)/;
+function mdHtml(md) {
+  const inl = (t) => esc(t).replace(/\[([^\]]+)\]\(((?:https?:|\/)[^)\s]+)\)/g, "<u>$1</u>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  return md.replace(/<!--[\s\S]*?-->/g, "").trim().split(/\n{2,}/).map((p) => {
+    const h = p.match(/^(#{1,4}) ([^\n]+)\n?([\s\S]*)$/); if (h) return `<h${h[1].length}>${inl(h[2])}</h${h[1].length}>${h[3].trim() ? `<p>${inl(h[3])}</p>` : ""}`;
+    const l = p.trim().split("\n");
+    if (l.length > 1 && l.every((x) => /^\|.*\|\s*$/.test(x))) return `<table>${l.filter((x) => !/^\|[\s:|-]+\|\s*$/.test(x)).map((x, i) => `<tr>${x.trim().slice(1, -1).split("|").map((c) => i ? `<td>${inl(c.trim())}</td>` : `<th>${inl(c.trim())}</th>`).join("")}</tr>`).join("")}</table>`;
+    if (l.every((x) => /^[-*] /.test(x))) return `<ul>${l.map((x) => `<li>${inl(x.slice(2))}</li>`).join("")}</ul>`;
+    if (l.every((x) => /^\d+\. /.test(x))) return `<ol>${l.map((x) => `<li>${inl(x.replace(/^\d+\. /, ""))}</li>`).join("")}</ol>`;
+    return `<p>${inl(p).replace(/\n/g, "<br>")}</p>`;
+  }).join("");
+}
+$("contents").addEventListener("input", (e) => {
+  if (e.target.dataset.a) { cadd[e.target.dataset.a] = e.target.value; return; }
+  const c = e.target.closest("[data-cid]"); if (!c) return; const id = c.dataset.cid;
+  if (e.target.dataset.dr) { drafts2[id].body = e.target.value; return; }
+  const k = e.target.dataset.k; if (!k) return;
+  const r = contRows().find((x) => x.id === id), p = (cpick[id] ??= {});
+  p[k] = k === "on" ? e.target.checked : e.target.value;
+  if (k === "on" ? !p.on : p[k] === (r[k] ?? "")) delete p[k];
+  if (!Object.keys(p).length) delete cpick[id];
+  c.classList.toggle("on", !!cpick[id]?.on);
+  const n = Object.keys(cpick).length, b = document.querySelector("[data-ct=save]"); b.disabled = !n; b.textContent = "שמירת הבחירות" + (n ? ` (${n})` : "");
+});
+$("contents").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-ct]"); if (!b || !db || contBusy) return;
+  const act = b.dataset.ct, id = b.closest("[data-cid]")?.dataset.cid, r = id && contRows().find((x) => x.id === id), d = drafts2[id];
+  if (act === "close") { delete drafts2[id]; drawCont(); return; }
+  if (act === "edit") { d.edit = true; drawCont(); $(`dr-${id}`)?.focus(); return; }
+  contBusy = true; b.disabled = true; const iso = new Date().toISOString();
+  try {
+    if (act === "open") { const f = await getFile(r.file); if (!f) throw new Error("הטיוטה לא נמצאה"); drafts2[id] = { full: f.text, body: (f.text.match(BODY)?.[2] ?? f.text).trim(), sha: f.sha, edit: false }; }
+    if (act === "savedr" || act === "ok") {
+      const full = BODY.test(d.full) ? d.full.replace(BODY, (_, a, x, z) => `${a}\n\n${d.body.trim()}\n\n${z}`) : d.body;
+      if (d.edit) { d.sha = await putFile(r.file, full, d.sha, `נדב: תיקן טיוטה – ${r.topic}`.slice(0, 120)); d.full = full; }
+      if (act === "ok") {
+        await saveCont((t) => { const x = t.sites.flatMap((s) => s.rows).find((y) => y.id === id); x.status = "ready"; x.approvedDraft = iso; x.updated = iso; }, `נדב: אישר טיוטה – ${r.topic}`.slice(0, 120));
+        await contTask(r.site.slug, "עומר", "content-up", `להעלות ולתזמן: ${r.topic}`, [r], `אישר את הטיוטה במסך${r.date ? `, לפרסום ב-${hdate(r.date)}` : ""}`, 0);
+        delete drafts2[id];
+      } else d.edit = false;
+      say(act === "ok" ? "הטיוטה אושרה. עומר מכין את ההעלאה." : "התיקונים נשמרו."); if (act === "ok") refresh(true);
+    }
+    if (act === "save") {
+      const want = JSON.parse(JSON.stringify(cpick)), F = ["topic", "kw", "date", "notes"];
+      if (contRows().some((x) => want[x.id]?.on && !(want[x.id].topic ?? x.topic).trim())) throw new Error("חסר נושא באחת השורות שסימנת");
+      await saveCont((t) => { for (const s of t.sites) for (const x of s.rows) { const w = want[x.id]; if (!w || x.status !== "proposed") continue; for (const k of F) if (w[k] != null) x[k] = w[k].trim(); if (w.on) { x.status = "approved"; x.approved = iso; } x.updated = iso; } }, "נדב: סימן תכנים במסך");
+      for (const k in want) delete cpick[k];
+      let n = 0, i = 0;
+      for (const s of cont.sites) { const rows = s.rows.filter((x) => want[x.id]?.on && x.status === "approved"); if (!rows.length) continue; n += rows.length; await contTask(s.slug, "שירה", "content", `לכתוב ${rows.length} תכנים ל-${s.domain}`, rows, `סימן במסך ${rows.length} תכנים. אישור לכתוב, לא לפרסם`, i++); }
+      say(n ? `${n} תכנים אושרו. שירה מתחילה לכתוב, והטיוטות יחכו כאן לאישור שלך.` : "השינויים נשמרו."); refresh(true);
+    }
+    if (act === "add") {
+      const site = sites.find((s) => s.slug === cadd.slug), list = [...new Set(cadd.list.split("\n").map((x) => x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean))];
+      if (!site || !list.length) throw new Error("כתוב לפחות נושא או ביטוי אחד");
+      if (list.length > 40) throw new Error("עד 40 שורות בפעם אחת");
+      let added = [];
+      await saveCont((t) => { added = []; let s = t.sites.find((x) => x.slug === site.slug); if (!s) t.sites.push(s = { slug: site.slug, domain: site.domain, note: "", rows: [] });
+        for (const topic of list) { if (s.rows.some((x) => x.topic === topic && x.status !== "rejected")) continue; const num = Math.max(0, ...s.rows.map((x) => x.n || 0)) + 1, row = { id: `c${month.replace("-", "")}-${site.slug}-${num}`, n: num, type: cadd.type, topic, kw: "", volume: null, url: "", date: "", notes: cadd.notes.trim(), why: "", rec: false, by: "נדב", status: "approved", approved: iso, wait: "", file: null, post: null, updated: iso }; s.rows.push(row); added.push(row); } }, `נדב: הוסיף תכנים – ${site.domain}`);
+      if (!added.length) throw new Error("כל השורות כבר ברשימה");
+      await contTask(site.slug, "שירה", "content", `לכתוב ${added.length} תכנים ל-${site.domain}`, added, `הוסיף במסך ${added.length} תכנים. אישור לכתוב, לא לפרסם`, 0);
+      cadd.list = ""; cadd.notes = ""; say(`${added.length} תכנים נוספו ל-${site.domain}. אלון בודק שהם לא קיימים כבר באתר, ושירה כותבת.`); refresh(true);
+    }
+  } catch (err) { say("לא נשמר: " + (err?.message || err), true); $("msg").scrollIntoView({ block: "center" }); }
+  contBusy = false; render(); drawCont();
+});
 function wordFile(r, md) {
   const inl = (t) => esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   const html = md.trim().split(/\n{2,}/).map((p) => { const h = p.match(/^(#{1,3}) (.+)$/s); if (h) return `<h${h[1].length}>${inl(h[2])}</h${h[1].length}>`; if (/^[-*] /.test(p)) return `<ul>${p.split("\n").map((l) => `<li>${inl(l.replace(/^[-*] /, ""))}</li>`).join("")}</ul>`; return `<p>${inl(p).replace(/\n/g, "<br>")}</p>`; }).join("");
@@ -557,7 +695,7 @@ async function loadLeads() {
     if (r.ok) { leads = await r.json(); render(); }
   } catch {}
 }
-function start() { db = token ? {} : null; if (!db) { leads = null; links = null; drawLinks(); showToken(""); render(); return; } $("tok").hidden = true; loadProjects(); loadLeads(); listen(); }
+function start() { db = token ? {} : null; if (!db) { leads = null; links = null; cont = null; sites = []; drawLinks(); drawCont(); showToken(""); render(); return; } $("tok").hidden = true; loadProjects().then(loadSites); loadLeads(); listen(); }
 $("tok-form").addEventListener("submit", (e) => { e.preventDefault(); const v = $("tok-in").value.trim(); if (!v) return; token = v; try { localStorage.setItem("mm-gh-token", v); } catch {} $("tok-in").value = ""; start(); });
 $("tok-out").onclick = () => { token = ""; try { localStorage.removeItem("mm-gh-token"); } catch {} start(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(true); loadLeads(); } });
