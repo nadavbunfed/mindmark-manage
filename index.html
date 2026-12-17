@@ -180,6 +180,7 @@ body[data-tab]:not([data-tab=home]) .t-home,body:not([data-tab=home]) #home,body
 .sch{width:100%;border-collapse:collapse;font-size:13px;background:var(--plate);border-radius:8px}.sch td,.sch th{border-bottom:1px solid var(--edge);padding:6px 8px;text-align:start;vertical-align:top}
 @media(max-width:760px){.tabs .tl:has(+ .ts){display:none}.tabs .ts{display:inline}.tabs button{font-size:12px}.ckg{grid-template-columns:1fr 1fr}.sch{font-size:12px}}
 @media(max-width:760px){.hbar{flex-wrap:nowrap;overflow-x:auto}.hgrid{grid-template-columns:1fr 1fr;gap:6px}.hcard{padding:10px;gap:4px}.hcard h3{font-size:14.5px}.hcard .big{font-size:18px}.hcard .tm{font-size:12.5px}}
+@media(max-width:760px){.filters,.hbar,.sitebar{flex-wrap:wrap!important;overflow:visible!important;gap:5px}.filters .chip,.hbar .chip,.sitebar .chip{flex:0 1 auto;min-height:32px;padding:3px 10px;font-size:13px}}
 body[data-tab]:not([data-tab=tasks]) #filters{display:none}
 body:not([data-tab=opt]) #opt,body:not([data-tab=contents]) #contents,body:not([data-tab=social]) #social,body:not([data-tab=links]) #links,body:not([data-tab=leads]) #leads,body:not([data-tab=security]) #security{display:none!important}
 #contents:empty::before,#social:empty::before,#links:empty::before,#leads:empty::before,#security:empty::before{content:"אין כאן כרגע משהו שמחכה לך.";display:block;padding:18px 12px;color:#cfd6d2;font-weight:700}
@@ -416,11 +417,11 @@ function draw() {
   const count = (k) => tasks.filter((t) => t.status === k).length;
   $("stats").innerHTML = [["משימות החודש", tasks.length], ["בעבודה ובבדיקה", count("work") + count("check")], ["בוצעו", count("done")], ["מחכות לאישור שלך", count("wait")]]
     .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("") + contStat() + linkStat() + drawLeads(m);
-  const used = PROJECTS.filter((p) => tasks.some((t) => t.project === p[0]) || (cont?.sites || []).some((s) => s.slug === p[0]));
+  const used = [...PROJECTS];
   const wt = (ts) => { const n = ts.filter((t) => t.status === "wait").length; return n ? `<b class="wt" title="מחכות לאישור שלך">${n}</b>` : ""; };
   if (filter !== "all" && !used.some((p) => p[0] === filter)) used.push(proj[filter] || [filter, filter]);
   $("filters").innerHTML = [`<button class="chip" type="button" data-f="all" aria-pressed="${filter === "all"}">כל הפרויקטים<small>${tasks.length}</small>${wt(tasks)}</button>`]
-    .concat(used.map((p) => { const ts = tasks.filter((t) => t.project === p[0]); return `<button class="chip" type="button" data-f="${p[0]}" aria-pressed="${filter === p[0]}">${esc(p[1])}<small>${ts.length}</small>${wt(ts)}</button>`; })).join("");
+    .concat(used.map((p) => { const ts = tasks.filter((t) => t.project === p[0]); return `<button class="chip" type="button" data-f="${p[0]}" aria-pressed="${filter === p[0]}">${esc(p[1])}${ts.length ? `<small>${ts.length}</small>` : ""}${wt(ts)}</button>`; })).join("");
   const groups = PROJECTS.filter((p) => (filter === "all" || filter === p[0]) && list.some((t) => t.project === p[0]));
   if (!groups.length) { $("rooms").innerHTML = `<section class="room" style="--rc:#5b6b73"><div class="lamp"></div><div class="sign"><i>—</i>אין משימות</div><div class="inner"><div class="card empty">אין עדיין משימות ל${MONTHS[m - 1]}. הוסף משימה למעלה.</div></div></section>`; return; }
   $("rooms").innerHTML = groups.map((p, i) => {
@@ -1232,7 +1233,7 @@ function drawHome(force) {
   const box = $("home"); if (!box) return;
   if (!db) { if (homeHtml) box.innerHTML = homeHtml = ""; return; }
   const [y, mm] = month.split("-").map(Number), M = MONTHS[mm - 1];
-  const list = PROJECTS.filter((p) => tasks.some((t) => t.project === p[0]) || sites.some((x) => x.slug === p[0]));
+  const list = [...PROJECTS];
   const models = Object.fromEntries(list.map((p) => [p[0], projModel(p[0])]));
   const hn = (k) => k ? `<span class="hn" title="מחכה לך">${k}</span>` : "";
   const bar = `<div class="hbar" role="group" aria-label="בחירת פרויקט"><button type="button" class="chip" data-pj="all" aria-pressed="${filter === "all"}">כל הפרויקטים${hn(Object.values(models).reduce((a, x) => a + x.wait.length, 0))}</button>${list.map((p) => `<button type="button" class="chip" data-pj="${esc(p[0])}" aria-pressed="${filter === p[0]}">${esc(p[1])}${hn(models[p[0]].wait.length)}</button>`).join("")}</div>`;
