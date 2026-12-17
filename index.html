@@ -169,6 +169,10 @@ body[data-tab]:not([data-tab=home]) .t-home,body:not([data-tab=home]) #home,body
 .hh{margin:6px 2px 0;font-size:15px;font-weight:800}
 .gh{all:unset;cursor:pointer;font-weight:800;font-size:13.5px;padding:6px 2px 0;opacity:.85}.gh[disabled]{cursor:default}
 .tabs .ts{display:none}
+.hsoc{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;background:var(--plate);border:1.5px solid var(--edge);border-radius:8px}
+.hsoc img{width:84px;height:84px;object-fit:cover;border-radius:6px;cursor:pointer;background:var(--edge)}
+.hsoc p{margin:4px 0;font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.hsoc .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .task.flash{outline:3px solid #c58a12;outline-offset:2px}
 .hrec{display:grid;gap:6px}.hrec .tm{font-size:12.5px}
 .ckg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
@@ -955,7 +959,10 @@ function drawSocial() {
     <div class="card" style="padding:10px 12px">${wait.length} מחכים לאישור שלך · ${autoGo.length} יעלו אוטומטית · ${ahead.length} אושרו ומחכים לזמן שלהם · ${done} פורסמו${wait.length > 1 ? ` · <button class="btn" data-sa="approve-all">לאשר את כל ${wait.length}</button>` : ""}</div>
     ${[...wait, ...autoGo, ...ahead].sort((a, b) => a.at.localeCompare(b.at)).map(card).join("")}
     ${soc.pages.length ? `<details class="card" style="padding:10px 12px"${Object.values(soc.auto).some(Boolean) ? " open" : ""}><summary style="cursor:pointer;font-weight:800;min-height:36px">העלאה אוטומטית לפי אתר · ${soc.pages.filter((x) => isAuto(x.slug)).length} מתוך ${soc.pages.length} פועלות</summary><p class="tm">באתר שבו היא פועלת, פוסט של ליה עולה לבד בזמן שלו, בלי אישור שלך, אם הוא חיכה כאן לפחות 24 שעות. אפשר לעצור כל פוסט בכפתור "לא לפרסם". באתר שבו היא כבויה, כל פוסט מחכה לאישור שלך.</p><div style="display:grid;gap:6px">${soc.pages.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--edge);padding-top:6px"><b>${esc(x.name)}</b><button class="btn${isAuto(x.slug) ? "" : " ghost"}" type="button" data-sauto="${esc(x.slug)}" aria-pressed="${isAuto(x.slug)}" aria-label="העלאה אוטומטית ל${esc(x.name)}" style="white-space:nowrap;min-width:96px;flex:0 0 auto">${isAuto(x.slug) ? "פועלת" : "כבויה"}</button></div>`).join("")}</div></details>` : ""}</div></section>`;
-  for (const im of $("social").querySelectorAll("img[data-simg]")) {
+  loadPics($("social"));
+}
+function loadPics(root) {
+  for (const im of root.querySelectorAll("img[data-simg]")) {
     const p = im.dataset.simg;
     (pics[p] ||= gh(`${LAPI}${encodeURI(p)}?ref=main`, { headers: { Accept: "application/vnd.github.raw+json" } }).then(async (x) => { if (!x.ok) throw new Error(x.status); return URL.createObjectURL(new Blob([await x.arrayBuffer()], { type: p.endsWith("png") ? "image/png" : "image/jpeg" })); }))
       .then((u) => { im.src = u; }, () => { delete pics[p]; im.replaceWith(Object.assign(document.createElement("p"), { className: "miss", textContent: "התמונה חסרה במאגר" })); });
@@ -1275,6 +1282,12 @@ function drawHome(force) {
     const recBox = !x.isSite ? "" : `<details class="card fx" id="hrec"${recOpen ? " open" : ""}><summary><span>המלצות מהמחקר ל${M}: ${rc.length} מאמרים ותכנים · ${rl.length} קישורים וכתבות יח"צ</span><span class="pill ${rc.length || rl.length ? "sv-or" : "st-new"}">${rc.length || rl.length ? "לפתוח" : "אין חדש"}</span></summary><div style="margin-top:8px">${rc.length || rl.length ? `<div class="hgrid">
       <div class="hrec">${rc.length ? rc.slice(0, 6).map((r) => `<button type="button" class="hi" data-go="contents"><span>${esc(r.topic)}<br><span class="tm">${esc(r.type || "")}${r.kw ? ` · ${esc(r.kw)}` : ""}${r.volume ? ` · ${Number(r.volume).toLocaleString("he-IL")} חיפושים` : ""}</span></span><span class="go">תכנים ›</span></button>`).join("") + (rc.length > 6 ? `<button type="button" class="hi" data-go="contents"><span>ועוד ${rc.length - 6} נושאים</span><span class="go">תכנים ›</span></button>` : "") : `<span class="tm">אין המלצות תוכן חדשות. אלון מגיש אותן ב-1 לחודש, לפי מחקר מילות המפתח ו-Search Console.</span>`}</div>
       <div class="hrec">${rl.length ? rl.slice(0, 6).map((r) => `<button type="button" class="hi" data-go="links"><span><bdi dir="ltr">${esc(r.domain)}</bdi>${r.rec ? " · מומלץ" : ""}<br><span class="tm">${r.dr == null ? "חוזק לא ידוע" : `חוזק ${esc(r.dr)}`}${r.topic ? ` · ${esc(r.topic)}` : ""}</span></span><span class="go">קישורים ›</span></button>`).join("") + (rl.length > 6 ? `<button type="button" class="hi" data-go="links"><span>ועוד ${rl.length - 6} אתרים</span><span class="go">קישורים ›</span></button>` : "") : `<span class="tm">אין המלצות קישורים חדשות. אלון מגיש אותן ב-1 לחודש, לפי מחקר הקישורים של המתחרים.</span>`}</div></div>` : `<span class="tm">אין המלצות חדשות לפרויקט הזה בחודש הזה. אלון מגיש המלצות למאמרים ולקישורים ב-1 לכל חודש, מתוך מחקר מילות המפתח, Search Console ומחקר הקישורים של המתחרים.</span>`}</div></details>`;
+    const sst = (q) => soc.posted.has(q.id) ? ["פורסם", "st-done"] : q.status === "approved" ? ["אושר, מתוזמן", "st-check"] : q.status === "proposed" ? (isAuto(q.slug) ? ["יעלה אוטומטית", "st-work"] : ["מחכה לאישור שלך", "st-wait"]) : [q.status === "rejected" ? "לא לפרסם" : esc(q.status || ""), "st-new"];
+    const posts = [...x.P].sort((a, b) => (a.at || "").localeCompare(b.at || ""));
+    const socBox = !(x.isSite || posts.length) ? "" : `<h3 class="hh">סושיאל ב${M}${posts.length ? ` (${posts.length})` : ""}</h3><div class="hlist">${posts.length ? posts.map((q) => { const st = sst(q); return `<div class="hsoc"><img data-simg="${esc(q.image)}" data-sprev="${esc(q.path)}" alt="${esc(q.page || q.slug)} – תצוגה מקדימה" title="איך זה ייראה בעמוד"><div>
+        <div class="row"><b>${q.platform === "instagram" ? "אינסטגרם" : "פייסבוק"}${q.kind === "story" ? " · סטורי" : ""} · ${esc(socWhen(q.at))}</b><span class="pill ${st[1]}">${st[0]}</span></div>
+        <p>${esc(q.caption || "")}</p>
+        <div class="row"><button type="button" class="lnk" data-sprev="${esc(q.path)}">👁 איך זה ייראה</button>${q.status === "proposed" && !isAuto(q.slug) ? `<button type="button" class="lnk" data-go="social">לאישור בלשונית סושיאל ›</button>` : ""}</div></div></div>`; }).join("") : `<span class="tm">אין פוסטים לפרויקט הזה בחודש הזה. ליה מכינה לוח פוסטים לכל חודש עד ה-26 בחודש שלפניו.</span>`}</div>`;
     const sec = (title, inner, empty) => `<h3 class="hh">${title}</h3><div class="hlist">${inner || `<span class="tm">${empty}</span>`}</div>`;
     html = bar + room("סקירה", `${esc(p[1])} · ${M} ${y}`, p[2], `${x.T.length ? `<div class="tm">${d} מתוך ${x.T.length} משימות החודש בוצעו</div>${prog(d, x.T.length)}` : ""}
       ${sec(`מחכה לך${x.wait.length ? ` (${x.wait.length})` : ""}`, x.wait.map(([t, go, id]) => item(t, go, id)).join(""), "שום דבר לא מחכה לך בפרויקט הזה.")}
@@ -1282,15 +1295,17 @@ function drawHome(force) {
       ${recBox}
       <h3 class="hh">מצב לפי תחום</h3>
       <div class="hgrid">${tiles.join("")}</div>
+      ${socBox}
       ${sec("בעבודה עכשיו", now, "אף עובד לא עובד כרגע על הפרויקט הזה.")}
       ${next ? sec("הבאות בתור", next, "") : ""}
       ${sec("בוצע החודש", done, "עוד לא הושלם כלום החודש.")}`);
   }
   if (!force && html === homeHtml) return;
-  homeHtml = html; box.innerHTML = html;
+  homeHtml = html; box.innerHTML = html; loadPics(box);
 }
 $("home").addEventListener("click", (e) => {
   const pj = e.target.closest("[data-pj]"); if (pj) { setProj(pj.dataset.pj); return; }
+  const pv = e.target.closest("[data-sprev]"); if (pv) { socPreview(pv.dataset.sprev); return; }
   const tid = e.target.closest("[data-tid]"); if (tid) { openTask(tid.dataset.tid); return; }
   if (e.target.closest("[data-goplan]")) { $("plan").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   const go = e.target.closest("[data-go]"); if (go) setTab(go.dataset.go);
