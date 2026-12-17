@@ -74,7 +74,7 @@ textarea{min-height:44px;resize:vertical}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
 .chip{border:1.5px solid var(--edge);background:var(--plate);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700;font-size:14px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip small{font-weight:600;opacity:.75;margin-right:4px}
+.chip small{font-weight:600;opacity:.75;margin-right:4px}.chip b.wt{margin-inline-start:6px;background:var(--bad);color:#fff;border-radius:9px;padding:0 6px;font-size:12px;font-weight:800}
 .tasks{display:grid;gap:8px}
 .task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;padding:10px 12px;align-items:start}
 .av{width:36px;height:36px;border-radius:50%;background:var(--wc);color:#fff;display:grid;place-items:center;font-weight:800}
@@ -220,6 +220,7 @@ body:not(.adding) #newroom{display:none}
   <div class="stats t-tasks" id="stats"></div>
 
   <div class="building">
+    <div class="filters t-tasks" id="filters" role="group" aria-label="בחירת פרויקט" style="margin:0;padding:4px 2px"></div>
     <button class="btn addtog t-tasks" id="addtog" type="button">+ משימה חדשה</button>
     <section class="room t-tasks" id="newroom" style="--rc:#3d4a52">
       <div class="lamp"></div>
@@ -239,7 +240,6 @@ body:not(.adding) #newroom{display:none}
         </div>
       </div>
     </section>
-    <div class="filters" id="filters" role="group" aria-label="סינון לפי פרויקט" style="margin:0;padding:4px 2px"></div>
     <div id="rooms" class="t-tasks" style="display:grid;gap:10px"></div>
     <div id="plan" style="display:grid;gap:10px"></div>
     <div id="contents" style="display:grid;gap:10px"></div>
@@ -280,7 +280,7 @@ let leads = null;
 const d0 = new Date();
 let month = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}`;
 try { const m = localStorage.getItem("mm-month"); if (m && /^\d{4}-\d{2}$/.test(m)) month = m; } catch {}
-let filter = "all";
+let filter = "all"; try { filter = localStorage.getItem("mm-proj") || "all"; } catch {}
 let tasks = [];
 const exp = new Set();
 let db = null;
@@ -391,8 +391,10 @@ function draw() {
   $("stats").innerHTML = [["משימות החודש", tasks.length], ["בעבודה ובבדיקה", count("work") + count("check")], ["בוצעו", count("done")], ["מחכות לאישור שלך", count("wait")]]
     .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("") + contStat() + linkStat() + drawLeads(m);
   const used = PROJECTS.filter((p) => tasks.some((t) => t.project === p[0]) || (cont?.sites || []).some((s) => s.slug === p[0]));
-  $("filters").innerHTML = [`<button class="chip" type="button" data-f="all" aria-pressed="${filter === "all"}">הכול<small>${tasks.length}</small></button>`]
-    .concat(used.map((p) => `<button class="chip" type="button" data-f="${p[0]}" aria-pressed="${filter === p[0]}">${esc(p[1])}<small>${tasks.filter((t) => t.project === p[0]).length}</small></button>`)).join("");
+  const wt = (ts) => { const n = ts.filter((t) => t.status === "wait").length; return n ? `<b class="wt" title="מחכות לאישור שלך">${n}</b>` : ""; };
+  if (filter !== "all" && !used.some((p) => p[0] === filter)) used.push(proj[filter] || [filter, filter]);
+  $("filters").innerHTML = [`<button class="chip" type="button" data-f="all" aria-pressed="${filter === "all"}">כל הפרויקטים<small>${tasks.length}</small>${wt(tasks)}</button>`]
+    .concat(used.map((p) => { const ts = tasks.filter((t) => t.project === p[0]); return `<button class="chip" type="button" data-f="${p[0]}" aria-pressed="${filter === p[0]}">${esc(p[1])}<small>${ts.length}</small>${wt(ts)}</button>`; })).join("");
   const groups = PROJECTS.filter((p) => (filter === "all" || filter === p[0]) && list.some((t) => t.project === p[0]));
   if (!groups.length) { $("rooms").innerHTML = `<section class="room" style="--rc:#5b6b73"><div class="lamp"></div><div class="sign"><i>—</i>אין משימות</div><div class="inner"><div class="card empty">אין עדיין משימות ל${MONTHS[m - 1]}. הוסף משימה למעלה.</div></div></section>`; return; }
   $("rooms").innerHTML = groups.map((p, i) => {
@@ -444,7 +446,7 @@ function row(t) {
   </div>`;
 }
 
-$("filters").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; render(); drawCont(); });
+$("filters").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; try { localStorage.setItem("mm-proj", filter); } catch {} if (filter !== "all" && [...$("f-project").options].some((o) => o.value === filter)) $("f-project").value = filter; render(); });
 $("rooms").addEventListener("change", async (e) => {
   const sel = e.target.closest("[data-act=status]"); if (!sel || !db) return;
   const id = sel.closest("[data-id]").dataset.id;
