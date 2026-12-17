@@ -93,6 +93,19 @@ textarea{min-height:44px;resize:vertical}
 .msg{padding:10px 14px;margin-bottom:10px;font-weight:700}
 dialog{border:1.5px solid var(--edge);border-radius:10px;background:var(--plate);color:var(--ink);padding:18px;max-width:420px}
 dialog::backdrop{background:rgba(0,0,0,.35)}
+.lk{padding:12px;display:grid;gap:8px}
+.lk.on{border-color:var(--ok)}
+.lkh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.lkh label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;flex:1 1 260px;min-height:44px}
+.lkh input{width:24px;height:24px;margin-top:2px;accent-color:var(--ok)}
+.lkf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lkf label{display:grid;gap:3px;font-size:13px;font-weight:700;color:var(--muted)}
+.lkf .w{grid-column:1 / -1}
+.lkf input,.lkf textarea{color:var(--ink);font-weight:400;text-align:right}
+.lkbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px}
+.art textarea{min-height:340px;line-height:1.7}
+.art{display:grid;gap:8px}.art .row{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:760px){.lkf{grid-template-columns:1fr}}
 .leads{padding:6px 12px 10px;overflow-x:auto}
 .leads table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .leads th,.leads td{padding:8px 6px;text-align:center;border-top:1px solid var(--edge)}
@@ -151,6 +164,7 @@ a.stat{text-decoration:none;color:inherit}
     </section>
     <div class="filters" id="filters" role="group" aria-label="סינון לפי פרויקט" style="margin:0;padding:4px 2px"></div>
     <div id="rooms" style="display:grid;gap:10px"></div>
+    <div id="links" style="display:grid;gap:10px"></div>
     <div id="leads"></div>
   </div>
   <p class="foot"><a href="https://github.com/nadavbunfed/mindmark-office/blob/main/mindmark/tasks/runs.md" target="_blank" rel="noopener">ריצות ועלויות</a> · <a href="https://github.com/nadavbunfed/mindmark-office/actions/workflows/office-tasks.yml" target="_blank" rel="noopener">מאיה עובדת עכשיו?</a> · <a href="https://github.com/nadavbunfed/mindmark-office/blob/main/mindmark/dashboard.md" target="_blank" rel="noopener">לוח המצב</a> · <button class="lnk" type="button" id="tok-out">התנתקות</button></p>
@@ -291,7 +305,7 @@ function draw() {
   const list = tasks.filter((t) => t.status !== "cancel" || filter !== "all");
   const count = (k) => tasks.filter((t) => t.status === k).length;
   $("stats").innerHTML = [["משימות החודש", tasks.length], ["בעבודה ובבדיקה", count("work") + count("check")], ["בוצעו", count("done")], ["מחכות לאישור שלך", count("wait")]]
-    .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("") + drawLeads(m);
+    .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("") + linkStat() + drawLeads(m);
   const used = PROJECTS.filter((p) => tasks.some((t) => t.project === p[0]));
   $("filters").innerHTML = [`<button class="chip" type="button" data-f="all" aria-pressed="${filter === "all"}">הכול<small>${tasks.length}</small></button>`]
     .concat(used.map((p) => `<button class="chip" type="button" data-f="${p[0]}" aria-pressed="${filter === p[0]}">${esc(p[1])}<small>${tasks.filter((t) => t.project === p[0]).length}</small></button>`)).join("");
@@ -416,8 +430,8 @@ async function refresh(quiet) {
   catch (err) { if (String(err?.message) !== "401") say("לא הצלחתי לקרוא את המשימות: " + (err?.message || err), true); }
 }
 function listen() {
-  tasks = []; render(); refresh(false);
-  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) refresh(true); }, 20000);
+  tasks = []; render(); refresh(false); loadLinks(true);
+  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) { refresh(true); loadLinks(); } }, 20000);
 }
 async function loadProjects() {
   try {
@@ -432,13 +446,118 @@ async function loadProjects() {
     render();
   } catch {}
 }
+// ---- קישורים וכתבות יח"צ: הקובץ mindmark/links/<חודש>.json. נדב מסמן, משנה אנקור, עמוד ונושא, ומאשר כתבות ----
+const LAPI = `https://api.github.com/repos/${REPO}/contents/`;
+const LST = { proposed: ["הצעה", "st-new"], approved: ["אושר, בכתיבה", "st-work"], review: ["כתבה מחכה לאישור שלך", "st-wait"], ready: ["מוכנה לשליחה", "st-done"], sent: ["נשלחה", "st-done"], live: ["פורסמה", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
+let links = null, linkSha = null, linkBusy = false;
+const pick = {}; // מה שנדב שינה ועוד לא נשמר
+const arts = {}; // כתבות פתוחות: { text, sha, edited }
+const unb64 = (c) => new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\n/g, "")), (x) => x.charCodeAt(0)));
+const linkRows = () => (links?.sites || []).flatMap((s) => s.rows.map((r) => ({ ...r, site: s })));
+const linkStat = () => { const n = linkRows().filter((r) => r.status === "proposed").length, a = linkRows().filter((r) => r.status === "review").length; return (a ? `<a class="stat" href="#links"><b>${a}</b><span>כתבות לאישור שלך</span></a>` : "") + (n ? `<a class="stat" href="#links"><b>${n}</b><span>הצעות קישורים</span></a>` : ""); };
+async function getFile(path) {
+  const r = await gh(`${LAPI}${encodeURI(path)}?ref=main&t=${Date.now()}`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("GitHub " + r.status);
+  const j = await r.json(); return { text: unb64(j.content), sha: j.sha };
+}
+async function putFile(path, text, sha, message) {
+  const r = await gh(`${LAPI}${encodeURI(path)}`, { method: "PUT", body: JSON.stringify({ message, content: b64(text), branch: "main", ...(sha ? { sha } : {}) }) });
+  if (!r.ok) { const e = new Error("GitHub " + r.status); e.status = r.status; throw e; }
+  return (await r.json()).content.sha;
+}
+async function loadLinks(reset) {
+  if (!db || linkBusy) return;
+  if (reset) { links = null; linkSha = null; for (const k in pick) delete pick[k]; for (const k in arts) delete arts[k]; drawLinks(); }
+  const m = month;
+  try {
+    const f = await getFile(`mindmark/links/${m}.json`);
+    if (m !== month || linkBusy || (f?.sha || null) === linkSha) return;
+    links = f ? JSON.parse(f.text) : null; linkSha = f?.sha || null; render(); drawLinks();
+  } catch (err) { if (reset && String(err?.message) !== "401") say("לא הצלחתי לקרוא את הקישורים: " + (err?.message || err), true); }
+}
+// קורא את הגרסה האחרונה, משנה רק את מה שנדב שינה, ושומר. אם העובדים שמרו באותו רגע, מנסה שוב
+async function saveLinks(change, message) {
+  for (let i = 0; ; i++) {
+    const f = await getFile(`mindmark/links/${month}.json`); if (!f) throw new Error("הרשימה לא נמצאה");
+    const data = JSON.parse(f.text); change(data);
+    try { linkSha = await putFile(`mindmark/links/${month}.json`, JSON.stringify(data, null, 2) + "\n", f.sha, message); links = data; return; }
+    catch (e) { if (i >= 2 || ![409, 422].includes(e.status)) throw e; }
+  }
+}
+function drawLinks() {
+  const box = $("links"); if (!links) { box.innerHTML = ""; return; }
+  const dirty = Object.keys(pick).length;
+  box.innerHTML = links.sites.map((s) => `<section class="room" style="--rc:${(proj[s.slug] || [])[2] || "#3f7d2e"}"><div class="lamp"></div><div class="sign"><i>קישורים</i>${esc(s.domain)}</div><div class="inner tasks">
+    ${s.note ? `<p class="card msg tm" style="margin:0">${esc(s.note)}</p>` : ""}${s.rows.map((r) => linkCard(r, s)).join("")}</div></section>`).join("") +
+    `<div class="card lkbar"><span class="tm">סימון הוא אישור לכתוב כתבה. שום קישור לא נקנה ושום כתבה לא נשלחת בלי אישור נוסף שלך.</span><button class="btn" type="button" data-lk="save"${dirty ? "" : " disabled"}>שמירת הבחירות${dirty ? ` (${dirty})` : ""}</button></div>`;
+}
+function linkCard(r, s) {
+  const p = pick[r.id] || {}, st = LST[r.status] || LST.proposed, open = r.status === "proposed", on = p.on ?? false;
+  const v = (k) => esc(p[k] ?? r[k] ?? "");
+  const f = (k, label, w) => `<label class="${w ? "w" : ""}">${label}${w ? `<textarea rows="2" data-k="${k}" id="lk-${esc(r.id)}-${k}"${open ? "" : " readonly"}>${v(k)}</textarea>` : `<input type="text" dir="auto" data-k="${k}" id="lk-${esc(r.id)}-${k}" value="${v(k)}"${open ? "" : " readonly"}>`}</label>`;
+  const a = arts[r.id];
+  return `<div class="card lk${on ? " on" : ""}" data-lid="${esc(r.id)}"><div class="lkh"><label>${open ? `<input type="checkbox" id="lk-${esc(r.id)}-on" data-k="on"${on ? " checked" : ""}>` : ""}<span><span class="tt">${esc(r.domain)}</span> ${r.rec && open ? `<span class="pill st-done">מומלץ</span>` : ""}<br><span class="tm">${esc(r.kind)} · חוזק ${esc(r.dr)} · ${Number(r.traffic).toLocaleString("he-IL")} ביקורים מגוגל בחודש · מקשר ל${esc(r.seen)} · מחיר: ${esc(r.price)}</span></span></label><span class="pill ${st[1]}">${st[0]}</span></div>
+    <div class="tm">${esc(r.why)}</div>
+    <div class="lkf">${f("anchor", "אנקור (המילים שמקושרות)")}${f("target", "לאיזה עמוד אצלנו")}${f("topic", "נושא הכתבה", true)}</div>
+    ${r.article ? (a ? `<div class="art"><label class="tm" for="art-${esc(r.id)}">הכתבה. אפשר לתקן כאן</label><textarea id="art-${esc(r.id)}" data-art="1">${esc(a.text)}</textarea><div class="row">${r.status === "review" ? `<button class="btn" type="button" data-lk="ok">שמירה ואישור הכתבה</button>` : ""}<button class="btn ghost" type="button" data-lk="savea">שמירת התיקונים</button><button class="btn ghost" type="button" data-lk="word">הורדה ל-Word</button><button class="lnk" type="button" data-lk="closea">סגירה</button></div></div>` : `<div><button class="btn ghost" type="button" data-lk="opena">קריאת הכתבה</button></div>`) : ""}
+  </div>`;
+}
+$("links").addEventListener("input", (e) => {
+  const c = e.target.closest("[data-lid]"); if (!c) return; const id = c.dataset.lid;
+  if (e.target.dataset.art) { arts[id].text = e.target.value; return; }
+  const k = e.target.dataset.k; if (!k) return;
+  const r = linkRows().find((x) => x.id === id), p = (pick[id] ??= {});
+  p[k] = k === "on" ? e.target.checked : e.target.value;
+  if (k === "on" ? !p.on : p[k] === r[k]) delete p[k];
+  if (!Object.keys(p).length) delete pick[id];
+  c.classList.toggle("on", !!pick[id]?.on);
+  const n = Object.keys(pick).length, b = document.querySelector("[data-lk=save]"); b.disabled = !n; b.textContent = "שמירת הבחירות" + (n ? ` (${n})` : "");
+});
+$("links").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-lk]"); if (!b || !db || linkBusy) return;
+  const act = b.dataset.lk, id = b.closest("[data-lid]")?.dataset.lid, r = id && linkRows().find((x) => x.id === id);
+  if (act === "closea") { delete arts[id]; drawLinks(); return; }
+  if (act === "word") { wordFile(r, arts[id].text); return; }
+  linkBusy = true; b.disabled = true;
+  try {
+    if (act === "opena") { const f = await getFile(r.article); if (!f) throw new Error("הכתבה לא נמצאה"); arts[id] = { text: f.text, sha: f.sha }; }
+    if (act === "savea" || act === "ok") {
+      arts[id].sha = await putFile(r.article, arts[id].text, arts[id].sha, `נדב: ${act === "ok" ? "אישר" : "תיקן"} כתבה – ${r.domain}`);
+      if (act === "ok") await saveLinks((d) => { const x = d.sites.flatMap((s) => s.rows).find((y) => y.id === id); x.status = "ready"; x.approvedArticle = new Date().toISOString(); }, `נדב: אישר כתבה – ${r.domain}`);
+      say(act === "ok" ? "הכתבה אושרה, ומוכנה לשליחה." : "התיקונים נשמרו.");
+    }
+    if (act === "save") {
+      const want = JSON.parse(JSON.stringify(pick)), iso = new Date().toISOString();
+      const bad = linkRows().find((x) => want[x.id]?.on && ["anchor", "target", "topic"].some((k) => !(want[x.id][k] ?? x[k] ?? "").trim()));
+      if (bad) throw new Error(`חסר אנקור, עמוד או נושא ב-${bad.domain}`);
+      await saveLinks((d) => { for (const s of d.sites) for (const x of s.rows) { const w = want[x.id]; if (!w || x.status !== "proposed") continue; for (const k of ["anchor", "target", "topic"]) if (w[k] != null) x[k] = w[k].trim(); if (w.on) { x.status = "approved"; x.approved = iso; } } }, "נדב: סימן קישורים במסך");
+      for (const k in want) delete pick[k];
+      const now = new Date(), cm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`; let n = 0, i = 0;
+      for (const s of links.sites) {
+        const rows = s.rows.filter((x) => want[x.id]?.on && x.status === "approved"); if (!rows.length) continue; n += rows.length;
+        const t = { id: `${cm}-pr${(Date.now() + i++).toString(36)}`, month: cm, project: s.slug, worker: "שירה", kind: "pr", title: `כתבות יח"צ: ${rows.map((x) => x.domain).join(", ")}`, details: `mindmark/links/${month}.json, השורות: ${rows.map((x) => x.id).join(", ")}`, repeat: false, status: "new", result: "", reviewer: "", created: iso, updated: iso, log: [{ at: iso, who: "נדב", what: `סימן במסך ${rows.length} קישורים. אישור לכתוב כתבות, לא לקנות ולא לשלוח` }] };
+        const x = await ghPut(t, null, `נדב: כתבות יח"צ – ${s.domain}`); if (!x.ok) throw new Error(`הסימון נשמר, אבל המשימה של ${s.domain} לא נפתחה (GitHub ${x.status})`);
+      }
+      say(n ? `${n} קישורים אושרו. שירה מתחילה לכתוב, והכתבות יחכו כאן לאישור שלך.` : "השינויים נשמרו."); refresh(true);
+    }
+  } catch (err) { say("לא נשמר: " + (err?.message || err), true); $("msg").scrollIntoView({ block: "center" }); }
+  linkBusy = false; render(); drawLinks();
+});
+function wordFile(r, md) {
+  const inl = (t) => esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  const html = md.trim().split(/\n{2,}/).map((p) => { const h = p.match(/^(#{1,3}) (.+)$/s); if (h) return `<h${h[1].length}>${inl(h[2])}</h${h[1].length}>`; if (/^[-*] /.test(p)) return `<ul>${p.split("\n").map((l) => `<li>${inl(l.replace(/^[-*] /, ""))}</li>`).join("")}</ul>`; return `<p>${inl(p).replace(/\n/g, "<br>")}</p>`; }).join("");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + `<html dir="rtl" lang="he"><head><meta charset="utf-8"><style>body{font-family:Arial;font-size:12pt;line-height:1.6;direction:rtl;text-align:right}</style></head><body dir="rtl">${html}</body></html>`], { type: "application/msword" }));
+  a.download = `${r.site.domain} - ${r.domain}.doc`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 async function loadLeads() {
   try {
     const r = await gh(`https://api.github.com/repos/${REPO}/contents/mindmark/leads/leads.json?ref=main&t=${Date.now()}`, { headers: { Accept: "application/vnd.github.raw+json" } });
     if (r.ok) { leads = await r.json(); render(); }
   } catch {}
 }
-function start() { db = token ? {} : null; if (!db) { leads = null; showToken(""); render(); return; } $("tok").hidden = true; loadProjects(); loadLeads(); listen(); }
+function start() { db = token ? {} : null; if (!db) { leads = null; links = null; drawLinks(); showToken(""); render(); return; } $("tok").hidden = true; loadProjects(); loadLeads(); listen(); }
 $("tok-form").addEventListener("submit", (e) => { e.preventDefault(); const v = $("tok-in").value.trim(); if (!v) return; token = v; try { localStorage.setItem("mm-gh-token", v); } catch {} $("tok-in").value = ""; start(); });
 $("tok-out").onclick = () => { token = ""; try { localStorage.removeItem("mm-gh-token"); } catch {} start(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(true); loadLeads(); } });
