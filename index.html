@@ -93,6 +93,18 @@ textarea{min-height:44px;resize:vertical}
 .msg{padding:10px 14px;margin-bottom:10px;font-weight:700}
 dialog{border:1.5px solid var(--edge);border-radius:10px;background:var(--plate);color:var(--ink);padding:18px;max-width:420px}
 dialog::backdrop{background:rgba(0,0,0,.35)}
+#spv{padding:0;max-width:min(500px,96vw);width:500px;border:0;border-radius:12px;background:#fff;color:#050505;overflow:hidden}
+#spv .fb-h{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+#spv .av{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:#1b74e4;color:#fff;display:grid;place-items:center;font:800 17px system-ui}
+#spv .nm{font:700 15px system-ui}#spv .wh{font:400 13px system-ui;color:#65676b}
+#spv .cap{font:400 15px/1.4 system-ui;white-space:pre-wrap;padding:0 14px 10px;overflow-wrap:anywhere}
+#spv img{display:block;width:100%;background:#eee}
+#spv .bar{display:flex;justify-content:space-around;border-top:1px solid #ced0d4;margin:6px 14px 0;padding:6px 0 8px;font:600 14px system-ui;color:#65676b}
+#spv .ig .av{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}#spv .ig .bar{justify-content:flex-start;gap:16px;border:0;margin:0;padding:8px 14px 2px;font-size:22px;color:#262626}
+#spv .ig .cap{padding-top:4px}#spv .ig .cap b{font-weight:700}
+#spv .note{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#f0f2f5;font:600 13px system-ui;color:#65676b}
+#spv .note button{font:700 14px system-ui;border:0;background:#e4e6eb;border-radius:6px;padding:8px 16px;cursor:pointer;color:#050505}
+.socimg{cursor:zoom-in}
 .lk{padding:12px;display:grid;gap:8px}
 .lk.on{border-color:var(--ok)}
 .lkh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
@@ -232,6 +244,7 @@ body:not(.adding) #newroom{display:none}
 </div>
 
 
+<dialog id="spv" aria-label="תצוגה מקדימה של הפוסט"></dialog>
 <dialog id="dlg">
   <p id="dlg-text" style="margin-top:0;font-weight:700"></p>
   <div style="display:flex;gap:8px;justify-content:flex-end">
@@ -833,9 +846,10 @@ function drawSocial() {
   const ahead = all.filter((p) => p.status === "approved" && !soc.posted.has(p.id));
   const done = all.filter((p) => soc.posted.has(p.id)).length;
   const card = (p) => `<div class="card lk" data-soc="${esc(p.path)}" style="display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:start">
-    <img data-simg="${esc(p.image)}" alt="${esc(p.page || p.slug)}" style="width:120px;border-radius:8px">
+    <img class="socimg" data-simg="${esc(p.image)}" data-sprev="${esc(p.path)}" alt="${esc(p.page || p.slug)} – תצוגה מקדימה" title="איך זה ייראה בעמוד" style="width:120px;border-radius:8px">
     <div><b>${esc(p.page || p.slug)}</b> · ${p.platform === "instagram" ? "אינסטגרם" : "פייסבוק"} · ${esc(socWhen(p.at))}
       <p style="white-space:pre-wrap;margin:6px 0">${esc(p.caption)}</p>
+      <button class="btn ghost" data-sprev="${esc(p.path)}">👁 איך זה ייראה</button>
       ${p.status === "proposed" ? `${isAuto(p.slug) ? `<span class="pill st-work">יעלה אוטומטית אם לא תעצור</span> ` : ""}<button class="btn" data-sa="approve">אישור</button> <button class="btn ghost" data-sa="reject">לא לפרסם</button>` : `<span class="pill st-done">אושר, יעלה בזמן</span> <button class="btn ghost" data-sa="cancel">לבטל</button>`}
     </div></div>`;
   $("social").innerHTML = `<section class="room" style="--rc:#b04a6a"><div class="lamp"></div><div class="sign"><i>סושיאל</i>הפוסטים של ליה</div><div class="inner tasks">
@@ -847,6 +861,25 @@ function drawSocial() {
     (pics[p] ||= gh(`${LAPI}${encodeURI(p)}?ref=main`, { headers: { Accept: "application/vnd.github.raw+json" } }).then(async (x) => { if (!x.ok) throw new Error(x.status); return URL.createObjectURL(new Blob([await x.arrayBuffer()], { type: p.endsWith("png") ? "image/png" : "image/jpeg" })); }))
       .then((u) => { im.src = u; }, () => { delete pics[p]; im.replaceWith(Object.assign(document.createElement("p"), { className: "miss", textContent: "התמונה חסרה במאגר" })); });
   }
+}
+// a preview of the post as the page's followers will see it
+async function socPreview(path) {
+  const v = soc.files[path]; if (!v) return;
+  const p = v.post, ig = p.platform === "instagram", name = p.page || p.slug;
+  const t = Date.parse(p.at), when = Number.isFinite(t) ? new Date(t).toLocaleString("he-IL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+  const d = $("spv");
+  d.innerHTML = `<div class="${ig ? "ig" : "fb"}" dir="rtl">
+    <div class="fb-h"><div class="av">${esc([...name][0] || "?")}</div><div><div class="nm">${esc(name)}</div><div class="wh">${ig ? "אינסטגרם" : `${esc(when)} · 🌐`}</div></div></div>
+    ${ig ? "" : `<div class="cap">${esc(p.caption)}</div>`}
+    <img alt="התמונה של הפוסט">
+    ${ig ? `<div class="bar"><span>♡</span><span>💬</span><span>➤</span></div><div class="cap"><b>${esc(name)}</b> ${esc(p.caption)}</div>` : `<div class="bar"><span>👍 אהבתי</span><span>💬 תגובה</span><span>↪ שיתוף</span></div>`}
+    <div class="note"><span>תצוגה מקדימה · יעלה ב-${esc(when)}</span><button type="button" data-close>סגירה</button></div></div>`;
+  d.querySelector("[data-close]").onclick = () => d.close();
+  d.onclick = (e) => { if (e.target === d) d.close(); };
+  const im = d.querySelector("img");
+  (pics[p.image] ||= gh(`${LAPI}${encodeURI(p.image)}?ref=main`, { headers: { Accept: "application/vnd.github.raw+json" } }).then(async (x) => { if (!x.ok) throw new Error(x.status); return URL.createObjectURL(new Blob([await x.arrayBuffer()], { type: p.image.endsWith("png") ? "image/png" : "image/jpeg" })); }))
+    .then((u) => { im.src = u; }, () => { delete pics[p.image]; im.replaceWith(Object.assign(document.createElement("p"), { className: "cap", textContent: "התמונה חסרה במאגר" })); });
+  d.showModal();
 }
 async function socSet(path, act) {
   const f = await getFile(path); if (!f) throw new Error("הפוסט לא נמצא");
@@ -864,6 +897,8 @@ async function socSet(path, act) {
   }
 }
 $("social").addEventListener("click", async (e) => {
+  const pv = e.target.closest("[data-sprev]");
+  if (pv) { socPreview(pv.dataset.sprev); return; }
   const sw = e.target.closest("button[data-sauto]");
   if (sw && !soc.busy) {
     const slug = sw.dataset.sauto, name = (soc.pages.find((x) => x.slug === slug) || {}).name || slug, on = !isAuto(slug);
