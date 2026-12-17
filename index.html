@@ -1252,7 +1252,11 @@ function drawHome(force) {
     const cards = list.map((p) => { const x = models[p[0]], d = x.n(x.T, ["done"]); return { p, x, d }; }).sort((a, b) => b.x.wait.length - a.x.wait.length || b.x.T.length - a.x.T.length)
       .map(({ p, x, d }) => `<button type="button" class="hcard" data-pj="${esc(p[0])}" style="border-inline-start:5px solid ${p[2]}"><h3><span>${esc(p[1])}</span>${hn(x.wait.length)}</h3>
         <span class="tm">${x.wait.length === 1 ? "דבר אחד מחכה לך" : x.wait.length ? `${x.wait.length} דברים מחכים לך` : "שום דבר לא מחכה לך"} · ${x.T.length ? `${d} מתוך ${x.T.length} משימות בוצעו` : "אין משימות החודש"}${x.n(x.T, ["work", "check", "pc"]) ? ` · ${x.n(x.T, ["work", "check", "pc"])} בעבודה` : ""}</span>${x.T.length ? prog(d, x.T.length) : ""}</button>`).join("");
-    html = bar + room("סקירה", `כל הפרויקטים · ${M} ${y}`, "#3d4a52", `<p class="tm" style="margin:0">בחר פרויקט כדי לראות את כל מה שקורה בו החודש: משימות, תכנים, קישורים, סושיאל, לידים ואבטחה.</p><div class="hgrid">${cards}</div>`);
+    const RANK = { security: 0, tasks: 1, social: 2, contents: 3, links: 4 };
+    const all = list.flatMap((p) => models[p[0]].wait.map(([t, go, id]) => ({ p, t, go, id }))).sort((a, b) => (RANK[a.go] ?? 5) - (RANK[b.go] ?? 5));
+    const LBL = { tasks: "משימות", contents: "תכנים", links: "קישורים", social: "סושיאל", security: "אבטחה", leads: "לידים" };
+    const today = all.length ? all.slice(0, 15).map((w) => `<button type="button" class="hi" data-gp="${esc(w.p[0])}" data-go="${w.go}"${w.id ? ` data-tid2="${esc(w.id)}"` : ""} style="border-inline-start:5px solid ${w.p[2]}"><span><span class="tm">${esc(w.p[1])}</span><br>${esc(w.t)}</span><span class="go">${LBL[w.go]} ›</span></button>`).join("") + (all.length > 15 ? `<span class="tm">ועוד ${all.length - 15}. הם מופיעים בכרטיסים של הפרויקטים למטה.</span>` : "") : `<span class="tm">שום דבר לא מחכה לך היום.</span>`;
+    html = bar + room("סקירה", `כל הפרויקטים · ${M} ${y}`, "#3d4a52", `<h3 class="hh" style="margin-top:0">מה מחכה לך היום${all.length ? ` (${all.length})` : ""}</h3><div class="hlist">${today}</div><h3 class="hh">הפרויקטים</h3><p class="tm" style="margin:0">בחר פרויקט כדי לראות את כל מה שקורה בו החודש: משימות, תכנים, קישורים, סושיאל, לידים ואבטחה.</p><div class="hgrid">${cards}</div>`);
   } else {
     const p = proj[filter], x = models[filter], d = x.n(x.T, ["done"]);
     const posted = x.P.filter((q) => soc.posted.has(q.id)).length;
@@ -1287,7 +1291,7 @@ function drawHome(force) {
     const socBox = !(x.isSite || posts.length) ? "" : `<h3 class="hh">סושיאל ב${M}${posts.length ? ` (${posts.length})` : ""}</h3><div class="hlist">${posts.length ? posts.map((q) => { const st = sst(q); return `<div class="hsoc"><img data-simg="${esc(q.image)}" data-sprev="${esc(q.path)}" alt="${esc(q.page || q.slug)} – תצוגה מקדימה" title="איך זה ייראה בעמוד"><div>
         <div class="row"><b>${q.platform === "instagram" ? "אינסטגרם" : "פייסבוק"}${q.kind === "story" ? " · סטורי" : ""} · ${esc(socWhen(q.at))}</b><span class="pill ${st[1]}">${st[0]}</span></div>
         <p>${esc(q.caption || "")}</p>
-        <div class="row"><button type="button" class="lnk" data-sprev="${esc(q.path)}">👁 איך זה ייראה</button>${q.status === "proposed" && !isAuto(q.slug) ? `<button type="button" class="lnk" data-go="social">לאישור בלשונית סושיאל ›</button>` : ""}</div></div></div>`; }).join("") : `<span class="tm">אין פוסטים לפרויקט הזה בחודש הזה. ליה מכינה לוח פוסטים לכל חודש עד ה-26 בחודש שלפניו.</span>`}</div>`;
+        <div class="row"><button type="button" class="lnk" data-sprev="${esc(q.path)}">👁 איך זה ייראה</button>${q.status === "proposed" ? `<button type="button" class="btn" data-ha="approve" data-path="${esc(q.path)}">אישור</button><button type="button" class="btn ghost" data-ha="reject" data-path="${esc(q.path)}">לא לפרסם</button>` : ""}</div></div></div>`; }).join("") : `<span class="tm">אין פוסטים לפרויקט הזה בחודש הזה. ליה מכינה לוח פוסטים לכל חודש עד ה-26 בחודש שלפניו.</span>`}</div>`;
     const sec = (title, inner, empty) => `<h3 class="hh">${title}</h3><div class="hlist">${inner || `<span class="tm">${empty}</span>`}</div>`;
     html = bar + room("סקירה", `${esc(p[1])} · ${M} ${y}`, p[2], `${x.T.length ? `<div class="tm">${d} מתוך ${x.T.length} משימות החודש בוצעו</div>${prog(d, x.T.length)}` : ""}
       ${sec(`מחכה לך${x.wait.length ? ` (${x.wait.length})` : ""}`, x.wait.map(([t, go, id]) => item(t, go, id)).join(""), "שום דבר לא מחכה לך בפרויקט הזה.")}
@@ -1303,9 +1307,21 @@ function drawHome(force) {
   if (!force && html === homeHtml) return;
   homeHtml = html; box.innerHTML = html; loadPics(box);
 }
-$("home").addEventListener("click", (e) => {
+$("home").addEventListener("click", async (e) => {
   const pj = e.target.closest("[data-pj]"); if (pj) { setProj(pj.dataset.pj); return; }
   const pv = e.target.closest("[data-sprev]"); if (pv) { socPreview(pv.dataset.sprev); return; }
+  const ha = e.target.closest("[data-ha]");
+  if (ha) {
+    if (soc.busy) return;
+    const path = ha.dataset.path, q = soc.files[path]?.post; if (!q) return;
+    const where = `${q.platform === "instagram" ? "אינסטגרם" : "פייסבוק"} של ${q.page || q.slug}`;
+    if (!confirm(ha.dataset.ha === "approve" ? `לאשר את הפוסט? הוא יעלה ל${where} ב${socWhen(q.at)}.` : "לסמן את הפוסט \"לא לפרסם\"? הוא לא יעלה.")) return;
+    soc.busy = true; ha.disabled = true;
+    try { await socSet(path, ha.dataset.ha); say(ha.dataset.ha === "approve" ? `אושר. הפוסט יעלה ל${where} ב${socWhen(q.at)}.` : "סומן: לא לפרסם."); }
+    catch (err) { say("לא נשמר: " + (err?.message || err), true); }
+    soc.busy = false; soc.files = {}; await loadSocial(); drawSocial(); drawHome(true); return;
+  }
+  const gp = e.target.closest("[data-gp]"); if (gp) { const go = gp.dataset.go; setProj(gp.dataset.gp); if (go === "tasks" && gp.dataset.tid2) openTask(gp.dataset.tid2); else setTab(go); return; }
   const tid = e.target.closest("[data-tid]"); if (tid) { openTask(tid.dataset.tid); return; }
   if (e.target.closest("[data-goplan]")) { $("plan").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   const go = e.target.closest("[data-go]"); if (go) setTab(go.dataset.go);
