@@ -130,7 +130,20 @@ a.stat{text-decoration:none;color:inherit}
 .dt.clamp{-webkit-line-clamp:2}.res .clamp{-webkit-line-clamp:4}
 .tt,.dt,.res,.tm{overflow-wrap:anywhere}
 .task .res{order:1}.task .more{order:2;justify-self:start;grid-column:2 / -1}.task .log{order:3}
-.addtog,.tabs{display:none}
+.addtog{display:none}
+.tabs{display:flex;gap:4px;position:sticky;top:0;z-index:20;margin:0 0 12px;padding:5px;background:var(--plate);border:1.5px solid var(--edge);border-radius:12px;box-shadow:0 2px 10px var(--shade)}
+.tabs[hidden]{display:none}
+.tabs button{flex:1 1 0;min-height:46px;border:0;background:none;border-radius:9px;font:800 15px var(--body);color:var(--muted);position:relative;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-current=true]{color:var(--ink);background:var(--bg)}
+.tabs .bd{position:absolute;top:3px;left:6px;min-width:19px;height:19px;border-radius:10px;background:var(--bad);color:#fff;font-size:11.5px;line-height:19px;padding:0 5px}
+.tabs .bd:empty{display:none}
+body[data-tab]:not([data-tab=tasks]) .t-tasks{display:none!important}
+body[data-tab]:not([data-tab=tasks]):not([data-tab=contents]) #filters{display:none}
+body:not([data-tab=contents]) #contents,body:not([data-tab=social]) #social,body:not([data-tab=links]) #links,body:not([data-tab=leads]) #leads,body:not([data-tab=security]) #security{display:none!important}
+#contents:empty::before,#social:empty::before,#links:empty::before,#leads:empty::before,#security:empty::before{content:"אין כאן כרגע משהו שמחכה לך.";display:block;padding:18px 12px;color:#cfd6d2;font-weight:700}
+.sv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 14px;align-items:start}.sv .tm{grid-column:2}
+.pill.sv-red{background:var(--bad);color:#fff}.pill.sv-or{background:#c8741f;color:#fff}.pill.sv-ok{color:var(--ok);background:var(--ok-bg)}
 @media(max-width:760px){
 .wrap{padding:12px 10px calc(84px + env(safe-area-inset-bottom))}
 header{margin-bottom:10px;gap:10px;align-items:center}
@@ -154,16 +167,8 @@ h1{font-size:24px}.sub{display:none}
 .task .res,.task .log,.task .edit,.task .more{grid-column:1 / -1}
 .addtog{display:block;width:100%;margin-bottom:8px}
 body:not(.adding) #newroom{display:none}
-.tabs{display:flex;position:fixed;inset:auto 0 0 0;z-index:20;background:var(--plate);border-top:1.5px solid var(--edge);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px var(--shade)}
-.tabs[hidden]{display:none}
-.tabs button{flex:1 1 0;min-height:52px;border:0;background:none;border-radius:10px;font:800 13.5px var(--body);color:var(--muted);position:relative;cursor:pointer}
-.tabs button[aria-current=true]{color:var(--ink);background:var(--bg)}
-.tabs .bd{position:absolute;top:3px;left:6px;min-width:19px;height:19px;border-radius:10px;background:var(--bad);color:#fff;font-size:11.5px;line-height:19px;padding:0 5px}
-.tabs .bd:empty{display:none}
-body[data-tab]:not([data-tab=tasks]) .t-tasks{display:none!important}
-body[data-tab]:not([data-tab=tasks]):not([data-tab=contents]) #filters{display:none}
-body:not([data-tab=contents]) #contents,body:not([data-tab=social]) #social,body:not([data-tab=links]) #links,body:not([data-tab=leads]) #leads{display:none!important}
-#contents:empty::before,#social:empty::before,#links:empty::before,#leads:empty::before{content:"אין כאן כרגע משהו שמחכה לך.";display:block;padding:18px 12px;color:#cfd6d2;font-weight:700}
+.tabs{position:fixed;inset:auto 0 0 0;margin:0;gap:0;border:0;border-radius:0;border-top:1.5px solid var(--edge);padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px var(--shade)}
+.tabs button{min-height:52px;font-size:13px;padding:0 1px}
 #links .lk:has(input[data-k=on]:not(:checked)) .lkf,#contents .lk:has(input[data-k=on]:not(:checked)) .lkf{display:none}
 .leads th:first-child{font-size:14px;overflow-wrap:normal;word-break:normal}.leads th,.leads td{padding:8px 4px}
 #social .lk{grid-template-columns:88px minmax(0,1fr)!important}#social img[data-simg]{width:88px!important}
@@ -192,6 +197,7 @@ body:not([data-tab=contents]) #contents,body:not([data-tab=social]) #social,body
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="tok-in" autocomplete="off" placeholder="github_pat_..." style="flex:1 1 260px"><button class="btn" type="submit">התחברות</button></div>
   </div></form>
   <div id="msg"></div>
+  <nav class="tabs" id="tabs" aria-label="חלקי המסך" hidden></nav>
   <div class="stats t-tasks" id="stats"></div>
 
   <div class="building">
@@ -220,11 +226,11 @@ body:not([data-tab=contents]) #contents,body:not([data-tab=social]) #social,body
     <div id="social" style="display:grid;gap:10px"></div>
     <div id="links" style="display:grid;gap:10px"></div>
     <div id="leads"></div>
+    <div id="security" style="display:grid;gap:10px"></div>
   </div>
   <p class="foot"><a href="https://github.com/nadavbunfed/mindmark-office/blob/main/mindmark/tasks/runs.md" target="_blank" rel="noopener">ריצות ועלויות</a> · <a href="https://github.com/nadavbunfed/mindmark-office/actions/workflows/office-tasks.yml" target="_blank" rel="noopener">מאיה עובדת עכשיו?</a> · <a href="https://github.com/nadavbunfed/mindmark-office/blob/main/mindmark/dashboard.md" target="_blank" rel="noopener">לוח המצב</a> · <button class="lnk" type="button" id="tok-out">התנתקות</button></p>
 </div>
 
-<nav class="tabs" id="tabs" aria-label="חלקי המסך" hidden></nav>
 
 <dialog id="dlg">
   <p id="dlg-text" style="margin-top:0;font-weight:700"></p>
@@ -488,8 +494,8 @@ async function refresh(quiet) {
   catch (err) { if (String(err?.message) !== "401") say("לא הצלחתי לקרוא את המשימות: " + (err?.message || err), true); }
 }
 function listen() {
-  tasks = []; render(); refresh(false); loadLinks(true); loadCont(true); loadSocial();
-  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) { refresh(true); loadLinks(); loadCont(); loadSocial(); } }, 20000);
+  tasks = []; render(); refresh(false); loadLinks(true); loadCont(true); loadSocial(); loadSec();
+  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) { refresh(true); loadLinks(); loadCont(); loadSocial(); loadSec(); } }, 20000);
 }
 async function loadProjects() {
   try {
@@ -882,23 +888,56 @@ $("social").addEventListener("click", async (e) => {
   catch (err) { say("לא נשמר: " + (err?.message || err), true); }
   soc.busy = false; soc.files = {}; await loadSocial(); drawSocial();
 });
-function start() { db = token ? {} : null; if (!db) { leads = null; links = null; cont = null; sites = []; soc.files = {}; $("social").innerHTML = ""; drawLinks(); drawCont(); showToken(""); render(); return; } $("tok").hidden = true; loadProjects().then(loadSites); loadLeads(); listen(); }
+function start() { db = token ? {} : null; if (!db) { leads = null; links = null; cont = null; sites = []; soc.files = {}; $("social").innerHTML = ""; secd = null; drawSec(); drawLinks(); drawCont(); showToken(""); render(); return; } $("tok").hidden = true; loadProjects().then(loadSites); loadLeads(); listen(); }
 $("tok-form").addEventListener("submit", (e) => { e.preventDefault(); const v = $("tok-in").value.trim(); if (!v) return; token = v; try { localStorage.setItem("mm-gh-token", v); } catch {} $("tok-in").value = ""; start(); });
 $("tok-out").onclick = () => { token = ""; try { localStorage.removeItem("mm-gh-token"); } catch {} start(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(true); loadLeads(); } });
-// ---- נייד: לשוניות בתחתית, טופס משימה מקופל, ומספר מה מחכה לנדב בכל לשונית ----
-const TABS = [["tasks", "משימות"], ["contents", "תכנים"], ["social", "סושיאל"], ["links", "קישורים"], ["leads", "לידים"]];
+// ---- אבטחה: מה שגיא מצא בסריקה היומית (mindmark/security), לקריאה בלבד ----
+let secd = null;
+async function loadSec() {
+  try {
+    const get = async (p) => { const r = await gh(`${LAPI}mindmark/security/${p}?ref=main&t=${Date.now()}`, { headers: { Accept: "application/vnd.github.raw+json" } }); return r.ok ? r.json() : null; };
+    const [events, hold, orange] = await Promise.all([get("events.json"), get("hold.json"), get("orange.json")]);
+    secd = { events: events || {}, hold: hold || {}, orange: orange || {} };
+    drawSec();
+  } catch {}
+}
+function drawSec() {
+  const box = $("security");
+  if (!secd) { box.innerHTML = ""; return; }
+  const nm = (s) => (proj[s] || [])[1] || s;
+  const day = (d) => { const t = Date.parse(d); return Number.isFinite(t) ? new Date(t).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" }) : esc(d || ""); };
+  const lvl = (l) => l === "red" ? `<span class="pill sv-red">דחוף</span>` : `<span class="pill sv-or">לבדיקה</span>`;
+  const room = (tag, title, color, cards) => `<section class="room" style="--rc:${color}"><div class="lamp"></div><div class="sign"><i>${tag}</i>${title}</div><div class="inner tasks">${cards}</div></section>`;
+  // domains and dates keep their order inside Hebrew text
+  const ltr = (h) => h.replace(/[a-z0-9][a-z0-9.\/-]*\.[a-z]{2,}(?:\.[a-z]{2})?|\d{4}-\d{2}-\d{2}/gi, (m) => `<bdi dir="ltr">${m}</bdi>`);
+  const card = (pill, text, sub) => `<div class="card sv">${pill}<b>${ltr(text)}</b>${sub ? `<span class="tm">${ltr(sub)}</span>` : ""}</div>`;
+  const ev = Object.values(secd.events);
+  const open = ev.filter((e) => e.open).sort((a, b) => (a.level === "red" ? 0 : 1) - (b.level === "red" ? 0 : 1));
+  const holds = Object.entries(secd.hold.sites || {});
+  const orange = secd.orange.items || [];
+  const closed = ev.filter((e) => !e.open && e.closed && Date.now() - Date.parse(e.closed) < 14 * 864e5);
+  let html = "";
+  if (open.length) html += room("אבטחה", "אירועים פתוחים", "#8f2d2d", open.map((e) => card(lvl(e.level), `${esc(nm(e.slug))}: ${esc(e.what)}`, `מ-${day(e.since)}${e.task ? " · גיא חוקר" : ""}`)).join(""));
+  if (holds.length) html += room("הקפאה", "אתרים שנעצרה בהם כל עבודה", "#8f2d2d", holds.map(([s, h]) => card(`<span class="pill sv-red">מוקפא</span>`, esc(nm(s)), `${esc(h.why || "")} · מ-${day(h.at)}. משחררים רק אחרי בדיקה שלך.`)).join(""));
+  if (orange.length) html += room("סריקה", `ממצאים לבדיקה מהסריקה של ${day(secd.orange.date)}`, "#c8741f", orange.map((o) => card(`<span class="pill sv-or">לבדיקה</span>`, esc(o.text), "")).join(""));
+  if (!open.length && !holds.length && !orange.length) html += room("אבטחה", "מצב האתרים", "#3f7d2e", card(`<span class="pill sv-ok">תקין</span>`, "אין אירוע פתוח ואין אתר מוקפא", secd.orange.date ? `סריקה אחרונה: ${day(secd.orange.date)}` : ""));
+  if (closed.length) html += room("נסגרו", "אירועים שנסגרו בשבועיים האחרונים", "#5b6b73", closed.map((e) => card(`<span class="pill sv-ok">נסגר</span>`, `${esc(nm(e.slug))}: ${esc(e.what)}`, `נפתח ${day(e.since)}, נסגר ${day(e.closed)}`)).join(""));
+  box.innerHTML = html;
+}
+// ---- לשוניות: בראש המסך במחשב ובתחתית בנייד, ומספר מה מחכה לנדב בכל לשונית ----
+const TABS = [["tasks", "משימות"], ["contents", "תכנים"], ["social", "סושיאל"], ["links", "קישורים"], ["leads", "לידים"], ["security", "אבטחה"]];
 $("tabs").innerHTML = TABS.map(([k, l]) => `<button type="button" data-tab="${k}"><span>${l}</span><b class="bd" data-bd="${k}"></b></button>`).join("");
 let tab = "tasks"; try { const v = localStorage.getItem("mm-tab"); if (TABS.some((x) => x[0] === v)) tab = v; } catch {}
 function setTab(k, top = true) {
   tab = k; document.body.dataset.tab = k; try { localStorage.setItem("mm-tab", k); } catch {}
   for (const b of $("tabs").children) b.setAttribute("aria-current", String(b.dataset.tab === k));
-  if (top) window.scrollTo(0, 0);
+  if (top && window.scrollY > $("tabs").offsetTop) window.scrollTo(0, matchMedia("(max-width:760px)").matches ? 0 : $("tabs").offsetTop - 8);
 }
 setTab(tab, false);
 $("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); });
 const HASH = { links: "links", contents: "contents", "leads-room": "leads", leads: "leads", social: "social" };
-$("stats").addEventListener("click", (e) => { const a = e.target.closest("a[href^='#']"); if (!a || !matchMedia("(max-width:760px)").matches) return; const k = HASH[a.getAttribute("href").slice(1)]; if (k) { e.preventDefault(); setTab(k); } });
+$("stats").addEventListener("click", (e) => { const a = e.target.closest("a[href^='#']"); if (!a) return; const k = HASH[a.getAttribute("href").slice(1)]; if (k) { e.preventDefault(); setTab(k); } });
 $("addtog").onclick = () => { const on = document.body.classList.toggle("adding"); $("addtog").textContent = on ? "סגירת הטופס" : "+ משימה חדשה"; };
 let bdq = 0;
 function badges() {
@@ -907,6 +946,7 @@ function badges() {
   try { n.contents = contRows().filter((r) => asks(r) || r.status === "review").length; } catch {}
   try { n.social = Object.values(soc.files).filter((v) => v.post?.status === "proposed" && !isAuto(v.post.slug)).length; } catch {}
   try { n.links = linkRows().filter((r) => r.status === "proposed" || r.status === "review").length; } catch {}
+  try { n.security = Object.values(secd.events).filter((e) => e.open && e.level === "red").length + Object.keys(secd.hold.sites || {}).length; } catch {}
   for (const b of document.querySelectorAll("[data-bd]")) b.textContent = n[b.dataset.bd] || "";
   $("tabs").hidden = !db;
 }
