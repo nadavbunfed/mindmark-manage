@@ -307,7 +307,7 @@ let leads = null;
 const d0 = new Date();
 let month = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}`;
 try { const m = localStorage.getItem("mm-month"); if (m && /^\d{4}-\d{2}$/.test(m)) month = m; } catch {}
-let filter = "all"; try { filter = localStorage.getItem("mm-proj") || "all"; } catch {}
+let filter = "all"; // the screen always opens on the overview of all projects
 let tasks = [];
 const exp = new Set(), tgopen = new Set();
 let db = null;
@@ -1326,14 +1326,14 @@ $("security").addEventListener("click", async (e) => {
 // ---- לשוניות: בראש המסך במחשב ובתחתית בנייד, ומספר מה מחכה לנדב בכל לשונית ----
 const TABS = [["home", "סקירה"], ["tasks", "משימות"], ["contents", "תכנים"], ["social", "סושיאל"], ["links", "קישורים"], ["leads", "לידים"], ["opt", "אופטימיזציה", "טכני"], ["security", "אבטחה"]];
 $("tabs").innerHTML = TABS.map(([k, l, sh]) => `<button type="button" data-tab="${k}" aria-label="${l}"><span class="tl">${l}</span>${sh ? `<span class="ts">${sh}</span>` : ""}<b class="bd" data-bd="${k}"></b></button>`).join("");
-let tab = "home"; try { const v = localStorage.getItem("mm-tab"); if (TABS.some((x) => x[0] === v)) tab = v; } catch {}
+let tab = "home";
 function setTab(k, top = true) {
   tab = k; document.body.dataset.tab = k; try { localStorage.setItem("mm-tab", k); } catch {}
   for (const b of $("tabs").children) b.setAttribute("aria-current", String(b.dataset.tab === k));
   if (top && window.scrollY > $("tabs").offsetTop) window.scrollTo(0, matchMedia("(max-width:760px)").matches ? 0 : $("tabs").offsetTop - 8);
 }
 setTab(tab, false);
-$("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); });
+$("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (!b) return; if (b.dataset.tab === "home" && filter !== "all") setProj("all"); setTab(b.dataset.tab); });
 const HASH = { links: "links", contents: "contents", "leads-room": "leads", leads: "leads", social: "social" };
 $("stats").addEventListener("click", (e) => { const a = e.target.closest("a[href^='#']"); if (!a) return; const k = HASH[a.getAttribute("href").slice(1)]; if (k) { e.preventDefault(); setTab(k); } });
 $("addtog").onclick = () => { const on = document.body.classList.toggle("adding"); $("addtog").textContent = on ? "סגירת הטופס" : "+ משימה חדשה"; };
