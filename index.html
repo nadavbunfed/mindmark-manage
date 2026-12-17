@@ -106,7 +106,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 #spv .note button{font:700 14px system-ui;border:0;background:#e4e6eb;border-radius:6px;padding:8px 16px;cursor:pointer;color:#050505}
 .socimg{cursor:zoom-in}
 .lk{padding:12px;display:grid;gap:8px}
-.lk.on{border-color:var(--ok)}
+.lk.on{border-color:var(--ok)}.lk.no{opacity:.55}.lk.no .tt{text-decoration:line-through}
+.sitebar{display:flex;gap:6px;flex-wrap:wrap;padding:2px}.sitebar .chip small{margin-inline-start:6px;background:var(--bad);color:#fff;border-radius:9px;padding:0 6px;font-size:12px}
+.sitebar .chip[aria-pressed=true] small{background:var(--bg);color:var(--ink)}
+.nob{min-height:36px;padding:2px 12px;border:1.5px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--muted);font:800 13px var(--body);cursor:pointer}
+.lk.no .nob{color:var(--bad);border-color:var(--bad)}
+@media(max-width:760px){.sitebar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sitebar::-webkit-scrollbar{display:none}}
 .lkh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
 .lkh label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;flex:1 1 260px;min-height:44px}
 .lkh input{width:24px;height:24px;margin-top:2px;accent-color:var(--ok)}
@@ -151,10 +156,12 @@ a.stat{text-decoration:none;color:inherit}
 .tabs .bd{position:absolute;top:3px;left:6px;min-width:19px;height:19px;border-radius:10px;background:var(--bad);color:#fff;font-size:11.5px;line-height:19px;padding:0 5px}
 .tabs .bd:empty{display:none}
 body[data-tab]:not([data-tab=tasks]) .t-tasks{display:none!important}
-body[data-tab]:not([data-tab=tasks]):not([data-tab=contents]) #filters{display:none}
-body:not([data-tab=contents]) #contents,body:not([data-tab=social]) #social,body:not([data-tab=links]) #links,body:not([data-tab=leads]) #leads,body:not([data-tab=security]) #security{display:none!important}
-#contents:empty::before,#social:empty::before,#links:empty::before,#leads:empty::before,#security:empty::before{content:"אין כאן כרגע משהו שמחכה לך.";display:block;padding:18px 12px;color:#cfd6d2;font-weight:700}
-.sv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 14px;align-items:start}.sv .tm{grid-column:2}
+body[data-tab]:not([data-tab=tasks]) #filters{display:none}
+body:not([data-tab=plan]) #plan,body:not([data-tab=contents]) #contents,body:not([data-tab=social]) #social,body:not([data-tab=links]) #links,body:not([data-tab=leads]) #leads,body:not([data-tab=security]) #security{display:none!important}
+#plan:empty::before,#contents:empty::before,#social:empty::before,#links:empty::before,#leads:empty::before,#security:empty::before{content:"אין כאן כרגע משהו שמחכה לך.";display:block;padding:18px 12px;color:#cfd6d2;font-weight:700}
+.sv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;align-items:start}.sv .tm{grid-column:2}
+.sv .sx{grid-column:3;grid-row:1 / span 2;align-self:center;min-height:40px;padding:4px 12px;border:1.5px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink);font:800 13.5px var(--body);cursor:pointer;white-space:nowrap}
+.sv .sx:hover{border-color:var(--ink)}.sv .sx:disabled{opacity:.5;cursor:wait}
 .pill.sv-red{background:var(--bad);color:#fff}.pill.sv-or{background:#c8741f;color:#fff}.pill.sv-ok{color:var(--ok);background:var(--ok-bg)}
 @media(max-width:760px){
 .wrap{padding:12px 10px calc(84px + env(safe-area-inset-bottom))}
@@ -180,7 +187,7 @@ h1{font-size:24px}.sub{display:none}
 .addtog{display:block;width:100%;margin-bottom:8px}
 body:not(.adding) #newroom{display:none}
 .tabs{position:fixed;inset:auto 0 0 0;margin:0;gap:0;border:0;border-radius:0;border-top:1.5px solid var(--edge);padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px var(--shade)}
-.tabs button{min-height:52px;font-size:13px;padding:0 1px}
+.tabs button{min-height:52px;font-size:12.5px;padding:0;letter-spacing:-.2px}.tabs .bd{left:2px}
 #links .lk:has(input[data-k=on]:not(:checked)) .lkf,#contents .lk:has(input[data-k=on]:not(:checked)) .lkf{display:none}
 .leads th:first-child{font-size:14px;overflow-wrap:normal;word-break:normal}.leads th,.leads td{padding:8px 4px}
 #social .lk{grid-template-columns:88px minmax(0,1fr)!important}#social img[data-simg]{width:88px!important}
@@ -234,6 +241,7 @@ body:not(.adding) #newroom{display:none}
     </section>
     <div class="filters" id="filters" role="group" aria-label="סינון לפי פרויקט" style="margin:0;padding:4px 2px"></div>
     <div id="rooms" class="t-tasks" style="display:grid;gap:10px"></div>
+    <div id="plan" style="display:grid;gap:10px"></div>
     <div id="contents" style="display:grid;gap:10px"></div>
     <div id="social" style="display:grid;gap:10px"></div>
     <div id="links" style="display:grid;gap:10px"></div>
@@ -507,8 +515,8 @@ async function refresh(quiet) {
   catch (err) { if (String(err?.message) !== "401") say("לא הצלחתי לקרוא את המשימות: " + (err?.message || err), true); }
 }
 function listen() {
-  tasks = []; render(); refresh(false); loadLinks(true); loadCont(true); loadSocial(); loadSec();
-  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) { refresh(true); loadLinks(); loadCont(); loadSocial(); loadSec(); } }, 20000);
+  tasks = []; render(); refresh(false); loadLinks(true); loadCont(true); loadSocial(); loadSec(); loadPlan(true);
+  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) { refresh(true); loadLinks(); loadCont(); loadSocial(); loadSec(); loadPlan(); } }, 20000);
 }
 async function loadProjects() {
   try {
@@ -528,6 +536,17 @@ const LAPI = `https://api.github.com/repos/${REPO}/contents/`;
 const LST = { proposed: ["הצעה", "st-new"], approved: ["אושר, בכתיבה", "st-work"], review: ["כתבה מחכה לאישור שלך", "st-wait"], ready: ["מוכנה לשליחה", "st-done"], sent: ["נשלחה", "st-done"], live: ["פורסמה", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
 let links = null, linkSha = null, linkBusy = false;
 const pick = {}; // מה שנדב שינה ועוד לא נשמר
+let curSite = ""; try { curSite = localStorage.getItem("mm-site") || ""; } catch {}
+// a row of sites; the red number is what waits for Nadav on that site in this tab
+function siteBar(count) {
+  if (!sites.length) return "";
+  if (!sites.some((x) => x.slug === curSite)) curSite = (sites.find((x) => count(x.slug)) || sites[0]).slug;
+  return `<div class="sitebar" role="group" aria-label="בחירת אתר">${sites.map((x) => { const n = count(x.slug); return `<button type="button" class="chip" data-site="${esc(x.slug)}" aria-pressed="${x.slug === curSite}">${esc(x.domain)}${n ? `<small title="המלצות שמחכות לך">${n}</small>` : ""}</button>`; }).join("")}</div>`;
+}
+const openCont = (slug) => (cont?.sites || []).filter((x) => x.slug === slug).flatMap((x) => x.rows).filter((r) => r.status === "proposed").length;
+const openLinks = (slug) => (links?.sites || []).filter((x) => x.slug === slug).flatMap((x) => x.rows).filter((r) => r.status === "proposed").length;
+function pickSite(slug) { curSite = slug; try { localStorage.setItem("mm-site", slug); } catch {} drawCont(); drawLinks(); drawPlan(); }
+document.addEventListener("click", (e) => { const b = e.target.closest(".sitebar [data-site]"); if (b) pickSite(b.dataset.site); });
 const arts = {}; // כתבות פתוחות: { text, sha, edited }
 const unb64 = (c) => new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\n/g, "")), (x) => x.charCodeAt(0)));
 const linkRows = () => (links?.sites || []).flatMap((s) => s.rows.map((r) => ({ ...r, site: s })));
@@ -563,35 +582,49 @@ async function saveLinks(change, message) {
   }
 }
 function drawLinks() {
-  const box = $("links"); if (!links) { box.innerHTML = ""; return; }
+  const box = $("links"); if (!db) { box.innerHTML = ""; return; }
   const dirty = Object.keys(pick).length;
-  box.innerHTML = links.sites.map((s) => `<section class="room" style="--rc:${(proj[s.slug] || [])[2] || "#3f7d2e"}"><div class="lamp"></div><div class="sign"><i>קישורים</i>${esc(s.domain)}</div><div class="inner tasks">
-    ${s.note ? `<p class="card msg tm" style="margin:0">${esc(s.note)}</p>` : ""}${s.rows.map((r) => linkCard(r, s)).join("")}</div></section>`).join("") +
-    `<div class="card lkbar"><span class="tm">סימון הוא אישור לכתוב כתבה. שום קישור לא נקנה ושום כתבה לא נשלחת בלי אישור נוסף שלך.</span><button class="btn" type="button" data-lk="save"${dirty ? "" : " disabled"}>שמירת הבחירות${dirty ? ` (${dirty})` : ""}</button></div>`;
+  const bar = siteBar(openLinks);
+  const site = sites.find((x) => x.slug === curSite), s = (links?.sites || []).find((x) => x.slug === curSite);
+  if (!site) { box.innerHTML = bar; return; }
+  const rank = (r) => (r.status === "proposed" ? (r.rec ? 0 : 1) : r.status === "rejected" ? 3 : 2);
+  const rows = s ? [...s.rows].sort((a, b) => rank(a) - rank(b)) : [];
+  box.innerHTML = bar + `<section class="room" style="--rc:${(proj[site.slug] || [])[2] || "#3f7d2e"}"><div class="lamp"></div><div class="sign"><i>קישורים</i>${esc(site.domain)}</div><div class="inner tasks">
+    ${s?.note ? `<p class="card msg tm" style="margin:0">${esc(s.note)}</p>` : ""}
+    ${rows.length ? rows.map((r) => linkCard(r, s)).join("") : `<div class="card empty tm" style="padding:14px">אין המלצות קישורים לאתר הזה בחודש הזה. אלון מגיש אותן ב-1 לחודש, לפי מחקר הקישורים של המתחרים.</div>`}
+    <div class="card lk"><label class="tm" style="display:block">אתרים שאתה רוצה כתבה או קישור מהם, אחד בכל שורה. אפשר להוסיף אחרי מקף את הנושא<textarea rows="3" id="lk-own" data-own="1" placeholder="ynet.co.il - כתבה על ניקוי חניונים">${esc(lown[curSite] || "")}</textarea></label>
+      <div class="lkbar" style="padding:0"><span class="tm">אלון בודק כל אתר (חוזק, תנועה, מחיר), משלים אנקור ועמוד, ומחזיר לכאן לסימון.</span><button class="btn ghost" type="button" data-lk="addown">הוספה לרשימה</button></div></div>
+  </div></section>` +
+    `<div class="card lkbar"><span class="tm">סימון הוא אישור לכתוב כתבה. "לא רוצה" מוריד את ההצעה מהרשימה. שום קישור לא נקנה ושום כתבה לא נשלחת בלי אישור נוסף שלך.</span><button class="btn" type="button" data-lk="save"${dirty ? "" : " disabled"}>שמירת הבחירות${dirty ? ` (${dirty})` : ""}</button></div>`;
 }
 function linkCard(r, s) {
   const p = pick[r.id] || {}, st = LST[r.status] || LST.proposed, open = r.status === "proposed", on = p.on ?? false;
   const v = (k) => esc(p[k] ?? r[k] ?? "");
   const f = (k, label, w) => `<label class="${w ? "w" : ""}">${label}${w ? `<textarea rows="2" data-k="${k}" id="lk-${esc(r.id)}-${k}"${open ? "" : " readonly"}>${v(k)}</textarea>` : `<input type="text" dir="auto" data-k="${k}" id="lk-${esc(r.id)}-${k}" value="${v(k)}"${open ? "" : " readonly"}>`}</label>`;
   const a = arts[r.id];
-  return `<div class="card lk${on ? " on" : ""}" data-lid="${esc(r.id)}"><div class="lkh"><label>${open ? `<input type="checkbox" id="lk-${esc(r.id)}-on" data-k="on"${on ? " checked" : ""}>` : ""}<span><span class="tt">${esc(r.domain)}</span> ${r.rec && open ? `<span class="pill st-done">מומלץ</span>` : ""}<br><span class="tm">${esc(r.kind)} · חוזק ${esc(r.dr)} · ${Number(r.traffic).toLocaleString("he-IL")} ביקורים מגוגל בחודש · מקשר ל${esc(r.seen)} · מחיר: ${esc(r.price)}</span></span></label><span class="pill ${st[1]}">${st[0]}</span></div>
+  return `<div class="card lk${on ? " on" : ""}${p.no ? " no" : ""}" data-lid="${esc(r.id)}"><div class="lkh"><label>${open ? `<input type="checkbox" id="lk-${esc(r.id)}-on" data-k="on"${on ? " checked" : ""}>` : ""}<span><span class="tt">${esc(r.domain)}</span> ${r.rec && open ? `<span class="pill st-done">מומלץ</span>` : ""}<br><span class="tm">${esc(r.kind)} · חוזק ${r.dr == null ? "לא ידוע" : esc(r.dr)} · ${r.traffic == null ? "תנועה לא ידועה" : `${Number(r.traffic).toLocaleString("he-IL")} ביקורים מגוגל בחודש`} · מקשר ל${esc(r.seen)} · מחיר: ${esc(r.price)}</span></span></label><span style="display:flex;gap:6px;align-items:center">${open ? `<button type="button" class="nob" data-lk="no" aria-pressed="${!!p.no}">${p.no ? "✕ לא רוצה" : "לא רוצה"}</button>` : ""}<span class="pill ${st[1]}">${st[0]}</span></span></div>
     <div class="tm">${esc(r.why)}</div>
     <div class="lkf">${f("anchor", "אנקור (המילים שמקושרות)")}${f("target", "לאיזה עמוד אצלנו")}${f("topic", "נושא הכתבה", true)}</div>
     ${r.article ? (a ? `<div class="art"><label class="tm" for="art-${esc(r.id)}">הכתבה. אפשר לתקן כאן</label><textarea id="art-${esc(r.id)}" data-art="1">${esc(a.text)}</textarea><div class="row">${r.status === "review" ? `<button class="btn" type="button" data-lk="ok">שמירה ואישור הכתבה</button>` : ""}<button class="btn ghost" type="button" data-lk="savea">שמירת התיקונים</button><button class="btn ghost" type="button" data-lk="word">הורדה ל-Word</button><button class="lnk" type="button" data-lk="closea">סגירה</button></div></div>` : `<div><button class="btn ghost" type="button" data-lk="opena">קריאת הכתבה</button></div>`) : ""}
   </div>`;
 }
+const lown = {};
 $("links").addEventListener("input", (e) => {
+  if (e.target.dataset.own) { lown[curSite] = e.target.value; return; }
   const c = e.target.closest("[data-lid]"); if (!c) return; const id = c.dataset.lid;
   if (e.target.dataset.art) { arts[id].text = e.target.value; return; }
   const k = e.target.dataset.k; if (!k) return;
   const r = linkRows().find((x) => x.id === id), p = (pick[id] ??= {});
   p[k] = k === "on" ? e.target.checked : e.target.value;
+  if (k === "on" && p.on && p.no) { delete p.no; c.classList.remove("no"); const nb = c.querySelector(".nob"); if (nb) { nb.textContent = "לא רוצה"; nb.setAttribute("aria-pressed", "false"); } }
   if (k === "on" ? !p.on : p[k] === r[k]) delete p[k];
   if (!Object.keys(p).length) delete pick[id];
   c.classList.toggle("on", !!pick[id]?.on);
   const n = Object.keys(pick).length, b = document.querySelector("[data-lk=save]"); b.disabled = !n; b.textContent = "שמירת הבחירות" + (n ? ` (${n})` : "");
 });
 $("links").addEventListener("click", async (e) => {
+  const nb = e.target.closest("[data-lk=no]");
+  if (nb) { const id = nb.closest("[data-lid]").dataset.lid, p = (pick[id] ??= {}); p.no = !p.no; if (p.no) delete p.on; else delete p.no; if (!Object.keys(p).length) delete pick[id]; drawLinks(); return; }
   const b = e.target.closest("[data-lk]"); if (!b || !db || linkBusy) return;
   const act = b.dataset.lk, id = b.closest("[data-lid]")?.dataset.lid, r = id && linkRows().find((x) => x.id === id);
   if (act === "closea") { delete arts[id]; drawLinks(); return; }
@@ -604,11 +637,32 @@ $("links").addEventListener("click", async (e) => {
       if (act === "ok") await saveLinks((d) => { const x = d.sites.flatMap((s) => s.rows).find((y) => y.id === id); x.status = "ready"; x.approvedArticle = new Date().toISOString(); }, `נדב: אישר כתבה – ${r.domain}`);
       say(act === "ok" ? "הכתבה אושרה, ומוכנה לשליחה." : "התיקונים נשמרו.");
     }
+    if (act === "addown") {
+      const site = sites.find((x) => x.slug === curSite), iso = new Date().toISOString();
+      const list = (lown[curSite] || "").split("\n").map((x) => x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean).map((x) => { const [d, ...t] = x.split(/\s+[-–]\s+/); return { domain: d.trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "").toLowerCase(), topic: t.join(" - ").trim() }; }).filter((x) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(x.domain));
+      if (!site || !list.length) throw new Error("כתוב לפחות אתר אחד, כמו ynet.co.il");
+      let added = [];
+      for (let i = 0; ; i++) {
+        const p = `mindmark/links/${month}.json`, ff = await getFile(p), data = ff ? JSON.parse(ff.text) : { month, created: iso, source: "נדב", sites: [] };
+        let st = data.sites.find((x) => x.slug === site.slug); if (!st) data.sites.push(st = { slug: site.slug, domain: site.domain, researched: null, note: "", rows: [] });
+        added = [];
+        for (const x of list) { if (st.rows.some((y) => y.domain === x.domain && y.status !== "rejected")) continue; const num = Math.max(0, ...st.rows.map((y) => y.n || 0)) + 1;
+          const row = { id: `${site.slug}-${num}`, n: num, domain: x.domain, kind: "", dr: null, traffic: null, seen: "", target: "", anchor: "", anchorType: "", topic: x.topic, why: "נדב הוסיף. אלון משלים את הנתונים", rec: false, price: "לברר", status: "proposed", article: null, by: "נדב", added: iso };
+          st.rows.push(row); added.push(row); }
+        if (!added.length) throw new Error("כל האתרים כבר ברשימה");
+        try { linkSha = await putFile(p, JSON.stringify(data, null, 2) + "\n", ff?.sha, `נדב: הוסיף אתרים לקישורים – ${site.domain}`); links = data; break; }
+        catch (er) { if (i >= 2 || ![409, 422].includes(er.status)) throw er; }
+      }
+      const cm = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+      const t = { id: `${cm}-lk${Date.now().toString(36)}`, month: cm, project: site.slug, worker: "אלון", kind: "links", title: `לבדוק אתרים שנדב הוסיף לקישורים: ${added.map((x) => x.domain).join(", ")}`.slice(0, 160), details: `mindmark/links/${month}.json, השורות: ${added.map((x) => x.id).join(", ")}. לפי mindmark/systems/links-pr.md: להשלים חוזק, תנועה, מחיר, אנקור, עמוד אצלנו ונושא, ולהשאיר בסטטוס הצעה כדי שנדב יסמן. אתר שלא מתאים: לכתוב למה בשדה why, ולא למחוק.`, repeat: false, status: "new", result: "", reviewer: "", created: iso, updated: iso, log: [{ at: iso, who: "נדב", what: "הוסיף אתרים לקישורים במסך" }] };
+      const x = await ghPut(t, null, `נדב: אתרים לקישורים – ${site.domain}`); if (!x.ok) throw new Error(`האתרים נוספו, אבל המשימה לאלון לא נפתחה (GitHub ${x.status})`);
+      lown[curSite] = ""; say(`${added.length} אתרים נוספו ל-${site.domain}. אלון בודק אותם ומחזיר לכאן לסימון.`); refresh(true);
+    }
     if (act === "save") {
       const want = JSON.parse(JSON.stringify(pick)), iso = new Date().toISOString();
       const bad = linkRows().find((x) => want[x.id]?.on && ["anchor", "target", "topic"].some((k) => !(want[x.id][k] ?? x[k] ?? "").trim()));
       if (bad) throw new Error(`חסר אנקור, עמוד או נושא ב-${bad.domain}`);
-      await saveLinks((d) => { for (const s of d.sites) for (const x of s.rows) { const w = want[x.id]; if (!w || x.status !== "proposed") continue; for (const k of ["anchor", "target", "topic"]) if (w[k] != null) x[k] = w[k].trim(); if (w.on) { x.status = "approved"; x.approved = iso; } } }, "נדב: סימן קישורים במסך");
+      await saveLinks((d) => { for (const s of d.sites) for (const x of s.rows) { const w = want[x.id]; if (!w || x.status !== "proposed") continue; for (const k of ["anchor", "target", "topic"]) if (w[k] != null) x[k] = w[k].trim(); if (w.on) { x.status = "approved"; x.approved = iso; } else if (w.no) { x.status = "rejected"; x.rejected = iso; } } }, "נדב: סימן קישורים במסך");
       for (const k in want) delete pick[k];
       const now = new Date(), cm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`; let n = 0, i = 0;
       for (const s of links.sites) {
@@ -630,7 +684,7 @@ let gen = null;
 const gmsg = (g) => `היי${g.who && !/איכות/.test(g.who) ? ` ${g.who.split(" ")[0]}` : ""}, אני מכין תוכן חדש לאתר ${g.domain} ורוצה שיהיה כתוב בו מה שנכון אצלך. אפשר לענות בהודעה קולית, קצר ובמילים שלך. מה שלא רלוונטי, דלג.\n\n${g.questions.map((q, i) => `${i + 1}. ${q}`).join("\n\n")}`;
 async function loadGen() { try { const f = await getFile("mindmark/content/interviews/general.json"); if (f) { gen = JSON.parse(f.text); drawCont(); } } catch {} }
 function genRoom() {
-  const list = Object.entries(gen?.sites || {}).filter(([k]) => filter === "all" || filter === k); if (!list.length) return "";
+  const list = Object.entries(gen?.sites || {}).filter(([k]) => k === curSite); if (!list.length) return "";
   return `<section class="room" style="--rc:#6a4c93"><div class="lamp"></div><div class="sign"><i>תכנים</i>שאלות כלליות, פעם אחת לכל אתר</div><div class="inner tasks">${list.map(([k, g]) => `<details class="card" style="padding:8px 16px 12px" data-gid="${esc(k)}"${gopen.has(k) ? " open" : ""}><summary style="cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><b>${esc(g.domain)}</b><span class="pill ${g.answers ? "st-done" : "st-new"}">${g.answers ? "נענה" : "עוד לא נענה"}</span></summary>
     <ol style="margin:6px 0 10px;padding-inline-start:22px;display:grid;gap:6px">${g.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ol>
     <button class="btn ghost" type="button" data-ct="gcopy">העתקת ההודעה לבעל המקצוע</button>
@@ -643,7 +697,7 @@ const asks = (r) => r.status === "approved" && !!r.wait && !r.file;
 const contStat = () => { const c = (k) => contRows().filter((r) => r.status === k).length, a = c("review"), n = c("proposed"), q = contRows().filter(asks).length; return (q ? `<a class="stat" href="#contents"><b>${q}</b><span>שאלות של שירה</span></a>` : "") + (a ? `<a class="stat" href="#contents"><b>${a}</b><span>טיוטות לאישור שלך</span></a>` : "") + (n ? `<a class="stat" href="#contents"><b>${n}</b><span>הצעות תוכן</span></a>` : ""); };
 const hdate = (d) => d ? d.split("-").reverse().map(Number).slice(0, 2).join(".") : "בלי תאריך";
 async function loadSites() {
-  try { const f = await getFile("mindmark/security/sites.json"); sites = JSON.parse(f.text).filter((s) => proj[s.slug]).map((s) => ({ slug: s.slug, domain: new URL(s.url).host.replace(/^www\./, "") })); cadd.slug ||= sites[0]?.slug || ""; drawCont(); } catch {}
+  try { const f = await getFile("mindmark/security/sites.json"); sites = JSON.parse(f.text).filter((s) => proj[s.slug]).map((s) => ({ slug: s.slug, domain: new URL(s.url).host.replace(/^www\./, "") })); cadd.slug ||= sites[0]?.slug || ""; drawCont(); drawLinks(); drawPlan(); } catch {}
   loadGen();
 }
 async function loadCont(reset) {
@@ -673,14 +727,16 @@ async function contTask(slug, worker, kind, title, rows, what, i) {
 function drawCont() {
   const box = $("contents"); if (!db) { box.innerHTML = ""; return; }
   const opt = (a, v) => a.map((x) => `<option value="${esc(x[0])}"${x[0] === v ? " selected" : ""}>${esc(x[1])}</option>`).join("");
-  const n = Object.keys(cpick).length, shown = (cont?.sites || []).filter((s) => filter === "all" || filter === s.slug);
-  const add = sites.length ? `<section class="room" style="--rc:#6a4c93"><div class="lamp"></div><div class="sign"><i>תכנים</i>הוספת תכנים לחודש הזה</div><div class="inner"><div class="card lk" id="cadd">
-    <div class="lkf"><label>לאיזה אתר<select id="ca-slug" data-a="slug">${opt(sites.map((s) => [s.slug, s.domain]), cadd.slug)}</select></label><label>סוג התוכן<select id="ca-type" data-a="type">${opt(CTYPES.map((t) => [t, t]), cadd.type)}</select></label>
+  const n = Object.keys(cpick).length, bar = siteBar(openCont), shown = (cont?.sites || []).filter((s) => s.slug === curSite);
+  const cur = sites.find((x) => x.slug === curSite);
+  const add = sites.length ? `<section class="room" style="--rc:#6a4c93"><div class="lamp"></div><div class="sign"><i>תכנים</i>תכנים משלך ל${esc(cur?.domain || "")}</div><div class="inner"><div class="card lk" id="cadd">
+    <div class="lkf"><label>סוג התוכן<select id="ca-type" data-a="type">${opt(CTYPES.map((t) => [t, t]), cadd.type)}</select></label>
     <label class="w">רשימת מאמרים או מילות מפתח, אחת בכל שורה<textarea rows="4" id="ca-list" data-a="list">${esc(cadd.list)}</textarea></label>
     <label class="w">הערות חשובות לכתיבה (לכל הרשימה)<textarea rows="2" id="ca-notes" data-a="notes">${esc(cadd.notes)}</textarea></label></div>
     <div class="lkbar" style="padding:0"><span class="tm">מה שמוסיפים כאן מאושר לכתיבה. לאתר זה עולה רק אחרי שתאשר את הטיוטה.</span><button class="btn" type="button" data-ct="add">שליחה לשירה</button></div></div></div></section>` : "";
-  box.innerHTML = add + genRoom() + shown.map((s) => `<section class="room" style="--rc:${(proj[s.slug] || [])[2] || "#6a4c93"}"><div class="lamp"></div><div class="sign"><i>תכנים</i>${esc(s.domain)}</div><div class="inner tasks">${s.note ? `<p class="card msg tm" style="margin:0">${esc(s.note)}</p>` : ""}${[...s.rows].sort((a, b) => (a.date || "9").localeCompare(b.date || "9")).map(contCard).join("")}</div></section>`).join("") +
-    (contRows().some((r) => r.status === "proposed") ? `<div class="card lkbar"><span class="tm">סימון הוא אישור לכתוב. לאתר זה עולה רק אחרי שתאשר את הטיוטה.</span><button class="btn" type="button" data-ct="save"${n ? "" : " disabled"}>שמירת הבחירות${n ? ` (${n})` : ""}</button></div>` : "");
+  const recs = shown.length ? "" : `<div class="card empty tm" style="padding:14px">אין עוד המלצות תוכן לאתר הזה בחודש הזה. אלון מגיש אותן ב-1 לחודש, לפי מחקר מילות המפתח ו-Search Console.</div>`;
+  box.innerHTML = bar + recs + shown.map((s) => `<section class="room" style="--rc:${(proj[s.slug] || [])[2] || "#6a4c93"}"><div class="lamp"></div><div class="sign"><i>תכנים</i>${esc(s.domain)}</div><div class="inner tasks">${s.note ? `<p class="card msg tm" style="margin:0">${esc(s.note)}</p>` : ""}${[...s.rows].sort((a, b) => (a.date || "9").localeCompare(b.date || "9")).map(contCard).join("")}</div></section>`).join("") +
+    add + genRoom() + (contRows().some((r) => r.status === "proposed") ? `<div class="card lkbar"><span class="tm">סימון הוא אישור לכתוב. "לא רוצה" מוריד את ההצעה. לאתר זה עולה רק אחרי שתאשר את הטיוטה.</span><button class="btn" type="button" data-ct="save"${n ? "" : " disabled"}>שמירת הבחירות${n ? ` (${n})` : ""}</button></div>` : "");
 }
 function contCard(r) {
   const st = CST[asks(r) ? "ask" : r.status] || CST.proposed, p = cpick[r.id] || {}, d = drafts2[r.id], v = (k) => esc(p[k] ?? r[k] ?? "");
@@ -688,7 +744,7 @@ function contCard(r) {
   const miss = asks(r) ? `<div class="miss" style="white-space:pre-line">שירה שואלת: ${esc(r.wait)}</div><label class="tm" style="display:block">התשובה של בעל המקצוע, במילים שלו. אין תשובה? כתוב "לכתוב בלי"<textarea rows="3" id="an-${esc(r.id)}" data-an="1">${esc(cans[r.id] || "")}</textarea></label><button class="btn" type="button" data-ct="answer">שליחת התשובה לשירה</button>` : r.wait ? `<div class="miss">חסר: ${esc(r.wait)}</div>` : "";
   if (r.status === "proposed") {
     const id = (k) => `ct-${esc(r.id)}-${k}`;
-    return `<div class="card lk${p.on ? " on" : ""}" data-cid="${esc(r.id)}"><div class="lkh"><label><input type="checkbox" id="${id("on")}" data-k="on"${p.on ? " checked" : ""}><span><span class="tt">${esc(r.topic)}</span> ${r.rec ? `<span class="pill st-done">מומלץ</span>` : ""}<br><span class="tm">${meta}</span></span></label><span class="pill ${st[1]}">${st[0]}</span></div>
+    return `<div class="card lk${p.on ? " on" : ""}${p.no ? " no" : ""}" data-cid="${esc(r.id)}"><div class="lkh"><label><input type="checkbox" id="${id("on")}" data-k="on"${p.on ? " checked" : ""}><span><span class="tt">${esc(r.topic)}</span> ${r.rec ? `<span class="pill st-done">מומלץ</span>` : ""}<br><span class="tm">${meta}</span></span></label><span style="display:flex;gap:6px;align-items:center"><button type="button" class="nob" data-ct="no" aria-pressed="${!!p.no}">${p.no ? "✕ לא רוצה" : "לא רוצה"}</button><span class="pill ${st[1]}">${st[0]}</span></span></div>
       ${r.why ? `<div class="tm">${esc(r.why)}</div>` : ""}${r.url ? `<div class="tm"><a href="${esc(r.url)}" target="_blank" rel="noopener">העמוד הקיים</a></div>` : ""}${miss}
       <div class="lkf"><label class="w">הנושא<input type="text" id="${id("topic")}" data-k="topic" value="${v("topic")}"></label><label>הביטוי<input type="text" id="${id("kw")}" data-k="kw" value="${v("kw")}"></label><label>תאריך פרסום<input type="date" id="${id("date")}" data-k="date" value="${v("date")}" style="min-height:44px;font-size:16px;background:var(--bg);border:1.5px solid var(--edge);border-radius:8px;padding:8px 10px"></label>
       <label class="w">הערות חשובות לכתיבה<textarea rows="3" id="${id("notes")}" data-k="notes">${v("notes")}</textarea></label></div></div>`;
@@ -723,12 +779,15 @@ $("contents").addEventListener("input", (e) => {
   const k = e.target.dataset.k; if (!k) return;
   const r = contRows().find((x) => x.id === id), p = (cpick[id] ??= {});
   p[k] = k === "on" ? e.target.checked : e.target.value;
+  if (k === "on" && p.on && p.no) { delete p.no; c.classList.remove("no"); const nb = c.querySelector(".nob"); if (nb) { nb.textContent = "לא רוצה"; nb.setAttribute("aria-pressed", "false"); } }
   if (k === "on" ? !p.on : p[k] === (r[k] ?? "")) delete p[k];
   if (!Object.keys(p).length) delete cpick[id];
   c.classList.toggle("on", !!cpick[id]?.on);
   const n = Object.keys(cpick).length, b = document.querySelector("[data-ct=save]"); b.disabled = !n; b.textContent = "שמירת הבחירות" + (n ? ` (${n})` : "");
 });
 $("contents").addEventListener("click", async (e) => {
+  const nb = e.target.closest("[data-ct=no]");
+  if (nb) { const id = nb.closest("[data-cid]").dataset.cid, p = (cpick[id] ??= {}); p.no = !p.no; if (p.no) delete p.on; else delete p.no; if (!Object.keys(p).length) delete cpick[id]; drawCont(); return; }
   const b = e.target.closest("[data-ct]"); if (!b || !db || contBusy) return;
   const act = b.dataset.ct, id = b.closest("[data-cid]")?.dataset.cid, r = id && contRows().find((x) => x.id === id), d = drafts2[id];
   const gk = b.closest("[data-gid]")?.dataset.gid;
@@ -763,14 +822,14 @@ $("contents").addEventListener("click", async (e) => {
     if (act === "save") {
       const want = JSON.parse(JSON.stringify(cpick)), F = ["topic", "kw", "date", "notes"];
       if (contRows().some((x) => want[x.id]?.on && !(want[x.id].topic ?? x.topic).trim())) throw new Error("חסר נושא באחת השורות שסימנת");
-      await saveCont((t) => { for (const s of t.sites) for (const x of s.rows) { const w = want[x.id]; if (!w || x.status !== "proposed") continue; for (const k of F) if (w[k] != null) x[k] = w[k].trim(); if (w.on) { x.status = "approved"; x.approved = iso; } x.updated = iso; } }, "נדב: סימן תכנים במסך");
+      await saveCont((t) => { for (const s of t.sites) for (const x of s.rows) { const w = want[x.id]; if (!w || x.status !== "proposed") continue; for (const k of F) if (w[k] != null) x[k] = w[k].trim(); if (w.on) { x.status = "approved"; x.approved = iso; } else if (w.no) { x.status = "rejected"; x.rejected = iso; } x.updated = iso; } }, "נדב: סימן תכנים במסך");
       for (const k in want) delete cpick[k];
       let n = 0, i = 0;
       for (const s of cont.sites) { const rows = s.rows.filter((x) => want[x.id]?.on && x.status === "approved"); if (!rows.length) continue; n += rows.length; await contTask(s.slug, "שירה", "content", `לכתוב ${rows.length} תכנים ל-${s.domain}`, rows, `סימן במסך ${rows.length} תכנים. אישור לכתוב, לא לפרסם`, i++); }
       say(n ? `${n} תכנים אושרו. שירה מתחילה לכתוב, והטיוטות יחכו כאן לאישור שלך.` : "השינויים נשמרו."); refresh(true);
     }
     if (act === "add") {
-      const site = sites.find((s) => s.slug === cadd.slug), list = [...new Set(cadd.list.split("\n").map((x) => x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean))];
+      const site = sites.find((s) => s.slug === curSite), list = [...new Set(cadd.list.split("\n").map((x) => x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean))];
       if (!site || !list.length) throw new Error("כתוב לפחות נושא או ביטוי אחד");
       if (list.length > 40) throw new Error("עד 40 שורות בפעם אחת");
       let added = [];
@@ -923,7 +982,7 @@ $("social").addEventListener("click", async (e) => {
   catch (err) { say("לא נשמר: " + (err?.message || err), true); }
   soc.busy = false; soc.files = {}; await loadSocial(); drawSocial();
 });
-function start() { db = token ? {} : null; if (!db) { leads = null; links = null; cont = null; sites = []; soc.files = {}; $("social").innerHTML = ""; secd = null; drawSec(); drawLinks(); drawCont(); showToken(""); render(); return; } $("tok").hidden = true; loadProjects().then(loadSites); loadLeads(); listen(); }
+function start() { db = token ? {} : null; if (!db) { leads = null; links = null; cont = null; sites = []; soc.files = {}; $("social").innerHTML = ""; secd = null; drawSec(); plan = null; drawPlan(); drawLinks(); drawCont(); showToken(""); render(); return; } $("tok").hidden = true; loadProjects().then(loadSites); loadLeads(); listen(); }
 $("tok-form").addEventListener("submit", (e) => { e.preventDefault(); const v = $("tok-in").value.trim(); if (!v) return; token = v; try { localStorage.setItem("mm-gh-token", v); } catch {} $("tok-in").value = ""; start(); });
 $("tok-out").onclick = () => { token = ""; try { localStorage.removeItem("mm-gh-token"); } catch {} start(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(true); loadLeads(); } });
@@ -946,22 +1005,108 @@ function drawSec() {
   const room = (tag, title, color, cards) => `<section class="room" style="--rc:${color}"><div class="lamp"></div><div class="sign"><i>${tag}</i>${title}</div><div class="inner tasks">${cards}</div></section>`;
   // domains and dates keep their order inside Hebrew text
   const ltr = (h) => h.replace(/[a-z0-9][a-z0-9.\/-]*\.[a-z]{2,}(?:\.[a-z]{2})?|\d{4}-\d{2}-\d{2}/gi, (m) => `<bdi dir="ltr">${m}</bdi>`);
-  const card = (pill, text, sub) => `<div class="card sv">${pill}<b>${ltr(text)}</b>${sub ? `<span class="tm">${ltr(sub)}</span>` : ""}</div>`;
-  const ev = Object.values(secd.events);
+  const card = (pill, text, sub, x) => `<div class="card sv">${pill}<b>${ltr(text)}</b>${sub ? `<span class="tm">${ltr(sub)}</span>` : ""}${x ? `<button type="button" class="sx" data-sx="${x[0]}" data-key="${esc(x[1])}">${x[2]}</button>` : ""}</div>`;
+  const ev = Object.entries(secd.events).map(([key, e]) => ({ key, ...e }));
+  const hide = secHidden();
   const open = ev.filter((e) => e.open).sort((a, b) => (a.level === "red" ? 0 : 1) - (b.level === "red" ? 0 : 1));
   const holds = Object.entries(secd.hold.sites || {});
-  const orange = secd.orange.items || [];
-  const closed = ev.filter((e) => !e.open && e.closed && Date.now() - Date.parse(e.closed) < 14 * 864e5);
+  const orange = (secd.orange.items || []).filter((o) => !hide.has("or:" + o.key));
+  const closed = ev.filter((e) => !e.open && e.closed && Date.now() - Date.parse(e.closed) < 14 * 864e5 && !hide.has("cl:" + e.key));
   let html = "";
-  if (open.length) html += room("אבטחה", "אירועים פתוחים", "#8f2d2d", open.map((e) => card(lvl(e.level), `${esc(nm(e.slug))}: ${esc(e.what)}`, `מ-${day(e.since)}${e.task ? " · גיא חוקר" : ""}`)).join(""));
-  if (holds.length) html += room("הקפאה", "אתרים שנעצרה בהם כל עבודה", "#8f2d2d", holds.map(([s, h]) => card(`<span class="pill sv-red">מוקפא</span>`, esc(nm(s)), `${esc(h.why || "")} · מ-${day(h.at)}. משחררים רק אחרי בדיקה שלך.`)).join(""));
-  if (orange.length) html += room("סריקה", `ממצאים לבדיקה מהסריקה של ${day(secd.orange.date)}`, "#c8741f", orange.map((o) => card(`<span class="pill sv-or">לבדיקה</span>`, esc(o.text), "")).join(""));
+  if (open.length) html += room("אבטחה", "אירועים פתוחים", "#8f2d2d", open.map((e) => card(lvl(e.level), `${esc(nm(e.slug))}: ${esc(e.what)}`, `מ-${day(e.since)}${e.task ? " · גיא חוקר" : ""}`, ["ev", e.key, "✓ טופל"])).join(""));
+  if (holds.length) html += room("הקפאה", "אתרים שנעצרה בהם כל עבודה", "#8f2d2d", holds.map(([s, h]) => card(`<span class="pill sv-red">מוקפא</span>`, esc(nm(s)), `${esc(h.why || "")} · מ-${day(h.at)}. משחררים רק אחרי בדיקה שלך.`, ["hold", s, "שחרור"])).join(""));
+  if (orange.length) html += room("סריקה", `ממצאים לבדיקה מהסריקה של ${day(secd.orange.date)}`, "#c8741f", orange.map((o) => card(`<span class="pill sv-or">לבדיקה</span>`, esc(o.text), "", ["or", o.key, "✕ טופל"])).join(""));
   if (!open.length && !holds.length && !orange.length) html += room("אבטחה", "מצב האתרים", "#3f7d2e", card(`<span class="pill sv-ok">תקין</span>`, "אין אירוע פתוח ואין אתר מוקפא", secd.orange.date ? `סריקה אחרונה: ${day(secd.orange.date)}` : ""));
-  if (closed.length) html += room("נסגרו", "אירועים שנסגרו בשבועיים האחרונים", "#5b6b73", closed.map((e) => card(`<span class="pill sv-ok">נסגר</span>`, `${esc(nm(e.slug))}: ${esc(e.what)}`, `נפתח ${day(e.since)}, נסגר ${day(e.closed)}`)).join(""));
+  if (closed.length) html += room("נסגרו", "אירועים שנסגרו בשבועיים האחרונים", "#5b6b73", closed.map((e) => card(`<span class="pill sv-ok">נסגר</span>`, `${esc(nm(e.slug))}: ${esc(e.what)}`, `נפתח ${day(e.since)}, נסגר ${day(e.closed)}${e.closedBy ? ` · סגר: ${esc(e.closedBy)}` : ""}`, ["cl", e.key, "✕"])).join(""));
   box.innerHTML = html;
 }
+// ---- תכנון החודש לכל אתר: מה מומלץ, הערות לכל העובדים, ומשימות מיוחדות (mindmark/plan/<חודש>.json) ----
+let plan = null, planSha = null, planBusy = false;
+const pdraft = {};
+async function loadPlan(reset) {
+  if (!db || planBusy) return;
+  if (reset) { plan = null; planSha = null; for (const k in pdraft) delete pdraft[k]; }
+  const m = month;
+  try {
+    const f = await getFile(`mindmark/plan/${m}.json`);
+    if (m !== month || (f?.sha || null) === planSha) { if (reset) drawPlan(); return; }
+    if (!reset && $("plan").contains(document.activeElement)) return;
+    plan = f ? JSON.parse(f.text) : { month: m, sites: {} }; planSha = f?.sha || null; drawPlan();
+  } catch { if (reset) drawPlan(); }
+}
+function drawPlan() {
+  const box = $("plan"); if (!db) { box.innerHTML = ""; return; }
+  const bar = siteBar((x) => openCont(x) + openLinks(x)), site = sites.find((x) => x.slug === curSite);
+  if (!site) { box.innerHTML = bar; return; }
+  const cr = (cont?.sites || []).filter((x) => x.slug === site.slug).flatMap((x) => x.rows), lr = (links?.sites || []).filter((x) => x.slug === site.slug).flatMap((x) => x.rows);
+  const cnt = (rows, st) => rows.filter((r) => st.includes(r.status)).length;
+  const [y, mm] = month.split("-").map(Number), d = pdraft[site.slug] || {}, saved = plan?.sites?.[site.slug] || {};
+  const line = (title, rec, chosen, none, go, label) => `<div class="card sv"><span class="pill ${rec ? "sv-red" : "sv-ok"}">${rec ? `${rec} חדשות` : "אין חדש"}</span><b>${title}</b><span class="tm">${rec ? `${rec} המלצות מחכות לבחירה שלך` : none}${chosen ? ` · ${chosen} כבר בתוכנית` : ""}</span><button type="button" class="sx" data-goto="${go}">${label}</button></div>`;
+  box.innerHTML = bar + `<section class="room" style="--rc:${(proj[site.slug] || [])[2] || "#3d4a52"}"><div class="lamp"></div><div class="sign"><i>תכנון</i>${MONTHS[mm - 1]} ${y} · ${esc(site.domain)}</div><div class="inner tasks">
+    ${line("מאמרים ועמודים", cnt(cr, ["proposed"]), cnt(cr, ["approved", "review", "ready", "scheduled", "live"]), "אלון מגיש המלצות ב-1 לחודש", "contents", "לבחירת מאמרים")}
+    ${line("קישורים וכתבות יח\"צ", cnt(lr, ["proposed"]), cnt(lr, ["approved", "review", "ready", "sent", "live"]), "אלון מגיש המלצות ב-1 לחודש", "links", "לבחירת קישורים")}
+    <div class="card lk" data-pslug="${esc(site.slug)}">
+      <label class="tm" style="display:block">הערות לחודש הזה באתר. כל העובדים קוראים אותן לפני שהם עובדים על האתר<textarea rows="3" data-pf="notes" id="pl-notes" placeholder="למשל: החודש להתמקד באזור המרכז, לא לגעת בעמוד הבית">${esc(d.notes ?? saved.notes ?? "")}</textarea></label>
+      <label class="tm" style="display:block">משימות מיוחדות לחודש, אחת בכל שורה. כל שורה נפתחת כמשימה, ומאיה משייכת אותה לעובד<textarea rows="3" data-pf="tasks" id="pl-tasks" placeholder="למשל: להוסיף סרטון לעמוד הראשי">${esc(d.tasks || "")}</textarea></label>
+      <div class="lkbar" style="padding:0"><span class="tm">${saved.updated ? `נשמר לאחרונה ${new Date(saved.updated).toLocaleDateString("he-IL")}` : "עוד לא נשמר תכנון לאתר הזה בחודש הזה"}</span><button class="btn" type="button" data-pl="save">שמירת התכנון</button></div>
+    </div></div></section>`;
+}
+$("plan").addEventListener("input", (e) => { const k = e.target.dataset.pf; if (k) (pdraft[curSite] ??= {})[k] = e.target.value; });
+$("plan").addEventListener("click", async (e) => {
+  const g = e.target.closest("[data-goto]"); if (g) { setTab(g.dataset.goto); return; }
+  if (!e.target.closest("[data-pl=save]") || planBusy || !db) return;
+  const site = sites.find((x) => x.slug === curSite), d = pdraft[curSite] || {}, iso = new Date().toISOString();
+  const lines = (d.tasks || "").split("\n").map((x) => x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean);
+  if (d.notes == null && !lines.length) { say("אין מה לשמור: כתוב הערה או משימה."); return; }
+  planBusy = true;
+  try {
+    if (d.notes != null) for (let i = 0; ; i++) {
+      const p = `mindmark/plan/${month}.json`, ff = await getFile(p), data = ff ? JSON.parse(ff.text) : { month, sites: {} };
+      data.sites[site.slug] = { ...(data.sites[site.slug] || {}), domain: site.domain, notes: d.notes.trim(), updated: iso };
+      try { planSha = await putFile(p, JSON.stringify(data, null, 2) + "\n", ff?.sha, `נדב: תכנון ${month} – ${site.domain}`); plan = data; break; }
+      catch (er) { if (i >= 2 || ![409, 422].includes(er.status)) throw er; }
+    }
+    let ok = 0; const base = Date.now();
+    for (const [i, title] of lines.entries()) {
+      await saveTask({ id: `${month}-${(base + i).toString(36)}`, month, project: site.slug, worker: "auto", title: title.slice(0, 160), details: `משימה מיוחדת מתכנון ${month} במסך. ההערות של נדב לאתר בחודש הזה: mindmark/plan/${month}.json`, repeat: false, status: "new", result: "", reviewer: "", created: new Date(base + i).toISOString(), updated: new Date(base + i).toISOString() });
+      ok++;
+    }
+    delete pdraft[curSite];
+    say(`התכנון של ${site.domain} נשמר${ok ? `, ו-${ok} משימות נפתחו. מאיה מתחילה לעבוד תוך כדקה` : ""}.`);
+    if (ok) refresh(true);
+  } catch (err) { say("לא נשמר: " + (err?.message || err), true); }
+  planBusy = false; drawPlan();
+});
+// "טופל": אירוע פתוח נסגר בשם נדב, הקפאה משתחררת, וממצא לבדיקה יורד מהרשימה. כל שינוי נשמר כ-commit שלו במאגר
+function secHidden() { try { return new Set(JSON.parse(localStorage.getItem("mm-sec-hide") || "[]")); } catch { return new Set(); } }
+async function secEdit(file, change, message) {
+  for (let i = 0; ; i++) {
+    const p = `mindmark/security/${file}`, f = await getFile(p); if (!f) throw new Error("הקובץ לא נמצא");
+    const data = JSON.parse(f.text); if (change(data) === false) return;
+    try { await putFile(p, JSON.stringify(data, null, 1) + "\n", f.sha, message); return; }
+    catch (e) { if (i >= 2 || ![409, 422].includes(e.status)) throw e; }
+  }
+}
+$("security").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-sx]"); if (!b || !secd) return;
+  const k = b.dataset.key, kind = b.dataset.sx, nm = (s) => (proj[s] || [])[1] || s, today = new Date().toISOString().slice(0, 10);
+  const local = (v) => { const h = secHidden(); h.add(v); try { localStorage.setItem("mm-sec-hide", JSON.stringify([...h].slice(-300))); } catch {} drawSec(); };
+  if (kind === "cl") { local("cl:" + k); return; }
+  const ev = secd.events[k], o = (secd.orange.items || []).find((x) => x.key === k);
+  const q = kind === "ev" ? `לסמן כטופל את "${nm(ev?.slug)}: ${ev?.what}"? האירוע ייסגר בשמך, וגיא יפסיק לעקוב אחריו.`
+    : kind === "hold" ? `לשחרר את ההקפאה של ${nm(k)}? מעכשיו העובדים יוכלו שוב לשנות את האתר, כרגיל דרך השער של גיא.`
+    : `להוריד מהרשימה את "${o?.text}"? אם זה יקרה שוב, גיא ידווח מחדש.`;
+  if (!confirm(q)) return;
+  b.disabled = true;
+  try {
+    if (kind === "ev") await secEdit("events.json", (d) => { const x = d[k]; if (!x || !x.open) return false; Object.assign(x, { open: false, closed: today, closedBy: "נדב" }); }, `נדב: טופל – ${nm(ev?.slug)}: ${ev?.what || k}`.slice(0, 120));
+    if (kind === "hold") await secEdit("hold.json", (d) => { if (!d.sites?.[k]) return false; delete d.sites[k]; }, `נדב: שחרור הקפאה – ${nm(k)}`);
+    if (kind === "or") await secEdit("orange.json", (d) => { const n = (d.items || []).length; d.items = (d.items || []).filter((x) => x.key !== k); if (d.items.length === n) return false; }, `נדב: טופל – ${o?.text || k}`.slice(0, 120));
+    say(kind === "hold" ? "ההקפאה שוחררה." : "סומן כטופל."); await loadSec();
+  } catch (err) { b.disabled = false; say("לא נשמר: " + (err?.message || err), true); }
+});
 // ---- לשוניות: בראש המסך במחשב ובתחתית בנייד, ומספר מה מחכה לנדב בכל לשונית ----
-const TABS = [["tasks", "משימות"], ["contents", "תכנים"], ["social", "סושיאל"], ["links", "קישורים"], ["leads", "לידים"], ["security", "אבטחה"]];
+const TABS = [["tasks", "משימות"], ["plan", "תכנון"], ["contents", "תכנים"], ["social", "סושיאל"], ["links", "קישורים"], ["leads", "לידים"], ["security", "אבטחה"]];
 $("tabs").innerHTML = TABS.map(([k, l]) => `<button type="button" data-tab="${k}"><span>${l}</span><b class="bd" data-bd="${k}"></b></button>`).join("");
 let tab = "tasks"; try { const v = localStorage.getItem("mm-tab"); if (TABS.some((x) => x[0] === v)) tab = v; } catch {}
 function setTab(k, top = true) {
@@ -981,6 +1126,7 @@ function badges() {
   try { n.contents = contRows().filter((r) => asks(r) || r.status === "review").length; } catch {}
   try { n.social = Object.values(soc.files).filter((v) => v.post?.status === "proposed" && !isAuto(v.post.slug)).length; } catch {}
   try { n.links = linkRows().filter((r) => r.status === "proposed" || r.status === "review").length; } catch {}
+  try { n.plan = sites.reduce((a, x) => a + openCont(x.slug) + openLinks(x.slug), 0); } catch {}
   try { n.security = Object.values(secd.events).filter((e) => e.open && e.level === "red").length + Object.keys(secd.hold.sites || {}).length; } catch {}
   for (const b of document.querySelectorAll("[data-bd]")) b.textContent = n[b.dataset.bd] || "";
   $("tabs").hidden = !db;
