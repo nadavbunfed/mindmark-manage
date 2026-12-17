@@ -789,7 +789,9 @@ async function loadLeads() {
 }
 // ליה: פוסטים לאישור. האישור נשמר כאן במפתח של נדב, ו-GitHub חותם עליו. הזאפ מפרסם רק פוסט שהשינוי האחרון בו הוא האישור הזה,
 // רק לעמוד שכתוב בזאפ, ובודק שוב רגע לפני הפרסום. ביטול כאן עוצר גם פוסט שכבר נשלח לזאפ.
-const soc = { files: {}, cache: {}, posted: new Set(), busy: false, open: false };
+const soc = { files: {}, cache: {}, posted: new Set(), busy: false, open: false, pages: [], auto: {}, autoSha: "" };
+const AUTO = "mindmark/social/auto.json";
+const isAuto = (slug) => soc.auto[slug] === true;
 const socSha = async (p) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([p.id, p.slug, p.platform, p.caption, p.image, p.imageSha, p.at]))))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const socWhen = (iso) => new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 async function socList(path) {
@@ -809,26 +811,31 @@ async function loadSocial() {
       if (!soc.cache[f.sha]) { const x = await getFile(f.path); if (x) soc.cache[f.sha] = JSON.parse(x.text); }
       if (soc.cache[f.sha]) next[f.path] = { sha: f.sha, post: soc.cache[f.sha] };
     }
-    const same = JSON.stringify(Object.keys(next).map((k) => next[k].sha)) === JSON.stringify(Object.keys(soc.files).map((k) => soc.files[k].sha));
+    if (!soc.pages.length) { const pg = await getFile("mindmark/social/pages.json"); if (pg) soc.pages = JSON.parse(pg.text).pages.map((x) => ({ slug: x.slug, name: x.name })); }
+    const au = await getFile(AUTO), autoSha = au?.sha || "";
+    const same = autoSha === soc.autoSha && JSON.stringify(Object.keys(next).map((k) => next[k].sha)) === JSON.stringify(Object.keys(soc.files).map((k) => soc.files[k].sha));
+    soc.auto = au ? JSON.parse(au.text).sites || {} : {}; soc.autoSha = autoSha;
     soc.files = next;
     if (!same || !$("social").innerHTML) drawSocial();
   } catch {}
 }
 function drawSocial() {
   const all = Object.entries(soc.files).map(([path, v]) => ({ path, sha: v.sha, ...v.post })).sort((a, b) => a.at.localeCompare(b.at));
-  if (!all.length) { $("social").innerHTML = ""; return; }
-  const wait = all.filter((p) => p.status === "proposed");
+  if (!all.length && !soc.pages.length) { $("social").innerHTML = ""; return; }
+  const wait = all.filter((p) => p.status === "proposed" && !isAuto(p.slug));
+  const autoGo = all.filter((p) => p.status === "proposed" && isAuto(p.slug));
   const ahead = all.filter((p) => p.status === "approved" && !soc.posted.has(p.id));
   const done = all.filter((p) => soc.posted.has(p.id)).length;
   const card = (p) => `<div class="card lk" data-soc="${esc(p.path)}" style="display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:start">
     <img data-simg="${esc(p.image)}" alt="${esc(p.page || p.slug)}" style="width:120px;border-radius:8px">
     <div><b>${esc(p.page || p.slug)}</b> · ${p.platform === "instagram" ? "אינסטגרם" : "פייסבוק"} · ${esc(socWhen(p.at))}
       <p style="white-space:pre-wrap;margin:6px 0">${esc(p.caption)}</p>
-      ${p.status === "proposed" ? `<button class="btn" data-sa="approve">אישור</button> <button class="btn ghost" data-sa="reject">לא לפרסם</button>` : `<span class="pill st-done">אושר, יעלה בזמן</span> <button class="btn ghost" data-sa="cancel">לבטל</button>`}
+      ${p.status === "proposed" ? `${isAuto(p.slug) ? `<span class="pill st-work">יעלה אוטומטית אם לא תעצור</span> ` : ""}<button class="btn" data-sa="approve">אישור</button> <button class="btn ghost" data-sa="reject">לא לפרסם</button>` : `<span class="pill st-done">אושר, יעלה בזמן</span> <button class="btn ghost" data-sa="cancel">לבטל</button>`}
     </div></div>`;
   $("social").innerHTML = `<section class="room" style="--rc:#b04a6a"><div class="lamp"></div><div class="sign"><i>סושיאל</i>הפוסטים של ליה</div><div class="inner tasks">
-    <div class="card" style="padding:10px 12px">${wait.length} מחכים לאישור שלך · ${ahead.length} אושרו ומחכים לזמן שלהם · ${done} פורסמו${wait.length > 1 ? ` · <button class="btn" data-sa="approve-all">לאשר את כל ${wait.length}</button>` : ""}</div>
-    ${[...wait, ...ahead].map(card).join("")}</div></section>`;
+    <div class="card" style="padding:10px 12px">${wait.length} מחכים לאישור שלך · ${autoGo.length} יעלו אוטומטית · ${ahead.length} אושרו ומחכים לזמן שלהם · ${done} פורסמו${wait.length > 1 ? ` · <button class="btn" data-sa="approve-all">לאשר את כל ${wait.length}</button>` : ""}</div>
+    ${[...wait, ...autoGo, ...ahead].sort((a, b) => a.at.localeCompare(b.at)).map(card).join("")}
+    ${soc.pages.length ? `<details class="card" style="padding:10px 12px"${Object.values(soc.auto).some(Boolean) ? " open" : ""}><summary style="cursor:pointer;font-weight:800;min-height:36px">העלאה אוטומטית לפי אתר · ${soc.pages.filter((x) => isAuto(x.slug)).length} מתוך ${soc.pages.length} פועלות</summary><p class="tm">באתר שבו היא פועלת, פוסט של ליה עולה לבד בזמן שלו, בלי אישור שלך, אם הוא חיכה כאן לפחות 24 שעות. אפשר לעצור כל פוסט בכפתור "לא לפרסם". באתר שבו היא כבויה, כל פוסט מחכה לאישור שלך.</p><div style="display:grid;gap:6px">${soc.pages.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--edge);padding-top:6px"><b>${esc(x.name)}</b><button class="btn${isAuto(x.slug) ? "" : " ghost"}" type="button" data-sauto="${esc(x.slug)}" aria-pressed="${isAuto(x.slug)}" aria-label="העלאה אוטומטית ל${esc(x.name)}" style="white-space:nowrap;min-width:96px;flex:0 0 auto">${isAuto(x.slug) ? "פועלת" : "כבויה"}</button></div>`).join("")}</div></details>` : ""}</div></section>`;
   for (const im of $("social").querySelectorAll("img[data-simg]")) {
     const p = im.dataset.simg;
     (pics[p] ||= gh(`${LAPI}${encodeURI(p)}?ref=main`, { headers: { Accept: "application/vnd.github.raw+json" } }).then(async (x) => { if (!x.ok) throw new Error(x.status); return URL.createObjectURL(new Blob([await x.arrayBuffer()], { type: p.endsWith("png") ? "image/png" : "image/jpeg" })); }))
@@ -851,6 +858,19 @@ async function socSet(path, act) {
   }
 }
 $("social").addEventListener("click", async (e) => {
+  const sw = e.target.closest("button[data-sauto]");
+  if (sw && !soc.busy) {
+    const slug = sw.dataset.sauto, name = (soc.pages.find((x) => x.slug === slug) || {}).name || slug, on = !isAuto(slug);
+    if (!confirm(on ? `להפעיל העלאה אוטומטית ל${name}? מעכשיו כל פוסט של ליה לעמוד הזה יעלה לבד בזמן שלו, אם לא עצרת אותו כאן.` : `לכבות את ההעלאה האוטומטית ל${name}? מעכשיו כל פוסט יחכה לאישור שלך.`)) return;
+    soc.busy = true; sw.disabled = true;
+    try {
+      const f = await getFile(AUTO), cur = f ? JSON.parse(f.text) : { sites: {} };
+      cur.sites = { ...(cur.sites || {}), [slug]: on }; cur.updated = new Date().toISOString();
+      await putFile(AUTO, JSON.stringify(cur, null, 2) + "\n", f?.sha, `נדב: העלאה אוטומטית – ${name} ${on ? "פועלת" : "כבויה"}`);
+      say(on ? `ההעלאה האוטומטית ל${name} פועלת.` : `ההעלאה האוטומטית ל${name} כבויה.`);
+    } catch (err) { say("לא נשמר: " + (err?.message || err), true); }
+    soc.busy = false; await loadSocial(); drawSocial(); return;
+  }
   const b = e.target.closest("button[data-sa]"); if (!b || soc.busy) return;
   const act = b.dataset.sa, paths = act === "approve-all"
     ? Object.entries(soc.files).filter(([, v]) => v.post.status === "proposed").map(([k]) => k)
@@ -885,7 +905,7 @@ function badges() {
   bdq = 0; const n = {};
   try { n.tasks = tasks.filter((t) => t.status === "wait").length; } catch {}
   try { n.contents = contRows().filter((r) => asks(r) || r.status === "review").length; } catch {}
-  try { n.social = Object.values(soc.files).filter((v) => v.post?.status === "proposed").length; } catch {}
+  try { n.social = Object.values(soc.files).filter((v) => v.post?.status === "proposed" && !isAuto(v.post.slug)).length; } catch {}
   try { n.links = linkRows().filter((r) => r.status === "proposed" || r.status === "review").length; } catch {}
   for (const b of document.querySelectorAll("[data-bd]")) b.textContent = n[b.dataset.bd] || "";
   $("tabs").hidden = !db;
