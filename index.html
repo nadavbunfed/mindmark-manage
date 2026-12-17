@@ -174,6 +174,7 @@ a.stat{text-decoration:none;color:inherit}
     <div class="filters" id="filters" role="group" aria-label="סינון לפי פרויקט" style="margin:0;padding:4px 2px"></div>
     <div id="rooms" style="display:grid;gap:10px"></div>
     <div id="contents" style="display:grid;gap:10px"></div>
+    <div id="social" style="display:grid;gap:10px"></div>
     <div id="links" style="display:grid;gap:10px"></div>
     <div id="leads"></div>
   </div>
@@ -440,8 +441,8 @@ async function refresh(quiet) {
   catch (err) { if (String(err?.message) !== "401") say("לא הצלחתי לקרוא את המשימות: " + (err?.message || err), true); }
 }
 function listen() {
-  tasks = []; render(); refresh(false); loadLinks(true); loadCont(true);
-  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) { refresh(true); loadLinks(); loadCont(); } }, 20000);
+  tasks = []; render(); refresh(false); loadLinks(true); loadCont(true); loadSocial();
+  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) { refresh(true); loadLinks(); loadCont(); loadSocial(); } }, 20000);
 }
 async function loadProjects() {
   try {
@@ -739,7 +740,82 @@ async function loadLeads() {
     if (r.ok) { leads = await r.json(); render(); }
   } catch {}
 }
-function start() { db = token ? {} : null; if (!db) { leads = null; links = null; cont = null; sites = []; drawLinks(); drawCont(); showToken(""); render(); return; } $("tok").hidden = true; loadProjects().then(loadSites); loadLeads(); listen(); }
+// ליה: פוסטים לאישור. האישור נשמר כאן במפתח של נדב, ו-GitHub חותם עליו. הזאפ מפרסם רק פוסט שהשינוי האחרון בו הוא האישור הזה,
+// רק לעמוד שכתוב בזאפ, ובודק שוב רגע לפני הפרסום. ביטול כאן עוצר גם פוסט שכבר נשלח לזאפ.
+const soc = { files: {}, cache: {}, posted: new Set(), busy: false, open: false };
+const socSha = async (p) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([p.id, p.slug, p.platform, p.caption, p.image, p.imageSha, p.at]))))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const socWhen = (iso) => new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+async function socList(path) {
+  const r = await gh(`${LAPI}${encodeURI(path)}?ref=main&t=${Date.now()}`);
+  if (r.status === 404) return [];
+  if (!r.ok) throw new Error("GitHub " + r.status);
+  return (await r.json()).filter((x) => x.type === "file" && x.name.endsWith(".json"));
+}
+async function loadSocial() {
+  if (!db || soc.busy) return;
+  try {
+    const d = new Date(), ms = [0, 1].map((k) => { const x = new Date(d.getFullYear(), d.getMonth() + k, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`; });
+    const files = (await Promise.all(ms.map((m) => socList(`mindmark/social/posts/${m}`)))).flat();
+    soc.posted = new Set((await socList("mindmark/social/posted")).map((x) => x.name.replace(/\.json$/, "")));
+    const next = {};
+    for (const f of files) {
+      if (!soc.cache[f.sha]) { const x = await getFile(f.path); if (x) soc.cache[f.sha] = JSON.parse(x.text); }
+      if (soc.cache[f.sha]) next[f.path] = { sha: f.sha, post: soc.cache[f.sha] };
+    }
+    const same = JSON.stringify(Object.keys(next).map((k) => next[k].sha)) === JSON.stringify(Object.keys(soc.files).map((k) => soc.files[k].sha));
+    soc.files = next;
+    if (!same || !$("social").innerHTML) drawSocial();
+  } catch {}
+}
+function drawSocial() {
+  const all = Object.entries(soc.files).map(([path, v]) => ({ path, sha: v.sha, ...v.post })).sort((a, b) => a.at.localeCompare(b.at));
+  if (!all.length) { $("social").innerHTML = ""; return; }
+  const wait = all.filter((p) => p.status === "proposed");
+  const ahead = all.filter((p) => p.status === "approved" && !soc.posted.has(p.id));
+  const done = all.filter((p) => soc.posted.has(p.id)).length;
+  const card = (p) => `<div class="card lk" data-soc="${esc(p.path)}" style="display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:start">
+    <img data-simg="${esc(p.image)}" alt="${esc(p.page || p.slug)}" style="width:120px;border-radius:8px">
+    <div><b>${esc(p.page || p.slug)}</b> · ${p.platform === "instagram" ? "אינסטגרם" : "פייסבוק"} · ${esc(socWhen(p.at))}
+      <p style="white-space:pre-wrap;margin:6px 0">${esc(p.caption)}</p>
+      ${p.status === "proposed" ? `<button class="btn" data-sa="approve">אישור</button> <button class="btn ghost" data-sa="reject">לא לפרסם</button>` : `<span class="pill st-done">אושר, יעלה בזמן</span> <button class="btn ghost" data-sa="cancel">לבטל</button>`}
+    </div></div>`;
+  $("social").innerHTML = `<section class="room" style="--rc:#b04a6a"><div class="lamp"></div><div class="sign"><i>סושיאל</i>הפוסטים של ליה</div><div class="inner tasks">
+    <div class="card">${wait.length} מחכים לאישור שלך · ${ahead.length} אושרו ומחכים לזמן שלהם · ${done} פורסמו${wait.length > 1 ? ` · <button class="btn" data-sa="approve-all">לאשר את כל ${wait.length}</button>` : ""}</div>
+    ${[...wait, ...ahead].map(card).join("")}</div></section>`;
+  for (const im of $("social").querySelectorAll("img[data-simg]")) {
+    const p = im.dataset.simg;
+    (pics[p] ||= gh(`${LAPI}${encodeURI(p)}?ref=main`, { headers: { Accept: "application/vnd.github.raw+json" } }).then(async (x) => { if (!x.ok) throw new Error(x.status); return URL.createObjectURL(new Blob([await x.arrayBuffer()], { type: p.endsWith("png") ? "image/png" : "image/jpeg" })); }))
+      .then((u) => { im.src = u; }, () => { delete pics[p]; im.replaceWith(Object.assign(document.createElement("p"), { className: "miss", textContent: "התמונה חסרה במאגר" })); });
+  }
+}
+async function socSet(path, act) {
+  const f = await getFile(path); if (!f) throw new Error("הפוסט לא נמצא");
+  const p = JSON.parse(f.text), when = socWhen(p.at), where = p.page || p.slug;
+  if (act === "approve") {
+    if (p.status !== "proposed") return;
+    Object.assign(p, { status: "approved", approvedAt: new Date().toISOString() }); p.approvedSha = await socSha(p);
+    await putFile(path, JSON.stringify(p, null, 2) + "\n", f.sha, `נדב: אישר פוסט – ${where}, ${when}`);
+  } else if (act === "reject") {
+    Object.assign(p, { status: "rejected", decidedAt: new Date().toISOString() }); delete p.approvedSha;
+    await putFile(path, JSON.stringify(p, null, 2) + "\n", f.sha, `נדב: לא לפרסם – ${where}, ${when}`);
+  } else if (act === "cancel") {
+    Object.assign(p, { status: "cancelled", decidedAt: new Date().toISOString() }); delete p.approvedSha;
+    await putFile(path, JSON.stringify(p, null, 2) + "\n", f.sha, `נדב: ביטל פוסט – ${where}, ${when}`);
+  }
+}
+$("social").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-sa]"); if (!b || soc.busy) return;
+  const act = b.dataset.sa, paths = act === "approve-all"
+    ? Object.entries(soc.files).filter(([, v]) => v.post.status === "proposed").map(([k]) => k)
+    : [b.closest("[data-soc]").dataset.soc];
+  if (act === "approve-all" && !confirm(`לאשר ${paths.length} פוסטים? כל אחד יעלה בזמן שכתוב בו.`)) return;
+  if (act === "cancel" && !confirm("לבטל את הפוסט? הוא לא יעלה.")) return;
+  soc.busy = true; b.disabled = true;
+  try { for (const p of paths) await socSet(p, act === "approve-all" ? "approve" : act); say(act === "cancel" ? "בוטל. הפוסט לא יעלה." : act === "reject" ? "סומן: לא לפרסם." : `אושר. ${paths.length > 1 ? "הפוסטים יעלו" : "הפוסט יעלה"} בזמן שכתוב, ותקבל הודעה כשהוא עולה.`); }
+  catch (err) { say("לא נשמר: " + (err?.message || err), true); }
+  soc.busy = false; soc.files = {}; await loadSocial(); drawSocial();
+});
+function start() { db = token ? {} : null; if (!db) { leads = null; links = null; cont = null; sites = []; soc.files = {}; $("social").innerHTML = ""; drawLinks(); drawCont(); showToken(""); render(); return; } $("tok").hidden = true; loadProjects().then(loadSites); loadLeads(); listen(); }
 $("tok-form").addEventListener("submit", (e) => { e.preventDefault(); const v = $("tok-in").value.trim(); if (!v) return; token = v; try { localStorage.setItem("mm-gh-token", v); } catch {} $("tok-in").value = ""; start(); });
 $("tok-out").onclick = () => { token = ""; try { localStorage.removeItem("mm-gh-token"); } catch {} start(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(true); loadLeads(); } });
