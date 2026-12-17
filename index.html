@@ -111,7 +111,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .sitebar .chip[aria-pressed=true] small{background:var(--bg);color:var(--ink)}
 .nob{min-height:36px;padding:2px 12px;border:1.5px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--muted);font:800 13px var(--body);cursor:pointer}
 .lk.no .nob{color:var(--bad);border-color:var(--bad)}
-@media(max-width:760px){.sitebar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sitebar::-webkit-scrollbar{display:none}}
+@media(max-width:760px){.sitebar,.hbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sitebar::-webkit-scrollbar,.hbar::-webkit-scrollbar{display:none}.hbar .chip{flex:0 0 auto}}
 .lkh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
 .lkh label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;flex:1 1 260px;min-height:44px}
 .lkh input{width:24px;height:24px;margin-top:2px;accent-color:var(--ok)}
@@ -156,9 +156,22 @@ a.stat{text-decoration:none;color:inherit}
 .tabs .bd{position:absolute;top:3px;left:6px;min-width:19px;height:19px;border-radius:10px;background:var(--bad);color:#fff;font-size:11.5px;line-height:19px;padding:0 5px}
 .tabs .bd:empty{display:none}
 body[data-tab]:not([data-tab=tasks]) .t-tasks{display:none!important}
+body[data-tab]:not([data-tab=home]) .t-home,body:not([data-tab=home]) #home,body:not([data-tab=home]) #plan{display:none!important}
+.hbar{display:flex;gap:6px;flex-wrap:wrap;padding:2px}.hbar .chip b.wt{margin-inline-start:6px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.hcard{all:unset;box-sizing:border-box;display:grid;gap:6px;padding:12px 14px;background:var(--plate);border:1.5px solid var(--edge);border-radius:10px;cursor:pointer}
+.hcard:hover{border-color:var(--ink)}.hcard:focus-visible,.gh:focus-visible,.hi:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hcard h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:center}.hcard .big{font-size:22px;font-weight:800;line-height:1.1}
+.hn{min-width:22px;height:22px;border-radius:11px;background:var(--bad);color:#fff;font-size:12.5px;font-weight:800;display:inline-grid;place-items:center;padding:0 6px}
+.prog{height:8px;border-radius:4px;background:color-mix(in srgb,var(--edge) 60%,transparent);overflow:hidden}.prog i{display:block;height:100%;background:#3f7d2e;border-radius:4px}
+.hlist{display:grid;gap:6px}.hi{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--plate);border:1.5px solid var(--edge);border-radius:8px;cursor:pointer}
+.hi:hover{border-color:var(--ink)}.hi .go{flex:0 0 auto;font-size:13px;color:var(--muted);font-weight:700}
+.hh{margin:6px 2px 0;font-size:15px;font-weight:800}
+.gh{all:unset;cursor:pointer;font-weight:800;font-size:13.5px;padding:6px 2px 0;opacity:.85}.gh[disabled]{cursor:default}
+@media(max-width:760px){.hbar{flex-wrap:nowrap;overflow-x:auto}.hgrid{grid-template-columns:1fr 1fr;gap:6px}.hcard{padding:10px;gap:4px}.hcard h3{font-size:14.5px}.hcard .big{font-size:18px}.hcard .tm{font-size:12.5px}}
 body[data-tab]:not([data-tab=tasks]) #filters{display:none}
-body:not([data-tab=plan]) #plan,body:not([data-tab=contents]) #contents,body:not([data-tab=social]) #social,body:not([data-tab=links]) #links,body:not([data-tab=leads]) #leads,body:not([data-tab=security]) #security{display:none!important}
-#plan:empty::before,#contents:empty::before,#social:empty::before,#links:empty::before,#leads:empty::before,#security:empty::before{content:"אין כאן כרגע משהו שמחכה לך.";display:block;padding:18px 12px;color:#cfd6d2;font-weight:700}
+body:not([data-tab=contents]) #contents,body:not([data-tab=social]) #social,body:not([data-tab=links]) #links,body:not([data-tab=leads]) #leads,body:not([data-tab=security]) #security{display:none!important}
+#contents:empty::before,#social:empty::before,#links:empty::before,#leads:empty::before,#security:empty::before{content:"אין כאן כרגע משהו שמחכה לך.";display:block;padding:18px 12px;color:#cfd6d2;font-weight:700}
 .sv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;align-items:start}.sv .tm{grid-column:2}
 .sv .sx{grid-column:3;grid-row:1 / span 2;align-self:center;min-height:40px;padding:4px 12px;border:1.5px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink);font:800 13.5px var(--body);cursor:pointer;white-space:nowrap}
 .sv .sx:hover{border-color:var(--ink)}.sv .sx:disabled{opacity:.5;cursor:wait}
@@ -217,11 +230,13 @@ body:not(.adding) #newroom{display:none}
   </div></form>
   <div id="msg"></div>
   <nav class="tabs" id="tabs" aria-label="חלקי המסך" hidden></nav>
-  <div class="stats t-tasks" id="stats"></div>
+  <div class="stats t-home" id="stats"></div>
 
   <div class="building">
     <div class="filters t-tasks" id="filters" role="group" aria-label="בחירת פרויקט" style="margin:0;padding:4px 2px"></div>
     <button class="btn addtog t-tasks" id="addtog" type="button">+ משימה חדשה</button>
+    <div id="home" style="display:grid;gap:10px"></div>
+    <div id="plan" style="display:grid;gap:10px"></div>
     <section class="room t-tasks" id="newroom" style="--rc:#3d4a52">
       <div class="lamp"></div>
       <div class="sign"><i>101</i>משימה חדשה</div>
@@ -241,7 +256,6 @@ body:not(.adding) #newroom{display:none}
       </div>
     </section>
     <div id="rooms" class="t-tasks" style="display:grid;gap:10px"></div>
-    <div id="plan" style="display:grid;gap:10px"></div>
     <div id="contents" style="display:grid;gap:10px"></div>
     <div id="social" style="display:grid;gap:10px"></div>
     <div id="links" style="display:grid;gap:10px"></div>
@@ -282,7 +296,7 @@ let month = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}`;
 try { const m = localStorage.getItem("mm-month"); if (m && /^\d{4}-\d{2}$/.test(m)) month = m; } catch {}
 let filter = "all"; try { filter = localStorage.getItem("mm-proj") || "all"; } catch {}
 let tasks = [];
-const exp = new Set();
+const exp = new Set(), tgopen = new Set();
 let db = null;
 let unsub = null;
 // ---- GitHub: המשימות נשמרות במאגר הפרטי של המשרד, וכל שמירה מפעילה את מאיה בענן ----
@@ -399,7 +413,11 @@ function draw() {
   if (!groups.length) { $("rooms").innerHTML = `<section class="room" style="--rc:#5b6b73"><div class="lamp"></div><div class="sign"><i>—</i>אין משימות</div><div class="inner"><div class="card empty">אין עדיין משימות ל${MONTHS[m - 1]}. הוסף משימה למעלה.</div></div></section>`; return; }
   $("rooms").innerHTML = groups.map((p, i) => {
     const rows = list.filter((t) => t.project === p[0]).sort((a, b) => (a.status === "wait" ? 0 : 1) - (b.status === "wait" ? 0 : 1) || (a.created || "").localeCompare(b.created || ""));
-    return `<section class="room" style="--rc:${p[2]}"><div class="lamp"></div><div class="sign"><i>${102 + i}</i>${esc(p[1])}</div><div class="inner tasks">${rows.map(row).join("")}</div></section>`;
+    const G = [["wait", "מחכות לאישור שלך", ["wait"]], ["fail", "נתקעו", ["fail"]], ["act", "בעבודה ובבדיקה", ["work", "check", "pc"]], ["new", "חדשות, עוד לא התחילו", ["new"]], ["done", "בוצעו", ["done"]], ["cancel", "בוטלו", ["cancel"]]];
+    const gk = (t) => (G.find((g) => g[2].includes(t.status)) || G[3])[0];
+    const body = G.map((g) => { const rs = rows.filter((t) => gk(t) === g[0]); if (!rs.length) return ""; const fold = g[0] === "done" || g[0] === "cancel", open = !fold || tgopen.has(p[0] + g[0]);
+      return `<button type="button" class="gh" data-act="grp" data-g="${esc(p[0] + g[0])}"${fold ? ` aria-expanded="${open}"` : " disabled"}>${g[1]} · ${rs.length}${fold ? (open ? " · להסתיר" : " · להציג") : ""}</button>${open ? rs.map(row).join("") : ""}`; }).join("");
+    return `<section class="room" style="--rc:${p[2]}"><div class="lamp"></div><div class="sign"><i>${102 + i}</i>${esc(p[1])}</div><div class="inner tasks">${body}</div></section>`;
   }).join("");
 }
 // סיכום לידים לחודש שנבחר: טלפונים (מתקשרים שונים), טפסים וסך הכול לכל אתר. מחזיר את הריבוע לשורת הסיכום.
@@ -446,7 +464,7 @@ function row(t) {
   </div>`;
 }
 
-$("filters").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; try { localStorage.setItem("mm-proj", filter); } catch {} if (filter !== "all" && [...$("f-project").options].some((o) => o.value === filter)) $("f-project").value = filter; render(); });
+$("filters").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) setProj(b.dataset.f); });
 $("rooms").addEventListener("change", async (e) => {
   const sel = e.target.closest("[data-act=status]"); if (!sel || !db) return;
   const id = sel.closest("[data-id]").dataset.id;
@@ -542,12 +560,19 @@ let curSite = ""; try { curSite = localStorage.getItem("mm-site") || ""; } catch
 // a row of sites; the red number is what waits for Nadav on that site in this tab
 function siteBar(count) {
   if (!sites.length) return "";
+  if (filter !== "all" && sites.some((x) => x.slug === filter)) curSite = filter;
   if (!sites.some((x) => x.slug === curSite)) curSite = (sites.find((x) => count(x.slug)) || sites[0]).slug;
   return `<div class="sitebar" role="group" aria-label="בחירת אתר">${sites.map((x) => { const n = count(x.slug); return `<button type="button" class="chip" data-site="${esc(x.slug)}" aria-pressed="${x.slug === curSite}">${esc(x.domain)}${n ? `<small title="המלצות שמחכות לך">${n}</small>` : ""}</button>`; }).join("")}</div>`;
 }
 const openCont = (slug) => (cont?.sites || []).filter((x) => x.slug === slug).flatMap((x) => x.rows).filter((r) => r.status === "proposed").length;
 const openLinks = (slug) => (links?.sites || []).filter((x) => x.slug === slug).flatMap((x) => x.rows).filter((r) => r.status === "proposed").length;
-function pickSite(slug) { curSite = slug; try { localStorage.setItem("mm-site", slug); } catch {} drawCont(); drawLinks(); drawPlan(); }
+function setProj(slug) {
+  filter = slug; try { localStorage.setItem("mm-proj", slug); } catch {}
+  if (slug !== "all" && sites.some((x) => x.slug === slug)) { curSite = slug; try { localStorage.setItem("mm-site", slug); } catch {} }
+  if (slug !== "all" && [...$("f-project").options].some((o) => o.value === slug)) $("f-project").value = slug;
+  render(); drawCont(); drawLinks(); drawPlan(); drawHome(true);
+}
+function pickSite(slug) { if (proj[slug]) return setProj(slug); curSite = slug; try { localStorage.setItem("mm-site", slug); } catch {} drawCont(); drawLinks(); drawPlan(); }
 document.addEventListener("click", (e) => { const b = e.target.closest(".sitebar [data-site]"); if (b) pickSite(b.dataset.site); });
 const arts = {}; // כתבות פתוחות: { text, sha, edited }
 const unb64 = (c) => new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\n/g, "")), (x) => x.charCodeAt(0)));
@@ -1036,28 +1061,27 @@ async function loadPlan(reset) {
     plan = f ? JSON.parse(f.text) : { month: m, sites: {} }; planSha = f?.sha || null; drawPlan();
   } catch { if (reset) drawPlan(); }
 }
+function planSite() { if (filter === "all") return null; return sites.find((x) => x.slug === filter) || (proj[filter] ? { slug: filter, domain: proj[filter][1] } : null); }
 function drawPlan() {
   const box = $("plan"); if (!db) { box.innerHTML = ""; return; }
-  const bar = siteBar((x) => openCont(x) + openLinks(x)), site = sites.find((x) => x.slug === curSite);
-  if (!site) { box.innerHTML = bar; return; }
+  const site = planSite();
+  if (!site) { box.innerHTML = ""; return; }
   const cr = (cont?.sites || []).filter((x) => x.slug === site.slug).flatMap((x) => x.rows), lr = (links?.sites || []).filter((x) => x.slug === site.slug).flatMap((x) => x.rows);
   const cnt = (rows, st) => rows.filter((r) => st.includes(r.status)).length;
   const [y, mm] = month.split("-").map(Number), d = pdraft[site.slug] || {}, saved = plan?.sites?.[site.slug] || {};
   const line = (title, rec, chosen, none, go, label) => `<div class="card sv"><span class="pill ${rec ? "sv-red" : "sv-ok"}">${rec ? `${rec} חדשות` : "אין חדש"}</span><b>${title}</b><span class="tm">${rec ? `${rec} המלצות מחכות לבחירה שלך` : none}${chosen ? ` · ${chosen} כבר בתוכנית` : ""}</span><button type="button" class="sx" data-goto="${go}">${label}</button></div>`;
-  box.innerHTML = bar + `<section class="room" style="--rc:${(proj[site.slug] || [])[2] || "#3d4a52"}"><div class="lamp"></div><div class="sign"><i>תכנון</i>${MONTHS[mm - 1]} ${y} · ${esc(site.domain)}</div><div class="inner tasks">
-    ${line("מאמרים ועמודים", cnt(cr, ["proposed"]), cnt(cr, ["approved", "review", "ready", "scheduled", "live"]), "אלון מגיש המלצות ב-1 לחודש", "contents", "לבחירת מאמרים")}
-    ${line("קישורים וכתבות יח\"צ", cnt(lr, ["proposed"]), cnt(lr, ["approved", "review", "ready", "sent", "live"]), "אלון מגיש המלצות ב-1 לחודש", "links", "לבחירת קישורים")}
+  box.innerHTML = `<section class="room" style="--rc:${(proj[site.slug] || [])[2] || "#3d4a52"}"><div class="lamp"></div><div class="sign"><i>תכנון</i>הערות ומשימות מיוחדות ל${MONTHS[mm - 1]}</div><div class="inner tasks">
     <div class="card lk" data-pslug="${esc(site.slug)}">
       <label class="tm" style="display:block">הערות לחודש הזה באתר. כל העובדים קוראים אותן לפני שהם עובדים על האתר<textarea rows="3" data-pf="notes" id="pl-notes" placeholder="למשל: החודש להתמקד באזור המרכז, לא לגעת בעמוד הבית">${esc(d.notes ?? saved.notes ?? "")}</textarea></label>
       <label class="tm" style="display:block">משימות מיוחדות לחודש, אחת בכל שורה. כל שורה נפתחת כמשימה, ומאיה משייכת אותה לעובד<textarea rows="3" data-pf="tasks" id="pl-tasks" placeholder="למשל: להוסיף סרטון לעמוד הראשי">${esc(d.tasks || "")}</textarea></label>
       <div class="lkbar" style="padding:0"><span class="tm">${saved.updated ? `נשמר לאחרונה ${new Date(saved.updated).toLocaleDateString("he-IL")}` : "עוד לא נשמר תכנון לאתר הזה בחודש הזה"}</span><button class="btn" type="button" data-pl="save">שמירת התכנון</button></div>
     </div></div></section>`;
 }
-$("plan").addEventListener("input", (e) => { const k = e.target.dataset.pf; if (k) (pdraft[curSite] ??= {})[k] = e.target.value; });
+$("plan").addEventListener("input", (e) => { const k = e.target.dataset.pf; if (k) (pdraft[filter] ??= {})[k] = e.target.value; });
 $("plan").addEventListener("click", async (e) => {
   const g = e.target.closest("[data-goto]"); if (g) { setTab(g.dataset.goto); return; }
   if (!e.target.closest("[data-pl=save]") || planBusy || !db) return;
-  const site = sites.find((x) => x.slug === curSite), d = pdraft[curSite] || {}, iso = new Date().toISOString();
+  const site = planSite(), d = pdraft[filter] || {}, iso = new Date().toISOString();
   const lines = (d.tasks || "").split("\n").map((x) => x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean);
   if (d.notes == null && !lines.length) { say("אין מה לשמור: כתוב הערה או משימה."); return; }
   planBusy = true;
@@ -1073,11 +1097,88 @@ $("plan").addEventListener("click", async (e) => {
       await saveTask({ id: `${month}-${(base + i).toString(36)}`, month, project: site.slug, worker: "auto", title: title.slice(0, 160), details: `משימה מיוחדת מתכנון ${month} במסך. ההערות של נדב לאתר בחודש הזה: mindmark/plan/${month}.json`, repeat: false, status: "new", result: "", reviewer: "", created: new Date(base + i).toISOString(), updated: new Date(base + i).toISOString() });
       ok++;
     }
-    delete pdraft[curSite];
+    delete pdraft[filter];
     say(`התכנון של ${site.domain} נשמר${ok ? `, ו-${ok} משימות נפתחו. מאיה מתחילה לעבוד תוך כדקה` : ""}.`);
     if (ok) refresh(true);
   } catch (err) { say("לא נשמר: " + (err?.message || err), true); }
   planBusy = false; drawPlan();
+});
+// ---- סקירה: כל מה שקורה בפרויקט החודש, ומה מחכה לנדב ----
+let homeHtml = "";
+function projModel(slug) {
+  const T = tasks.filter((t) => t.project === slug && t.status !== "cancel");
+  const C = contRows().filter((r) => r.site.slug === slug && r.status !== "rejected");
+  const L = linkRows().filter((r) => r.site.slug === slug && r.status !== "rejected");
+  const P = Object.entries(soc.files).map(([path, v]) => ({ path, ...v.post })).filter((p) => p.slug === slug && p.path.includes(`/${month}/`));
+  const E = secd ? Object.entries(secd.events).filter(([, e]) => e.slug === slug && e.open).map(([, e]) => e) : [];
+  const H = secd?.hold?.sites?.[slug] || null;
+  const lead = leads?.months?.[month]?.[slug] || null;
+  const isSite = sites.some((x) => x.slug === slug);
+  const n = (rows, st) => rows.filter((r) => st.includes(r.status)).length;
+  const wait = [];
+  for (const e of E) wait.push([`אירוע ביטחון: ${e.what || "פתוח"}`, "security"]);
+  if (H) wait.push([`האתר מוקפא${H.why ? `: ${H.why}` : ""}`, "security"]);
+  for (const t of T.filter((t) => t.status === "wait")) wait.push([t.title, "tasks"]);
+  for (const t of T.filter((t) => t.status === "fail")) wait.push([`נתקעה: ${t.title}`, "tasks"]);
+  for (const r of C.filter(asks)) wait.push([`שירה שואלת על "${r.topic}"`, "contents"]);
+  for (const r of C.filter((r) => r.status === "review")) wait.push([`טיוטה לאישור: ${r.topic}`, "contents"]);
+  if (n(C, ["proposed"])) wait.push([`${n(C, ["proposed"])} נושאי תוכן מומלצים לבחירה`, "contents"]);
+  if (n(L, ["proposed"])) wait.push([`${n(L, ["proposed"])} אתרים מומלצים לקישורים`, "links"]);
+  for (const r of L.filter((r) => r.status === "review")) wait.push([`כתבה לאישור: ${r.domain}`, "links"]);
+  for (const p of P.filter((p) => p.status === "proposed" && !isAuto(p.slug))) wait.push([`פוסט ל${socWhen(p.at)} מחכה לאישור`, "social"]);
+  return { T, C, L, P, E, H, lead, isSite, n, wait };
+}
+function drawHome(force) {
+  const box = $("home"); if (!box) return;
+  if (!db) { if (homeHtml) box.innerHTML = homeHtml = ""; return; }
+  const [y, mm] = month.split("-").map(Number), M = MONTHS[mm - 1];
+  const list = PROJECTS.filter((p) => tasks.some((t) => t.project === p[0]) || sites.some((x) => x.slug === p[0]));
+  const models = Object.fromEntries(list.map((p) => [p[0], projModel(p[0])]));
+  const hn = (k) => k ? `<span class="hn" title="מחכה לך">${k}</span>` : "";
+  const bar = `<div class="hbar" role="group" aria-label="בחירת פרויקט"><button type="button" class="chip" data-pj="all" aria-pressed="${filter === "all"}">כל הפרויקטים${hn(Object.values(models).reduce((a, x) => a + x.wait.length, 0))}</button>${list.map((p) => `<button type="button" class="chip" data-pj="${esc(p[0])}" aria-pressed="${filter === p[0]}">${esc(p[1])}${hn(models[p[0]].wait.length)}</button>`).join("")}</div>`;
+  const prog = (d, t) => `<div class="prog" role="img" aria-label="${d} מתוך ${t} בוצעו"><i style="width:${t ? Math.round((d / t) * 100) : 0}%"></i></div>`;
+  const room = (tag, title, color, inner) => `<section class="room" style="--rc:${color}"><div class="lamp"></div><div class="sign"><i>${tag}</i>${title}</div><div class="inner tasks">${inner}</div></section>`;
+  const item = (t, go) => `<button type="button" class="hi" data-go="${go}"><span>${esc(t)}</span><span class="go">${({ tasks: "משימות", contents: "תכנים", links: "קישורים", social: "סושיאל", security: "אבטחה", leads: "לידים" })[go]} ›</span></button>`;
+  let html;
+  if (filter === "all" || !models[filter]) {
+    const cards = list.map((p) => { const x = models[p[0]], d = x.n(x.T, ["done"]); return { p, x, d }; }).sort((a, b) => b.x.wait.length - a.x.wait.length || b.x.T.length - a.x.T.length)
+      .map(({ p, x, d }) => `<button type="button" class="hcard" data-pj="${esc(p[0])}" style="border-inline-start:5px solid ${p[2]}"><h3><span>${esc(p[1])}</span>${hn(x.wait.length)}</h3>
+        <span class="tm">${x.wait.length === 1 ? "דבר אחד מחכה לך" : x.wait.length ? `${x.wait.length} דברים מחכים לך` : "שום דבר לא מחכה לך"} · ${x.T.length ? `${d} מתוך ${x.T.length} משימות בוצעו` : "אין משימות החודש"}${x.n(x.T, ["work", "check", "pc"]) ? ` · ${x.n(x.T, ["work", "check", "pc"])} בעבודה` : ""}</span>${x.T.length ? prog(d, x.T.length) : ""}</button>`).join("");
+    html = bar + room("סקירה", `כל הפרויקטים · ${M} ${y}`, "#3d4a52", `<p class="tm" style="margin:0">בחר פרויקט כדי לראות את כל מה שקורה בו החודש: משימות, תכנים, קישורים, סושיאל, לידים ואבטחה.</p><div class="hgrid">${cards}</div>`);
+  } else {
+    const p = proj[filter], x = models[filter], d = x.n(x.T, ["done"]);
+    const posted = x.P.filter((q) => soc.posted.has(q.id)).length;
+    const tile = (go, title, big, sub, k) => `<button type="button" class="hcard" data-go="${go}"><h3><span>${title}</span>${hn(k)}</h3><span class="big">${big}</span><span class="tm">${sub}</span></button>`;
+    const lc = x.lead, calls = lc && lc.calls != null ? lc.callers : null, forms = lc ? lc.forms : null;
+    const tiles = [tile("tasks", "משימות", x.T.length ? `${d} מתוך ${x.T.length}` : "0", x.T.length ? `בוצעו · ${x.n(x.T, ["work", "check", "pc"])} בעבודה · ${x.n(x.T, ["new"])} חדשות` : "אין משימות החודש", x.n(x.T, ["wait", "fail"]))];
+    if (x.isSite) tiles.push(
+      tile("contents", "תכנים", `${x.n(x.C, ["live"])} באוויר`, `${x.n(x.C, ["approved", "review", "ready", "scheduled"])} בדרך · ${x.n(x.C, ["proposed"])} מומלצים לבחירה`, x.C.filter((r) => asks(r) || r.status === "review" || r.status === "proposed").length),
+      tile("links", "קישורים", `${x.n(x.L, ["live"])} פורסמו`, `${x.n(x.L, ["approved", "review", "ready", "sent"])} בדרך · ${x.n(x.L, ["proposed"])} מומלצים לבחירה`, x.n(x.L, ["proposed", "review"])),
+      tile("social", "סושיאל", `${posted} פורסמו`, `${x.P.filter((q) => q.status === "approved" && !soc.posted.has(q.id)).length} מתוזמנים · ${x.P.filter((q) => q.status === "proposed").length} מחכים לאישור`, x.P.filter((q) => q.status === "proposed" && !isAuto(q.slug)).length),
+      tile("leads", "לידים", lc ? `${(calls || 0) + (forms || 0)}` : "לא ידוע", lc ? `טלפונים: ${calls == null ? "לא ידוע" : calls} · טפסים: ${forms == null ? "לא ידוע" : forms}` : "אין ספירה לאתר הזה בחודש הזה", 0),
+      tile("security", "אבטחה", x.H ? "מוקפא" : x.E.length ? `${x.E.length} פתוחים` : "תקין", x.H ? "לא נוגעים באתר עד שתשחרר" : x.E.length ? "יש אירוע שמחכה לבדיקה" : "אין אירוע פתוח", x.E.length + (x.H ? 1 : 0)));
+    const now = x.T.filter((t) => ["work", "check", "pc"].includes(t.status)).map((t) => item(`${t.title} · ${t.worker === "auto" ? "מאיה משייכת" : t.worker}`, "tasks")).join("")
+      + x.C.filter((r) => ["approved", "ready", "scheduled"].includes(r.status) && !asks(r)).map((r) => item(`${r.status === "scheduled" ? "מתוזמן" : "בכתיבה"}: ${r.topic}`, "contents")).join("")
+      + x.L.filter((r) => ["approved", "ready", "sent"].includes(r.status)).map((r) => item(`כתבה ב-${r.domain}`, "links")).join("");
+    const next = x.T.filter((t) => t.status === "new").map((t) => item(t.title, "tasks")).join("");
+    const done = x.T.filter((t) => t.status === "done").map((t) => item(t.title, "tasks")).join("")
+      + x.C.filter((r) => r.status === "live").map((r) => item(`עלה לאתר: ${r.topic}`, "contents")).join("")
+      + x.L.filter((r) => r.status === "live").map((r) => item(`קישור פורסם: ${r.domain}`, "links")).join("")
+      + x.P.filter((q) => soc.posted.has(q.id)).map((q) => item(`פוסט פורסם ב${socWhen(q.at)}`, "social")).join("");
+    const sec = (title, inner, empty) => `<h3 class="hh">${title}</h3><div class="hlist">${inner || `<span class="tm">${empty}</span>`}</div>`;
+    html = bar + room("סקירה", `${esc(p[1])} · ${M} ${y}`, p[2], `${x.T.length ? `<div class="tm">${d} מתוך ${x.T.length} משימות החודש בוצעו</div>${prog(d, x.T.length)}` : ""}
+      ${sec(`מחכה לך${x.wait.length ? ` (${x.wait.length})` : ""}`, x.wait.map(([t, go]) => item(t, go)).join(""), "שום דבר לא מחכה לך בפרויקט הזה.")}
+      <div class="hgrid">${tiles.join("")}</div>
+      ${sec("בעבודה עכשיו", now, "אף עובד לא עובד כרגע על הפרויקט הזה.")}
+      ${next ? sec("הבאות בתור", next, "") : ""}
+      ${sec("בוצע החודש", done, "עוד לא הושלם כלום החודש.")}`);
+  }
+  if (!force && html === homeHtml) return;
+  homeHtml = html; box.innerHTML = html;
+}
+$("home").addEventListener("click", (e) => {
+  const pj = e.target.closest("[data-pj]"); if (pj) { setProj(pj.dataset.pj); return; }
+  const go = e.target.closest("[data-go]"); if (go) setTab(go.dataset.go);
 });
 // "טופל": אירוע פתוח נסגר בשם נדב, הקפאה משתחררת, וממצא לבדיקה יורד מהרשימה. כל שינוי נשמר כ-commit שלו במאגר
 function secHidden() { try { return new Set(JSON.parse(localStorage.getItem("mm-sec-hide") || "[]")); } catch { return new Set(); } }
@@ -1108,9 +1209,9 @@ $("security").addEventListener("click", async (e) => {
   } catch (err) { b.disabled = false; say("לא נשמר: " + (err?.message || err), true); }
 });
 // ---- לשוניות: בראש המסך במחשב ובתחתית בנייד, ומספר מה מחכה לנדב בכל לשונית ----
-const TABS = [["tasks", "משימות"], ["plan", "תכנון"], ["contents", "תכנים"], ["social", "סושיאל"], ["links", "קישורים"], ["leads", "לידים"], ["security", "אבטחה"]];
+const TABS = [["home", "סקירה"], ["tasks", "משימות"], ["contents", "תכנים"], ["social", "סושיאל"], ["links", "קישורים"], ["leads", "לידים"], ["security", "אבטחה"]];
 $("tabs").innerHTML = TABS.map(([k, l]) => `<button type="button" data-tab="${k}"><span>${l}</span><b class="bd" data-bd="${k}"></b></button>`).join("");
-let tab = "tasks"; try { const v = localStorage.getItem("mm-tab"); if (TABS.some((x) => x[0] === v)) tab = v; } catch {}
+let tab = "home"; try { const v = localStorage.getItem("mm-tab"); if (TABS.some((x) => x[0] === v)) tab = v; } catch {}
 function setTab(k, top = true) {
   tab = k; document.body.dataset.tab = k; try { localStorage.setItem("mm-tab", k); } catch {}
   for (const b of $("tabs").children) b.setAttribute("aria-current", String(b.dataset.tab === k));
@@ -1128,12 +1229,13 @@ function badges() {
   try { n.contents = contRows().filter((r) => asks(r) || r.status === "review").length; } catch {}
   try { n.social = Object.values(soc.files).filter((v) => v.post?.status === "proposed" && !isAuto(v.post.slug)).length; } catch {}
   try { n.links = linkRows().filter((r) => r.status === "proposed" || r.status === "review").length; } catch {}
-  try { n.plan = sites.reduce((a, x) => a + openCont(x.slug) + openLinks(x.slug), 0); } catch {}
   try { n.security = Object.values(secd.events).filter((e) => e.open && e.level === "red").length + Object.keys(secd.hold.sites || {}).length; } catch {}
   for (const b of document.querySelectorAll("[data-bd]")) b.textContent = n[b.dataset.bd] || "";
+  try { drawHome(); } catch (err) { console.error(err); }
   $("tabs").hidden = !db;
 }
 new MutationObserver(() => { if (!bdq) bdq = requestAnimationFrame(badges); }).observe(document.querySelector(".building"), { childList: true, subtree: true });
+$("rooms").addEventListener("click", (e) => { const g = e.target.closest("[data-act=grp]"); if (!g) return; const k = g.dataset.g; if (tgopen.has(k)) tgopen.delete(k); else tgopen.add(k); render(); });
 $("rooms").addEventListener("click", (e) => { const b = e.target.closest("[data-act=more]"); if (!b) return; const id = b.closest("[data-id]").dataset.id; if (exp.has(id)) exp.delete(id); else exp.add(id); render(); });
 start();
 }
