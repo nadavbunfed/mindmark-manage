@@ -396,6 +396,17 @@ header{flex-wrap:nowrap;margin-bottom:14px}h1{font-size:25px}.sub{display:block;
 @media(max-width:900px){.filters,.hbar,.sitebar{flex-wrap:nowrap!important;overflow:auto hidden!important;scrollbar-width:none;margin-inline:-14px;padding:3px 14px!important}.filters::-webkit-scrollbar,.hbar::-webkit-scrollbar,.sitebar::-webkit-scrollbar{display:none}.filters .chip,.hbar .chip,.sitebar .chip{flex:none;white-space:nowrap}}
 @media(max-width:900px){body,main{grid-template-columns:minmax(0,1fr)!important}main,main>*{min-width:0;max-width:100vw}}
 .brand img{width:100%;max-width:182px;height:auto;display:block}.mlogo{display:none}@media(max-width:900px){.mlogo{display:block;width:34px;height:auto;margin-bottom:8px}.one .mlogo{display:none}}
+/* --- מחלקות וסקילים --- */
+#team{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 16px!important}#team>*{grid-column:1/-1}#team>.dep{grid-column:span var(--n)}
+.dep h2{font:500 20px var(--display);margin:0 0 10px}.dep .tgrid{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.sks{display:flex;gap:6px;margin-top:10px}.sk{flex:1 1 0;min-width:0;display:grid;justify-items:center;align-content:start;gap:5px;text-align:center;font:600 13px/1.25 var(--body);color:var(--ink)}
+.sk i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--kc) 15%,var(--plate));color:light-dark(var(--kc),color-mix(in srgb,var(--kc) 45%,#fff));transition:transform .2s}
+.sk svg{width:21px!important;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.wk:hover .sk i{transform:scale(1.08)}
+.wh{flex-wrap:wrap}.wh>div{flex:1 1 300px}.wh .sks{flex:1 1 420px;margin:0}.wh .sk i{width:54px;height:54px}.wh .sk svg{width:25px!important;height:25px}
+@media(max-width:1240px){#team{grid-template-columns:repeat(2,minmax(0,1fr))}#team>.dep{grid-column:1/-1}.dep .tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.dep .tgrid{grid-template-columns:minmax(0,1fr);gap:10px}.wk{grid-template:auto/112px minmax(0,1fr)}.wk .scene{display:grid;align-items:end;padding:10px 4px 0}.wk .scene svg{width:150px;max-width:none;margin-inline:-23px}.wk .scene{overflow:hidden}.wh .sks{flex-wrap:wrap;gap:12px 6px}.wh .sk{flex:0 0 calc(33.3% - 4px)}}
+@media(prefers-reduced-motion:reduce){.sk i{transition:none}}
+@media(max-width:900px){.wh{gap:14px}.wh .face{width:72px;height:72px}.wh>div{flex:1 1 190px}.wh .sks{flex:1 1 100%}.wh .sks:has(.sk:nth-child(4):last-child) .sk{flex-basis:calc(25% - 5px)}}
 .wk .h3{font:500 20px var(--display);display:flex;align-items:center;justify-content:space-between;gap:4px 8px}
 @media(max-width:900px){.wk .h3{font-size:18px;flex-wrap:wrap}}
 .ph{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}.ph select{width:auto;flex:0 1 260px;font-weight:700}
@@ -1588,6 +1599,36 @@ const TEAM = [
   ["avi", "אבי", "מנהל הפיננסים", "#e8d06a", "money", { sk: 5, h: "bald", hc: "grey", glasses: 1, beard: 1, prop: "mug" }, "עוקב אחרי הכנסות, הוצאות ורווחיות לכל אתר."],
   ["guy", "גיא", "אחראי הביטחון", "#a9bbd6", "search", { sk: 2, h: "short", hc: "dark", beard: 1, prop: "mug" }, "סורק את האתרים כל יום ועוצר שינוי מסוכן לפני שהוא עולה."],
 ].map(([slug, n, role, c, scr, look, does]) => ({ slug, n, role, c, scr, look, does }));
+// ---- סקילים ומחלקות: מה כל עובד יודע לעשות, לפי מסמכי התפקיד. השלושה הראשונים מופיעים גם בכרטיס ----
+const SKI = {
+  search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 20 20", pen: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", check: "M4 12.5l5 5L20 6.5", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
+  chat: "M4 5h16v11H10l-4 4v-4H4z", link: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1", chart: "M4 4v16h16M8.5 16v-4M13 16V8M17.5 16v-6", globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18",
+  coin: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 6.5v11M15 9.4c-1-1.6-6-1.6-6 .8s6 1.3 6 3.7-5 2.4-6 .7", shield: "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z", eye: "M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6",
+  image: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01", palette: "M12 3a9 9 0 1 0 0 18c2 0 1.6-1.8 1.1-2.8S13 16 15 16h3c2 0 3-2 3-4 0-5-4-9-9-9M7.5 11h.01M11 7.5h.01M15.5 9h.01", layout: "M4 4h16v16H4zM4 9h16M10 9v11", gauge: "M4.2 18a9 9 0 1 1 15.6 0M12 14l4-5",
+  phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1C11 20 4 13 4 5a1 1 0 0 1 1-1", cal: "M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4", doc: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", scale: "M12 4v16M8 20h8M5 7h14M5 7l-3 6h6zM19 7l-3 6h6z",
+  news: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 13h6", mic: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4", spark: "M12 3l2 6.5 6.5 2-6.5 2-2 7-2-7-6.5-2 6.5-2z", mobile: "M7 2.5h10v19H7zM11 18h2",
+  swap: "M4 8h15l-3.5-3.5M20 16H5l3.5 3.5", bell: "M6 17v-6a6 6 0 0 1 12 0v6zM10 20.5h4", lock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3", heart: "M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20",
+};
+const SKILLS = {
+  maya: [["list", "חלוקת משימות"], ["eye", "מעקב ובקרה"], ["chat", "וואטסאפ ומייל"], ["bell", "תזכורות"], ["doc", "סיכומים לנדב"]],
+  michal: [["chat", "קשר עם שוכרים"], ["phone", "דוח פניות"], ["swap", "החלפת שוכר"], ["doc", "חוזים"]],
+  ido: [["chat", "קשר עם לקוחות"], ["chart", "דוח חודשי"], ["heart", "שימור לקוחות"], ["list", "תיאום עבודה"]],
+  avi: [["coin", "הכנסות והוצאות"], ["chart", "רווחיות"], ["bell", "תזכורות חיוב"], ["doc", "דוח חודשי"]],
+  alon: [["search", "מילות מפתח"], ["link", "קישורים"], ["spark", "סוכני AI"], ["layout", "מפת עמודים"], ["chart", "ניתוח מתחרים"], ["shield", "בדיקת נזק"]],
+  ron: [["search", "מחקר נישות"], ["globe", "דומיינים"], ["spark", "ניצחונות מהירים"], ["chart", "ניתוח תחרות"], ["coin", "ערך של ליד"]],
+  yael: [["news", "עדכוני גוגל"], ["spark", "קידום ב-AI"], ["doc", "מייל שבועי"], ["check", "מקורות אמינים"]],
+  shira: [["pen", "מאמרים"], ["doc", "עמודי שירות"], ["mic", "ראיונות"], ["search", "מחקר לתוכן"], ["swap", "החלפת שוכר"]],
+  yonatan: [["eye", "קריאה כגולש"], ["check", "בדיקת עובדות"], ["pen", "עברית טבעית"], ["chat", "הערות לכותבת"]],
+  lia: [["cal", "לוח חודשי"], ["pen", "טקסט לפוסטים"], ["mobile", "סטורי"], ["heart", "פייסבוק ואינסטגרם"]],
+  tal: [["palette", "לוגו ומותג"], ["layout", "עיצוב אתרים"], ["image", "איורים ותמונות"], ["chart", "אינפוגרפיקה"], ["heart", "גרפיקה לסושיאל"]],
+  omer: [["layout", "וורדפרס"], ["palette", "אלמנטור"], ["mobile", "התאמה לנייד"], ["doc", "תבניות"], ["shield", "גיבויים"]],
+  dana: [["gauge", "מהירות"], ["phone", "בדיקת לידים"], ["check", "תקינות"], ["link", "קישורים שבורים"], ["spark", "ציון לסוכני AI"]],
+  guy: [["shield", "סריקה יומית"], ["scale", "חוקיות ונגישות"], ["eye", "חקירת אירועים"], ["lock", "עצירת שינויים"]],
+};
+const DEPTS = [["ניהול, לקוחות וכספים", ["maya", "michal", "ido", "avi"]], ["קידום ומחקר", ["alon", "ron", "yael"]], ["תוכן וסושיאל", ["shira", "yonatan", "lia"]], ["עיצוב ובנייה", ["tal", "omer"]], ["איכות וביטחון", ["dana", "guy"]]];
+const SKC = ["#5a41d8", "#c23f9c", "#0f8a7e", "#c4681a", "#2f6fd0", "#8a49c9"];
+const skills = (slug, n) => `<span class="sks">${SKILLS[slug].slice(0, n).map(([i, l], k) => `<span class="sk" style="--kc:${SKC[k]}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SKI[i]}"/></svg></i>${l}</span>`).join("")}</span>`;
+
 const byName = Object.fromEntries(TEAM.map((w) => [w.n, w])), bySlug = Object.fromEntries(TEAM.map((w) => [w.slug, w]));
 const SKIN = ["#f3cfb1", "#e5b48f", "#c98d66", "#9a6444", "#f6dcc4", "#b97a55"], HAIR = { black: "#1e1a18", brown: "#5a3a22", auburn: "#97502a", blond: "#d1a95a", grey: "#9a9a9a", dark: "#2e2219" };
 const hair=(h,c,front)=>{
@@ -1720,10 +1761,9 @@ document.fonts?.ready.then(arms);
 function drawTeam(force) {
   const box = $("team"); if (!db) { box.innerHTML = teamHtml = ""; return; }
   if (who) { drawWorker(); return; }
-  const rank = (w) => nowOf(w.n).length ? 0 : 1;
-  const html = `<div class="tgrid">${[...TEAM].sort((a, b) => rank(a) - rank(b)).map((w) => {
-    const on = nowOf(w.n)[0], wait = tasks.filter((t) => t.worker === w.n && t.status === "wait").length, l = logs.find((x) => x.who === w.n);
-    return `<button type="button" class="wk" data-wk="${w.slug}" style="--wc:${w.c}"><span class="scene">${person(w, !!on)}</span><span class="tx"><h3>${w.n}<span class="wst ${on ? "on" : wait ? "wa" : "fr"}">${on ? "עובד עכשיו" : wait ? "מחכה לך" : "פנוי"}</span></h3><span class="rl">${w.role}</span><span class="dn">${on ? esc(on.what) : l ? `${dm(l.d)}: ${esc(l.t)}` : esc(w.does)}</span></span></button>`; }).join("")}</div>`.replaceAll("<h3>", '<span class="h3">').replaceAll("</h3>", "</span>");
+  const html = DEPTS.map(([d, l]) => `<section class="dep" style="--n:${l.length}"><h2>${d}</h2><div class="tgrid">${l.map((k) => bySlug[k]).map((w) => {
+    const on = nowOf(w.n)[0], wait = tasks.filter((t) => t.worker === w.n && t.status === "wait").length; 
+    return `<button type="button" class="wk" data-wk="${w.slug}" style="--wc:${w.c}"><span class="scene">${person(w, !!on)}</span><span class="tx"><h3>${w.n}<span class="wst ${on ? "on" : wait ? "wa" : "fr"}">${on ? "עובד עכשיו" : wait ? "מחכה לך" : "פנוי"}</span></h3><span class="rl">${w.role}</span>${on ? `<span class="dn">${esc(on.what)}</span>` : ""}${skills(w.slug, 3)}</span></button>`; }).join("")}</div></section>`).join("").replaceAll("<h3>", '<span class="h3">').replaceAll("</h3>", "</span>");
   if (!force && html === teamHtml) return; teamHtml = html; box.innerHTML = html;
 }
 function openWorker(slug) { who = slug; wmode = "talk"; $("team").innerHTML = ""; setTab("team"); drawWorker(); loadWorker(slug); }
@@ -1738,7 +1778,7 @@ function drawWorker(scroll) {
   if (box.dataset.w !== who || !$("w-chat")) {
     box.dataset.w = who; teamHtml = "";
     box.innerHTML = `<div><button type="button" class="back" data-back="1">‹ כל העובדים</button></div>
-      <div class="wh" style="--wc:${w.c}">${face(w)}<div><h2>${w.n}<span class="wst" id="w-st"></span></h2><p>${w.role}. ${esc(w.does)}</p></div></div>
+      <div class="wh" style="--wc:${w.c}">${face(w)}<div><h2>${w.n}<span class="wst" id="w-st"></span></h2><p>${w.role}. ${esc(w.does)}</p></div>${skills(w.slug)}</div>
       <div class="wcols"><section class="box"><h2>שיחה</h2><div class="chat" id="w-chat" aria-live="polite"></div>
         <form class="say" id="w-say"><div class="modes" role="group" aria-label="מה לשלוח">${[["talk", "שיחה"], ["task", "משימה"], ["rule", "הנחיה קבועה"]].map(([k, l]) => `<button type="button" data-mode="${k}">${l}</button>`).join("")}</div>
         <p class="tm" id="w-hint" style="margin:0;font-size:14.5px"></p><textarea id="w-txt" rows="3" aria-label="ההודעה"></textarea><div class="row"><select id="w-pj" aria-label="פרויקט"></select><button class="btn" type="submit" id="w-send"></button></div></form></section>
