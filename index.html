@@ -407,6 +407,32 @@ header{flex-wrap:nowrap;margin-bottom:14px}h1{font-size:25px}.sub{display:block;
 @media(max-width:900px){.dep .tgrid{grid-template-columns:minmax(0,1fr);gap:10px}.wk{grid-template:auto/112px minmax(0,1fr)}.wk .scene{display:grid;align-items:end;padding:10px 4px 0}.wk .scene svg{width:150px;max-width:none;margin-inline:-23px}.wk .scene{overflow:hidden}.wh .sks{flex-wrap:wrap;gap:12px 6px}.wh .sk{flex:0 0 calc(33.3% - 4px)}}
 @media(prefers-reduced-motion:reduce){.sk i{transition:none}}
 @media(max-width:900px){.wh{gap:14px}.wh .face{width:72px;height:72px}.wh>div{flex:1 1 190px}.wh .sks{flex:1 1 100%}.wh .sks:has(.sk:nth-child(4):last-child) .sk{flex-basis:calc(25% - 5px)}}
+/* --- מבט-על: אופטימיזציה וסושיאל --- */
+.lvs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.lvs>*{all:unset;box-sizing:border-box;background:var(--plate);border-radius:18px;box-shadow:var(--sh);padding:12px 16px;display:flex;align-items:center;gap:12px;border:2px solid transparent}
+.lvs>button{cursor:pointer}.lvs>button:hover{box-shadow:var(--sh2)}.lvs>button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.lvs>[aria-pressed=true]{border-color:var(--lc)}
+.lvs b{font:500 34px/1 var(--display);color:light-dark(var(--lc),color-mix(in srgb,var(--lc) 55%,#fff))}.lvs span{font-weight:700;line-height:1.25}.lvs small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.ring{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,var(--plate) 79%,transparent 80%),conic-gradient(light-dark(var(--rg),color-mix(in srgb,var(--rg) 65%,#fff)) calc(var(--v)*1%),var(--line) 0)}
+.ring b{font:500 25px var(--display)}.ring.big{width:132px;height:132px}.ring.big b{font-size:44px}
+.scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.sc{all:unset;box-sizing:border-box;cursor:pointer;background:var(--plate);border-radius:20px;box-shadow:var(--sh);padding:16px;display:grid;gap:14px;align-content:start;transition:transform .16s,box-shadow .16s}
+.sc:hover{transform:translateY(-3px);box-shadow:var(--sh2)}.sc:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sct{display:flex;gap:14px;align-items:center}.scn{display:grid;gap:3px;justify-items:start;min-width:0}.scn b{font:500 18px var(--display);overflow-wrap:anywhere}.scn small{color:var(--muted);font-size:14px}
+.sc em,.oh em,.sp em{font:700 13px var(--body);border-radius:999px;padding:3px 11px;background:var(--lc);color:#fff;white-space:nowrap}
+.scp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.scp span{display:grid;justify-items:center;font-size:12.5px;color:var(--muted);white-space:nowrap}.scp b{font:500 17px var(--display);color:var(--ink)}
+.scp .g b,.oh .g{color:light-dark(#0f7050,#6fcf93)}.scp .m b,.oh .m{color:light-dark(#96500a,#e7b75a)}.scp .b b,.oh .b{color:light-dark(#b52a3a,#ff8b97)}
+.scw{border-top:1px solid var(--line);padding-top:10px;font-size:15px;line-height:1.4}
+.oh{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:center}.oht{flex:1 1 260px}.oh h2{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font:500 26px var(--display);margin:0}.oh p{margin:4px 0 8px}
+.oh table{flex:1 1 300px;border-collapse:collapse;max-width:440px}.oh th,.oh td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:center;font-weight:700}.oh th:first-child{text-align:start;font-weight:400}.oh tr:last-child>*{border:0}
+.spg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.sp{background:var(--plate);border-radius:20px;box-shadow:var(--sh);padding:16px;display:grid;gap:12px;align-content:start}
+.spt{display:flex;gap:12px;align-items:center}.spt i{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:#fff;font:500 21px var(--display)}.sp h3{font:500 18px/1.25 var(--display);margin:0}.sp small{color:var(--muted);font-size:14px}
+.spc{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.spc>*{all:unset;box-sizing:border-box;height:32px;display:grid;place-items:center;border-radius:10px;font-size:14px}.spc>span:nth-child(-n+7){height:20px;color:var(--muted);font-size:13px}
+.spc .ps{color:var(--muted)}.spc .td{box-shadow:inset 0 0 0 2px var(--acc);font-weight:800}.spc button{background:var(--dc);color:#fff;font-weight:800;cursor:pointer}.spc button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sp p{margin:0;font-size:15px;line-height:1.5}.sp em{display:inline-block;margin-inline-start:8px}.spb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.spb .btn{font-size:14.5px}
+.lia{list-style:none;margin:0;padding:0;display:grid}.lia li{display:flex;gap:14px;padding:9px 0;border-top:1px solid var(--line)}.lia li:first-child{border:0}.lia b{flex:0 0 92px}
+@media(max-width:900px){.lvs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lvs>:first-child{grid-column:1/-1}.lvs>*{padding:10px 12px;gap:10px}.lvs b{font-size:28px}.scg,.spg{grid-template-columns:minmax(0,1fr)}.spc>*{height:40px}.oh{padding:16px}.ring.big{width:104px;height:104px}.ring.big b{font-size:34px}.oht{flex:1 1 180px}}
+@media(prefers-reduced-motion:reduce){.sc{transition:none}}
 .wk .h3{font:500 20px var(--display);display:flex;align-items:center;justify-content:space-between;gap:4px 8px}
 @media(max-width:900px){.wk .h3{font-size:18px;flex-wrap:wrap}}
 .ph{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}.ph select{width:auto;flex:0 1 260px;font-weight:700}
@@ -1152,7 +1178,7 @@ async function loadSocial() {
       if (!soc.cache[f.sha]) { const x = await getFile(f.path); if (x) soc.cache[f.sha] = JSON.parse(x.text); }
       if (soc.cache[f.sha]) next[f.path] = { sha: f.sha, post: soc.cache[f.sha] };
     }
-    if (!soc.pages.length) { const pg = await getFile("mindmark/social/pages.json"); if (pg) soc.pages = JSON.parse(pg.text).pages.map((x) => ({ slug: x.slug, name: x.name })); }
+    if (!soc.pages.length) { const pg = await getFile("mindmark/social/pages.json"); if (pg) soc.pages = JSON.parse(pg.text).pages.map((x) => ({ slug: x.slug, name: x.name, fb: !!x.facebook, ig: !!x.instagram })); }
     const au = await getFile(AUTO), autoSha = au?.sha || "";
     const same = autoSha === soc.autoSha && JSON.stringify(Object.keys(next).map((k) => next[k].sha)) === JSON.stringify(Object.keys(soc.files).map((k) => soc.files[k].sha));
     soc.auto = au ? JSON.parse(au.text).sites || {} : {}; soc.autoSha = autoSha;
@@ -1166,7 +1192,6 @@ function drawSocial() {
   const wait = all.filter((p) => p.status === "proposed" && !isAuto(p.slug));
   const autoGo = all.filter((p) => p.status === "proposed" && isAuto(p.slug));
   const ahead = all.filter((p) => p.status === "approved" && !soc.posted.has(p.id));
-  const done = all.filter((p) => soc.posted.has(p.id)).length;
   const card = (p) => `<div class="card lk" data-soc="${esc(p.path)}" style="display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:start">
     <img class="socimg" data-simg="${esc(p.image)}" data-sprev="${esc(p.path)}" alt="${esc(p.page || p.slug)} – תצוגה מקדימה" title="איך זה ייראה בעמוד" style="width:120px;border-radius:8px">
     <div><b>${esc(p.page || p.slug)}</b> · ${p.platform === "instagram" ? "אינסטגרם" : "פייסבוק"} · ${esc(socWhen(p.at))}
@@ -1174,10 +1199,9 @@ function drawSocial() {
       <button class="btn ghost" data-sprev="${esc(p.path)}">👁 איך זה ייראה</button>
       ${p.status === "proposed" ? `${isAuto(p.slug) ? `<span class="pill st-work">יעלה אוטומטית אם לא תעצור</span> ` : ""}<button class="btn" data-sa="approve">אישור</button> <button class="btn ghost" data-sa="reject">לא לפרסם</button>` : `<span class="pill st-done">אושר, יעלה בזמן</span> <button class="btn ghost" data-sa="cancel">לבטל</button>`}
     </div></div>`;
-  $("social").innerHTML = `<section class="room" style="--rc:#b04a6a"><div class="sign"><i>סושיאל</i>הפוסטים של ליה</div><div class="inner tasks">
-    <div class="card" style="padding:10px 12px">${wait.length} מחכים לאישור שלך · ${autoGo.length} יעלו אוטומטית · ${ahead.length} אושרו ומחכים לזמן שלהם · ${done} פורסמו${wait.length > 1 ? ` · <button class="btn" data-sa="approve-all">לאשר את כל ${wait.length}</button>` : ""}</div>
-    ${[...wait, ...autoGo, ...ahead].sort((a, b) => a.at.localeCompare(b.at)).map(card).join("")}
-    ${soc.pages.length ? `<details class="card" style="padding:10px 12px"${Object.values(soc.auto).some(Boolean) ? " open" : ""}><summary style="cursor:pointer;font-weight:800;min-height:36px">העלאה אוטומטית לפי אתר · ${soc.pages.filter((x) => isAuto(x.slug)).length} מתוך ${soc.pages.length} פועלות</summary><p class="tm">באתר שבו היא פועלת, פוסט של ליה עולה לבד בזמן שלו, בלי אישור שלך, אם הוא חיכה כאן לפחות 24 שעות. אפשר לעצור כל פוסט בכפתור "לא לפרסם". באתר שבו היא כבויה, כל פוסט מחכה לאישור שלך.</p><div style="display:grid;gap:6px">${soc.pages.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--edge);padding-top:6px"><b>${esc(x.name)}</b><button class="btn${isAuto(x.slug) ? "" : " ghost"}" type="button" data-sauto="${esc(x.slug)}" aria-pressed="${isAuto(x.slug)}" aria-label="העלאה אוטומטית ל${esc(x.name)}" style="white-space:nowrap;min-width:96px;flex:0 0 auto">${isAuto(x.slug) ? "פועלת" : "כבויה"}</button></div>`).join("")}</div></details>` : ""}</div></section>`;
+  $("social").innerHTML = socBoard(all) + `<section class="room" style="--rc:#b04a6a"><div class="sign"><i>סושיאל</i>הפוסטים של ליה</div><div class="inner tasks">
+    ${wait.length > 1 ? `<div class="card" style="padding:10px 12px"><button class="btn" data-sa="approve-all">לאשר את כל ${wait.length}</button></div>` : ""}
+    ${[...wait, ...autoGo, ...ahead].map(card).join("") || `<p class="tm" style="margin:0">אין כרגע פוסטים שמחכים או מתוזמנים.</p>`}</div></section>`;
   loadPics($("social"));
 }
 function loadPics(root) {
@@ -1344,30 +1368,109 @@ $("plan").addEventListener("click", async (e) => {
 });
 // ---- אופטימיזציה: המצב הטכני של כל אתר, מהבדיקות של דנה, מ-Search Console ומבדיקת סוכני ה-AI. קריאה בלבד ----
 let optd = null, optAt = 0;
-const OPTF = ["mindmark/reports/seo/status.json", "mindmark/reports/ai/latest.json", "mindmark/reports/gsc/latest.json"];
+const OPTF = ["mindmark/reports/seo/status.json", "mindmark/reports/ai/latest.json", "mindmark/reports/gsc/latest.json", "mindmark/reports/speed/latest.json"];
 async function loadOpt(force) {
   if (!db || (!force && Date.now() - optAt < 300000)) return;
   optAt = Date.now();
   try {
-    const [a, b, c] = await Promise.all(OPTF.map((p) => getFile(p).catch(() => null)));
-    optd = { seo: a ? JSON.parse(a.text) : null, ai: b ? JSON.parse(b.text) : null, gsc: c ? JSON.parse(c.text) : null }; drawOpt();
+    const [a, b, c, d] = await Promise.all(OPTF.map((p) => getFile(p).catch(() => null)));
+    optd = { seo: a ? JSON.parse(a.text) : null, ai: b ? JSON.parse(b.text) : null, gsc: c ? JSON.parse(c.text) : null, sp: d ? JSON.parse(d.text) : null }; drawOpt();
   } catch { optAt = 0; }
 }
 // what breaks a site for Google or for visitors: no robots or sitemap, broken links, schema errors, certificate about to end
 const optBad = (r) => (!r.robots) + (!r.sitemap) + (r.broken > 0) + (r.schemaErr > 0) + (r.ssl != null && r.ssl < 21);
+// ---- מבט-על באופטימיזציה: כל אתר עם הציון שלו, ומה דחוף. הציונים מבדיקת PageSpeed של דנה (mindmark/reports/speed/latest.json) ----
+let optOpen = "", optF = -1;
+const LV = [["דחוף", "#c62f3f", "לטפל עכשיו"], ["לטפל", "#b8620e", "כדאי בקרוב"], ["שיפור קטן", "#2f6fd0", "כשיש זמן"], ["תקין", "#12805c", "אין מה לתקן"]];
+const spOf = (slug) => optd?.sp?.sites?.[slug], sRow = (slug) => (optd?.seo?.rows || []).find((x) => x.slug === slug);
+const domOf = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+const pc = (a) => a ? Math.round((a[0] / a[1]) * 100) : null;
+// the score of a site: the average of the six things Google measures on its home page
+const parts = (s) => [["נייד", s.mobile?.performance], ["מחשב", s.desktop?.performance], ["נגישות", s.mobile?.accessibility], ["SEO", s.mobile?.seo], ["טכני", s.mobile?.bestPractices], ["סוכני AI", pc(s.mobile?.agents), s.mobile?.agents?.join("/")]];
+const optScore = (s) => { const v = parts(s).map((x) => x[1]).filter((x) => typeof x === "number"); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+const clean = (d) => [...new Set((d || "").split("; ").map((x) => x.replace(/ \([^)]*\)$/, "")).filter(Boolean))];
+const FX = { performance: "מהירות", seo: "SEO", accessibility: "נגישות", agentic: "סוכני AI", bestPractices: "טכני", field: "גולשים מקבלים עמוד איטי", drop: "המהירות ירדה" };
+function optLevel(slug) {
+  const s = spOf(slug), r = sRow(slug), m = s?.mobile || {}, why = [];
+  if (s?.blocked) why.push("חסום לגוגל"); if (r && !r.robots) why.push("חסר robots.txt"); if (r && !r.sitemap) why.push("חסרה מפת אתר לגוגל");
+  if (r?.broken) why.push(`${r.broken} קישורים שבורים`); if (r?.schemaErr) why.push("שגיאות בסכמה"); if (r?.ssl != null && r.ssl < 21) why.push(`תעודת האבטחה נגמרת בעוד ${r.ssl} ימים`);
+  if (s?.slowForReal) why.push("גולשים אמיתיים מקבלים עמוד איטי"); if (m.performance < 50) why.push(`מהירות בנייד: ${m.performance}`);
+  if (why.length) return [0, why.join(" · ")];
+  const f = s?.fix || [], first = [m.seo < 100 && "seo", m.performance < 80 && "performance", "seo", "performance", "drop", "accessibility", "agentic", "bestPractices"].map((k) => f.find((x) => x.key === k)).find(Boolean);
+  if (!first) return [3, "הכול ברף"];
+  const d = clean(first.where[0].detail)[0], tx = `${FX[first.key]}${d ? `: ${d}` : ""}${first.where[0].page !== "/" ? " (בעמוד פנימי)" : ""}`;
+  return [m.performance < 80 || m.seo < 100 || first.key === "drop" ? 1 : 2, tx];
+}
+const optUrgent = () => Object.keys(optd?.sp?.sites || {}).filter((k) => optLevel(k)[0] === 0).length;
+const ring = (n, c, big) => `<span class="ring${big ? " big" : ""}" style="--v:${n ?? 0};--rg:${c}"><b>${n ?? "?"}</b></span>`;
+const held = (slug) => secd?.hold?.sites?.[slug];
+function drawOptAll(box) {
+  const S = optd.sp?.sites || {}, all = Object.keys(S).map((slug) => { const [l, why] = optLevel(slug); return { slug, s: S[slug], l, why, n: optScore(S[slug]) }; }).sort((a, b) => a.l - b.l || a.n - b.n);
+  if (!all.length) { box.innerHTML = `<div class="box">אין עדיין ציונים. דנה מודדת את כל האתרים פעם בחודש.</div>`; return; }
+  const cnt = (l) => all.filter((x) => x.l === l).length, avg = Math.round(all.reduce((a, x) => a + (x.n || 0), 0) / all.length);
+  const cards = all.filter((x) => optF < 0 || x.l === optF).map((x) => `<button type="button" class="sc" data-oo="${esc(x.slug)}" style="--lc:${LV[x.l][1]}">
+    <span class="sct">${ring(x.n, LV[x.l][1])}<span class="scn"><b><bdi dir="ltr">${esc(domOf(x.s.url))}</bdi></b><small>${x.s.kind === "client" ? "לקוח" : "אתר לידים"}</small><em>${LV[x.l][0]}</em></span></span>
+    <span class="scp">${parts(x.s).map(([k, v, t]) => `<span class="${v == null ? "" : v >= 90 ? "g" : v >= 70 ? "m" : "b"}"><b>${v == null ? "?" : t || Math.round(v)}</b>${k}</span>`).join("")}</span>
+    <span class="scw">${esc(held(x.slug) ? `לא נוגעים כרגע. ${x.why}` : x.why)}</span></button>`).join("");
+  box.innerHTML = `<div class="lvs" role="group" aria-label="סינון לפי דחיפות"><button type="button" data-ol="-1" aria-pressed="${optF < 0}" style="--lc:var(--acc)"><b>${all.length}</b><span>כל האתרים<small>ציון ממוצע ${avg}</small></span></button>${LV.map((v, i) => `<button type="button" data-ol="${i}" aria-pressed="${optF === i}" style="--lc:${v[1]}"><b>${cnt(i)}</b><span>${v[0]}<small>${v[2]}</small></span></button>`).join("")}</div>
+    <div class="scg">${cards || `<div class="box">אין אתרים ברמה הזאת.</div>`}</div>
+    <p class="tm" style="margin:0">הציון הוא הממוצע של שש הבדיקות של גוגל בדף הבית: מהירות בנייד ובמחשב, נגישות, SEO, תקינות טכנית וסוכני AI. נמדד: ${new Date(optd.sp.updated).toLocaleDateString("he-IL")}. דנה מודדת כל חודש.</p>`;
+}
+// the head of one site: its score, and Google's numbers on a phone and on a computer
+function optHead(slug) {
+  const s = spOf(slug), back = `<div><button type="button" class="back" data-oo="">‹ כל האתרים</button></div>`; if (!s) return back;
+  const [l, why] = optLevel(slug), row = (t, k) => `<tr><th scope="row">${t}</th>${["mobile", "desktop"].map((d) => { const v = k === "agents" ? pc(s[d]?.agents) : k === "lcpMs" ? null : s[d]?.[k], tx = k === "agents" ? s[d]?.agents?.join("/") : k === "lcpMs" ? (s[d]?.lcpMs ? (s[d].lcpMs / 1000).toFixed(1) + " שנ׳" : null) : v; return `<td class="${v == null ? "" : v >= 90 ? "g" : v >= 70 ? "m" : "b"}">${tx ?? "?"}</td>`; }).join("")}</tr>`;
+  return back + `<section class="box oh" style="--lc:${LV[l][1]}">${ring(optScore(s), LV[l][1], true)}<div class="oht"><h2><bdi dir="ltr">${esc(domOf(s.url))}</bdi><em>${LV[l][0]}</em></h2><p>${esc(why)}</p>${held(slug) ? `<p class="tm">האתר מוחזק אצל גיא. לא משנים בו כלום עד שתשחרר.</p>` : ""}<a href="${esc(s.url)}" target="_blank" rel="noopener">לפתוח את האתר</a> · <a href="https://pagespeed.web.dev/analysis?url=${encodeURIComponent(s.url)}" target="_blank" rel="noopener">למדוד עכשיו בגוגל</a></div>
+    <table><thead><tr><th></th><th scope="col">נייד</th><th scope="col">מחשב</th></tr></thead><tbody>${row("מהירות", "performance")}${row("נגישות", "accessibility")}${row("SEO", "seo")}${row("תקינות טכנית", "bestPractices")}${row("סוכני AI", "agents")}${row("זמן טעינה", "lcpMs")}</tbody></table></section>`;
+}
+const optFix = (slug) => { const s = spOf(slug); if (!s) return []; const u = s.mobile?.performance < 50;
+  return s.fix.map((f) => ({ sev: f.key === "field" || (u && f.key === "performance") ? 0 : f.key === "agentic" || f.key === "bestPractices" ? 2 : 1, what: `${f.where[0].what.replace(/, הרף (\d+)/, " (היעד $1)")}. ${clean(f.where[0].detail).slice(0, 3).join(", ")}`.replace(/\. $/, ""), who: f.key === "performance" || f.key === "drop" || f.key === "field" ? "דנה" : "עומר", pages: [...new Set(f.where.map((w) => s.url + w.page))] })); };
+$("opt").addEventListener("click", (e) => {
+  const o = e.target.closest("[data-oo]"), l = e.target.closest("[data-ol]");
+  if (l) { optF = optF === Number(l.dataset.ol) ? -1 : Number(l.dataset.ol); drawOpt(); }
+  if (o) { optOpen = o.dataset.oo; drawOpt(); scrollTo(0, 0); }
+});
+// ---- מבט-על בסושיאל: כל עמוד עם יומן של שלושה שבועות, ומה ליה עושה ----
+const SS = { wait: ["מחכה לאישור שלך", "#b92f97"], auto: ["יעלה אוטומטית", "#5a41d8"], ok: ["אושר, מתוזמן", "#2f6fd0"], done: ["פורסם", "#12805c"], late: ["לא עלה בזמן", "#c62f3f"], no: ["לא יפורסם", "#7a8396"] };
+const sSt = (p) => soc.posted.has(p.id) ? "done" : p.status === "approved" ? (Date.parse(p.at) < Date.now() - 36e5 ? "late" : "ok") : p.status === "proposed" ? (isAuto(p.slug) ? "auto" : "wait") : "no";
+const ilDay = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
+const socAsk = (slug) => tasks.find((t) => t.worker === "ליה" && t.project === slug && !["done", "cancelled"].includes(t.status));
+function socBoard(all) {
+  const t0 = new Date(today() + "T12:00:00"), sun = +t0 - t0.getDay() * 864e5, days = Array.from({ length: 21 }, (_, i) => ilDay(sun + i * 864e5)), n = (k) => all.filter((p) => sSt(p) === k).length;
+  const rows = soc.pages.map((g) => { const P = all.filter((p) => p.slug === g.slug), next = P.find((p) => ["wait", "auto", "ok"].includes(sSt(p)) && p.at && Date.parse(p.at) > Date.now()); return { g, P, next }; }).sort((a, b) => !a.next - !b.next);
+  const empty = rows.filter((x) => !x.next).length;
+  const tile = (k, v, l, c) => `<div style="--lc:${c}"><b>${v}</b><span>${l}</span></div>`;
+  const card = ({ g, P, next }) => { const c = (proj[g.slug] || [])[2] || "#5b6b73", ask = socAsk(g.slug), last = P.filter((p) => sSt(p) === "done").at(-1);
+    return `<section class="sp" style="--pc:${c}"><div class="spt"><i>${esc([...g.name][0])}</i><div><h3>${esc(g.name)}</h3><small>${[g.fb && "פייסבוק", g.ig && "אינסטגרם"].filter(Boolean).join(" ו") || "לא מחובר"}</small></div></div>
+      <div class="spc"><span>א</span><span>ב</span><span>ג</span><span>ד</span><span>ה</span><span>ו</span><span>ש</span>${days.map((d) => { const q = P.filter((p) => ilDay(p.at) === d), num = Number(d.slice(8)), k = q[0] && sSt(q[0]); return q.length ? `<button type="button" data-sprev="${esc(q[0].path)}" style="--dc:${SS[k][1]}" title="${SS[k][0]}" aria-label="${num} בחודש: ${SS[k][0]}. לראות את הפוסט">${num}</button>` : `<span class="${d === today() ? "td" : d < today() ? "ps" : ""}">${num}</span>`; }).join("")}</div>
+      <p>${next ? `<b>הפוסט הבא:</b> ${esc(socWhen(next.at))}<em style="--lc:${SS[sSt(next)][1]}">${SS[sSt(next)][0]}</em>` : `אין פוסט מתוכנן${last ? `. האחרון עלה ב${esc(socWhen(last.at))}` : ""}.`}</p>
+      <div class="spb"><button class="btn${isAuto(g.slug) ? "" : " ghost"}" type="button" data-sauto="${esc(g.slug)}" aria-pressed="${isAuto(g.slug)}" aria-label="העלאה אוטומטית ל${esc(g.name)}">העלאה אוטומטית: ${isAuto(g.slug) ? "פועלת" : "כבויה"}</button>${next ? "" : ask ? `<span class="tm">ליה כבר מכינה לוח</span>` : `<button class="btn" type="button" data-slot="${esc(g.slug)}">לבקש לוח מליה</button>`}</div></section>`; };
+  const L = logs.filter((x) => x.who === "ליה").slice(0, 5), on = nowOf("ליה")[0], T = tasks.filter((t) => t.worker === "ליה" && !["cancelled"].includes(t.status)).slice(0, 5);
+  return `<div class="lvs st">${tile("", n("wait"), "מחכים לאישור שלך", SS.wait[1])}${tile("", n("ok") + n("auto"), "מתוזמנים", SS.ok[1])}${tile("", n("done"), "פורסמו החודש", SS.done[1])}${tile("", n("late"), "לא עלו בזמן", SS.late[1])}${tile("", empty, "עמודים בלי פוסט מתוכנן", "#7a8396")}</div>
+    <div class="spg">${rows.map(card).join("")}</div>
+    <p class="tm" style="margin:0">"העלאה אוטומטית" פועלת: הפוסט עולה לבד בזמן שלו, אם חיכה כאן לפחות 24 שעות ולא עצרת אותו. כבויה: כל פוסט מחכה לאישור שלך.</p>
+    <section class="box"><h2>מה ליה עושה</h2><ul class="lia">${on ? `<li><b>עכשיו</b><span>${esc(on.what)}</span></li>` : ""}${T.map((t) => `<li><b>${esc((ST[t.status] || [t.status])[0])}</b><span>${esc(t.title)}</span></li>`).join("")}${L.map((x) => `<li><b>${dm(x.d)}</b><span>${esc(x.t)}</span></li>`).join("")}${on || T.length || L.length ? "" : `<li><span>אין עדיין פעולות החודש.</span></li>`}</ul></section>`;
+}
+$("social").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-slot]"); if (!b || b.disabled) return;
+  const slug = b.dataset.slot, g = soc.pages.find((x) => x.slug === slug);
+  if (!confirm(`לבקש מליה לוח פוסטים ל${g.name}? היא מכינה טקסטים ועיצובים, והם מופיעים כאן לאישור שלך. שום דבר לא עולה בלי אישור.`)) return;
+  b.disabled = true; const iso = new Date().toISOString();
+  try { await saveTask({ id: `${month}-s${Date.now().toString(36)}`, month, project: slug, worker: "ליה", title: `לוח פוסטים ל${g.name}`, details: `התבקש בלשונית הסושיאל. להכין לוח לחודש הקרוב לפי mindmark/systems/lia.md, עם טקסטים ועם עיצובים בצבעים ובפונט של המותג, ולהגיש כהצעות (proposed) שיופיעו בלשונית לאישור של נדב. לא לפרסם.`, repeat: false, status: "new", result: "", reviewer: "", created: iso, updated: iso }); say(`ליה קיבלה את הבקשה ל${g.name}. מאיה מתחילה תוך כדקה.`); await refresh(true); drawSocial(); }
+  catch (err) { b.disabled = false; say("לא נשלח: " + (err?.message || err), true); }
+});
 function drawOpt() {
   const box = $("opt"); if (!db) { box.innerHTML = ""; return; }
   if (!optd) { box.innerHTML = `<div class="card empty tm" style="padding:14px">טוען את הבדיקות הטכניות…</div>`; return; }
   const rows = optd.seo?.rows || [];
-  const bar = siteBar((slug) => { const r = rows.find((x) => x.slug === slug); return r ? optBad(r) : 0; });
-  const site = sites.find((x) => x.slug === curSite); if (!site) { box.innerHTML = bar; return; }
-  const r = rows.find((x) => x.slug === site.slug), ai = optd.ai?.sites?.find((x) => x.slug === site.slug), g = optd.gsc?.results?.find((x) => x.slug === site.slug);
-  const todo = (optd.seo?.todo || []).filter((t) => t.domain === site.domain);
+  const sp = spOf(optOpen), site = sites.find((x) => x.slug === optOpen) || (sp && { slug: optOpen, domain: domOf(sp.url) }); if (!site) { drawOptAll(box); return; }
+  const bar = optHead(optOpen), r0 = rows.find((x) => x.slug === site.slug), r = r0 && sp?.mobile ? { ...r0, score: sp.mobile.performance, lcp: sp.mobile.lcpMs ? (sp.mobile.lcpMs / 1000).toFixed(1) : null, speed: sp.date } : r0, ai = optd.ai?.sites?.find((x) => x.slug === site.slug), g = optd.gsc?.results?.find((x) => x.slug === site.slug);
+  const todo = (optd.seo?.todo || []).filter((t) => t.domain === site.domain && !(sp && /איטי בנייד/.test(t.what)));
   const color = (proj[site.slug] || [])[2] || "#37474f";
   const room = (tag, title, inner) => `<section class="room" style="--rc:${color}"><div class="sign"><i>${tag}</i>${title}</div><div class="inner tasks">${inner}</div></section>`;
   const ltr = (h) => h.replace(/https?:\/\/[^\s<]+|[a-z0-9][a-z0-9.\/-]*\.[a-z]{2,}(?:\.[a-z]{2})?|\d{4}-\d{2}-\d{2}/gi, (m) => `<bdi dir="ltr">${m}</bdi>`);
   const day = (d) => { const t = Date.parse(d); return Number.isFinite(t) ? new Date(t).toLocaleDateString("he-IL") : "לא ידוע"; };
-  if (!r && !ai && !g) { box.innerHTML = bar + room("טכני", esc(site.domain), `<div class="card empty tm" style="padding:14px">אין עדיין בדיקה טכנית לאתר הזה. דנה בודקת כל שבוע את האתרים שברשימת האתרים החיים (mindmark/live-sites.md).</div>`); return; }
+  if (!r && !ai && !g && !sp) { box.innerHTML = bar + room("טכני", esc(site.domain), `<div class="card empty tm" style="padding:14px">אין עדיין בדיקה טכנית לאתר הזה. דנה בודקת כל שבוע את האתרים שברשימת האתרים החיים (mindmark/live-sites.md).</div>`); return; }
   // the checklist
   const ck = (state, label, val) => `<div class="ck ${state}"><b aria-hidden="true">${state === "ok" ? "✓" : state === "bad" ? "✕" : "!"}</b><span>${label}</span><small>${val}</small></div>`;
   const cnt = (n, label, bad) => ck(!n ? "ok" : bad ? "bad" : "mid", label, !n ? "תקין" : `${n} עמודים`);
@@ -1386,7 +1489,7 @@ function drawOpt() {
   if (ai) { const shut = Object.entries(ai.probe || {}).filter(([, v]) => v !== 200).map(([k]) => k).concat(ai.blocked || []); checks.push(ck(shut.length ? "bad" : "ok", "סוכני AI נכנסים לאתר", shut.length ? `חסומים: ${shut.join(", ")}` : "כולם נכנסים")); }
   // what needs fixing
   const sevOrd = { high: 0, critical: 0, medium: 1, low: 2 };
-  const fixes = [];
+  const fixes = optFix(site.slug);
   for (const t of todo) fixes.push({ sev: 1, what: t.what, who: t.who, pages: t.pages || [] });
   for (const b of ai?.bad || []) fixes.push({ sev: sevOrd[b.level] ?? 1, what: b.what, who: "אלון", pages: [] });
   const gg = {}; for (const x of g?.findings || []) { const k = x.what; (gg[k] ??= { sev: sevOrd[x.sev] ?? 1, what: x.what, who: x.who || "אלון", pages: [] }); if (x.page) gg[k].pages.push(x.page); }
@@ -1400,11 +1503,11 @@ function drawOpt() {
   const REPO_URL = "https://github.com/nadavbunfed/mindmark-office/blob/main/";
   const links = [r?.health ? `<a href="${REPO_URL}sites/${esc(site.slug)}/reports/health-${esc(r.health)}.md" target="_blank" rel="noopener">הדוח המלא של דנה</a>` : "", `<a href="${REPO_URL}mindmark/reports/seo/status.md" target="_blank" rel="noopener">כל האתרים בטבלה אחת</a>`].filter(Boolean).join(" · ");
   box.innerHTML = bar + room("טכני", `${esc(site.domain)} · המצב הטכני`, `
-    <p class="tm" style="margin:0">בדיקת תקינות: ${day(r?.health)} · מהירות: ${day(r?.speed)} · Search Console: ${day(g ? optd.gsc.date : null)} · סוכני AI: ${day(ai ? optd.ai.made : null)}. דנה בודקת כל שבוע, ואלון מתקן רק מה שאישרת.</p>
-    <div class="ckg">${checks.join("")}</div>
+    <p class="tm" style="margin:0">בדיקת תקינות: ${day(r?.health)} · מהירות: ${day(sp?.date || r?.speed)} · Search Console: ${day(g ? optd.gsc.date : null)} · סוכני AI: ${day(ai ? optd.ai.made : null)}. דנה בודקת כל שבוע, ואלון מתקן רק מה שאישרת.</p>
+    ${checks.length ? `<div class="ckg">${checks.join("")}</div>` : ""}
     <h3 class="hh">מה צריך לתקן${fixes.length ? ` (${fixes.length})` : ""}</h3>
     ${fixHtml || `<span class="tm">אין כרגע מה לתקן באתר הזה.</span>`}
-    ${fixes.length ? `<div class="card lkbar"><span class="tm">פותח משימה לאלון לתקן את הרשימה. כל שינוי באתר עובר בשער של גיא ובבדיקת נזק לקידום, ושינוי רגיש מחכה לאישור שלך.</span><button class="btn" type="button" data-opt="task">משימה לאלון</button></div>` : ""}
+    ${fixes.length && !held(site.slug) ? `<div class="card lkbar"><span class="tm">פותח משימה לאלון לתקן את הרשימה. כל שינוי באתר עובר בשער של גיא ובבדיקת נזק לקידום, ושינוי רגיש מחכה לאישור שלך.</span><button class="btn" type="button" data-opt="task">משימה לאלון</button></div>` : ""}
     ${sch ? `<h3 class="hh">סכמה בעמודים שנבדקו</h3><table class="sch"><thead><tr><th>עמוד</th><th>סוגי סכמה</th><th>מילים</th></tr></thead><tbody>${sch}</tbody></table>` : ""}
     ${ai ? `<p class="tm" style="margin:0">llms.txt: ${ai.llms ? `${Number(ai.llms).toLocaleString("he-IL")} תווים, ${ai.llmsLinks ?? 0} קישורים` : "לא נמצא"}.</p>` : ""}
     <p class="tm" style="margin:0">${links}</p>`);
@@ -1412,12 +1515,12 @@ function drawOpt() {
 }
 $("opt").addEventListener("click", async (e) => {
   if (!e.target.closest("[data-opt=task]") || !db) return;
-  const site = sites.find((x) => x.slug === curSite); if (!site) return;
+  const site = sites.find((x) => x.slug === optOpen) || (spOf(optOpen) && { slug: optOpen, domain: domOf(spOf(optOpen).url) }); if (!site || held(site.slug)) return;
   const list = JSON.parse($("opt").dataset.fix || "[]");
   if (!list.length || !confirm(`לפתוח לאלון משימה לתקן ${list.length} דברים ב-${site.domain}?`)) return;
   const iso = new Date().toISOString();
   try {
-    await saveTask({ id: `${month}-o${Date.now().toString(36)}`, month, project: site.slug, worker: "אלון", title: `תיקונים טכניים ב-${site.domain}`, details: `מלשונית האופטימיזציה במסך. הנתונים: mindmark/reports/seo/status.json, mindmark/reports/ai/latest.json, mindmark/reports/gsc/latest.json.\n${list.map((x) => `- ${x}`).join("\n")}\nלפני כל שינוי: בדיקת נזק לקידום. כל שינוי באתר עם --task, דרך השער של גיא. עמוד שנדב ערך באלמנטור לא נדרס.`, repeat: false, status: "new", result: "", reviewer: "", created: iso, updated: iso });
+    await saveTask({ id: `${month}-o${Date.now().toString(36)}`, month, project: proj[site.slug] ? site.slug : "office", worker: "אלון", title: `תיקונים טכניים ב-${site.domain}`, details: `מלשונית האופטימיזציה במסך. הנתונים: mindmark/reports/seo/status.json, mindmark/reports/ai/latest.json, mindmark/reports/gsc/latest.json, mindmark/reports/speed/latest.json.\n${list.map((x) => `- ${x}`).join("\n")}\nלפני כל שינוי: בדיקת נזק לקידום. כל שינוי באתר עם --task, דרך השער של גיא. עמוד שנדב ערך באלמנטור לא נדרס.`, repeat: false, status: "new", result: "", reviewer: "", created: iso, updated: iso });
     say(`נפתחה משימה לאלון: תיקונים טכניים ב-${site.domain}.`); refresh(true);
   } catch (err) { say("המשימה לא נפתחה: " + (err?.message || err), true); }
 });
@@ -1849,7 +1952,7 @@ $("team").addEventListener("submit", async (e) => {
 });
 // ---- לשוניות: בראש המסך במחשב ובתחתית בנייד, ומספר מה מחכה לנדב בכל לשונית ----
 const TABS = [["home", "סקירה", 1], ["team", "העובדים", 1], ["tasks", "משימות", 1], ["contents", "תכנים", 1], ["social", "סושיאל", 0], ["links", "יח״צ וקישורים", 0], ["leads", "לידים", 0], ["opt", "אופטימיזציה", 0], ["security", "אבטחה", 0]];
-const HEAD = { team: ["העובדים", "לחיצה על עובד פותחת שיחה, משימה או הנחיה קבועה."], tasks: ["משימות", "אתה כותב, מאיה מתחילה תוך דקה, ועובד אחר בודק."], contents: ["תכנים", "בוחרים נושאים, ומאשרים טיוטות לפני שהן עולות."], social: ["סושיאל", "הפוסטים של ליה, לפני שהם עולים."], links: ["יח״צ וקישורים", "כתבות ואתרים מומלצים. שום דבר לא נשלח בלי אישור שלך."], leads: ["לידים", "כמה פניות הגיעו מכל אתר."], opt: ["אופטימיזציה", "המצב הטכני והמהירות של כל אתר."], security: ["אבטחה", "מה שגיא מצא בסריקה היומית."] };
+const HEAD = { team: ["העובדים", "לחיצה על עובד פותחת שיחה, משימה או הנחיה קבועה."], tasks: ["משימות", "אתה כותב, מאיה מתחילה תוך דקה, ועובד אחר בודק."], contents: ["תכנים", "בוחרים נושאים, ומאשרים טיוטות לפני שהן עולות."], social: ["סושיאל", "כל העמודים, הפוסטים הקרובים ומה שליה עושה."], links: ["יח״צ וקישורים", "כתבות ואתרים מומלצים. שום דבר לא נשלח בלי אישור שלך."], leads: ["לידים", "כמה פניות הגיעו מכל אתר."], opt: ["אופטימיזציה", "הציון של כל אתר, ומה דחוף. לחיצה על אתר פותחת את הפירוט."], security: ["אבטחה", "מה שגיא מצא בסריקה היומית."] };
 const tbtn = ([k, l, m]) => `<button type="button" data-tab="${k}" data-m="${m}">${ico(k)}<span class="tl">${l}</span><b class="bd" data-bd="${k}"></b></button>`;
 $("tabs").innerHTML = TABS.slice(0, 3).map(tbtn).join("") + `<h2>האתרים</h2>` + TABS.slice(3).map(tbtn).join("") + `<button type="button" data-tab="more" data-m="1" aria-haspopup="dialog">${ico("more")}<span class="tl">עוד</span><b class="bd" data-bd="more"></b></button>`;
 $("sheet").querySelector("nav").innerHTML = TABS.filter((x) => !x[2]).map(([k, l]) => `<button type="button" data-tab="${k}">${ico(k)}${l}<b data-bd="${k}"></b></button>`).join("");
@@ -1867,10 +1970,12 @@ function head() {
   if ($("h1").textContent !== a) $("h1").textContent = a; if ($("sub").textContent !== b) $("sub").textContent = b;
   document.querySelector(".month").style.visibility = ["team", "opt", "security", "social"].includes(tab) ? "hidden" : "";
 }
-function go2(k) { if (k === "more") { $("sheet").showModal(); return; } if (k === "home" && filter !== "all") setProj("all"); if (k === "team") { who = null; delete $("team").dataset.w; drawTeam(true); } setTab(k); }
+function go2(k) { if (k === "more") { $("sheet").showModal(); return; } if (k === "home" && filter !== "all") setProj("all"); if (k === "team") { who = null; delete $("team").dataset.w; drawTeam(true); } setTab(k); if (k === "opt") { optOpen = ""; optF = -1; drawOpt(); } }
 function setTab(k, top = true) {
   tab = k; document.body.dataset.tab = k; try { localStorage.setItem("mm-tab", k); } catch {}
   for (const b of $("tabs").querySelectorAll("[data-tab]")) b.setAttribute("aria-current", String(b.dataset.tab === k || (b.dataset.tab === "more" && !TABS.find((x) => x[0] === k)[2])));
+  if (k === "opt" && top) { optOpen = filter !== "all" && spOf(filter) ? filter : ""; drawOpt(); }
+  if (k === "social" && top) drawSocial();
   head(); if (k === "home") arms(); if (top) scrollTo(0, 0);
 }
 setTab(tab, false);
@@ -1892,7 +1997,7 @@ function badges() {
   try { n.contents = contRows().filter((r) => asks(r) || r.status === "review").length; } catch {}
   try { n.social = Object.values(soc.files).filter((v) => v.post?.status === "proposed" && !isAuto(v.post.slug)).length; } catch {}
   try { n.links = linkRows().filter((r) => r.status === "proposed" || r.status === "review").length; } catch {}
-  try { n.opt = (optd?.seo?.rows || []).filter((r) => optBad(r)).length; } catch {}
+  try { n.opt = Object.keys(optd?.sp?.sites || {}).filter((k) => optLevel(k)[0] === 0 && !held(k)).length; } catch {}
   try { n.security = Object.values(secd.events).filter((e) => e.open && e.level === "red").length + Object.keys(secd.hold.sites || {}).length; } catch {}
   for (const b of document.querySelectorAll("[data-bd]")) b.textContent = n[b.dataset.bd] || "";
   try { drawHome(); } catch (err) { console.error(err); }
