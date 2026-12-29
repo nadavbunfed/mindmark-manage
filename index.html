@@ -222,6 +222,10 @@ body:not(.adding) #newroom{display:none}
 #social .lk{grid-template-columns:88px minmax(0,1fr)!important}#social img[data-simg]{width:88px!important}
 }
 .read figure{margin:14px 0}.read img{display:block;max-width:100%;height:auto;border-radius:8px}
+.prr{padding:14px 16px;line-height:1.6}.prr summary{cursor:pointer;font-size:16px;min-height:28px}.prr ul{margin:10px 0;padding-inline-start:20px;display:grid;gap:6px}.prr h4{margin:16px 0 6px;font-size:15px}.prr p{margin:14px 0 0}
+.prt{overflow-x:auto}.prt table{border-collapse:collapse;width:100%;font-size:14px}.prt td,.prt th{border:1px solid var(--edge);padding:7px 9px;text-align:start;vertical-align:top}.prt .us{font-weight:700;background:var(--bg)}
+.prw{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;line-height:1.55}.prw dt{font-weight:700}.prw dd{margin:0}
+@media (max-width:640px){.prw{grid-template-columns:1fr;gap:2px}.prw dd{margin-bottom:8px}.prt table{font-size:13px}.prt td,.prt th{padding:6px}}
 </style>
 </head>
 <body>
@@ -582,7 +586,7 @@ function siteBar(count) {
   return `<div class="sitebar" role="group" aria-label="בחירת אתר">${sites.map((x) => { const n = count(x.slug); return `<button type="button" class="chip" data-site="${esc(x.slug)}" aria-pressed="${x.slug === curSite}">${esc(x.domain)}${n ? `<small title="המלצות שמחכות לך">${n}</small>` : ""}</button>`; }).join("")}</div>`;
 }
 const openCont = (slug) => (cont?.sites || []).filter((x) => x.slug === slug).flatMap((x) => x.rows).filter((r) => r.status === "proposed").length;
-const openLinks = (slug) => (links?.sites || []).filter((x) => x.slug === slug).flatMap((x) => x.rows).filter((r) => r.status === "proposed").length;
+const openLinks = (slug) => (links?.sites || []).filter((x) => x.slug === slug).flatMap((x) => x.rows).filter((r) => r.status === "proposed" || r.status === "review").length;
 function setProj(slug) {
   filter = slug; try { localStorage.setItem("mm-proj", slug); } catch {}
   if (slug !== "all" && sites.some((x) => x.slug === slug)) { curSite = slug; try { localStorage.setItem("mm-site", slug); } catch {} }
@@ -631,25 +635,43 @@ function drawLinks() {
   const bar = siteBar(openLinks);
   const site = sites.find((x) => x.slug === curSite), s = (links?.sites || []).find((x) => x.slug === curSite);
   if (!site) { box.innerHTML = bar; return; }
-  const rank = (r) => (r.status === "proposed" ? (r.rec ? 0 : 1) : r.status === "rejected" ? 3 : 2);
+  const rank = (r) => (r.status === "review" ? 0 : r.status === "proposed" ? (r.rec ? 1 : 2) : r.status === "rejected" ? 4 : 3);
   const rows = s ? [...s.rows].sort((a, b) => rank(a) - rank(b)) : [];
-  box.innerHTML = bar + `<section class="room" style="--rc:${(proj[site.slug] || [])[2] || "#3f7d2e"}"><div class="lamp"></div><div class="sign"><i>קישורים</i>${esc(site.domain)}</div><div class="inner tasks">
+  box.innerHTML = bar + `<section class="room" style="--rc:${(proj[site.slug] || [])[2] || "#3f7d2e"}"><div class="lamp"></div><div class="sign"><i>יח״צ וקישורים</i>${esc(site.domain)}</div><div class="inner tasks">
     ${s?.note ? `<p class="card msg tm" style="margin:0">${esc(s.note)}</p>` : ""}
-    ${rows.length ? rows.map((r) => linkCard(r, s)).join("") : `<div class="card empty tm" style="padding:14px">אין המלצות קישורים לאתר הזה בחודש הזה. אלון מגיש אותן ב-1 לחודש, לפי מחקר הקישורים של המתחרים.</div>`}
+    ${researchCard(s)}
+    ${rows.length ? `<h3 class="hh" style="margin:6px 0 0">איפה מומלץ לפרסם, ובאיזו כתבה</h3>` + rows.map((r) => linkCard(r, s)).join("") : `<div class="card empty tm" style="padding:14px">אין המלצות קישורים לאתר הזה בחודש הזה. אלון מגיש אותן ב-1 לחודש, לפי מחקר הקישורים של המתחרים.</div>`}
     <div class="card lk"><label class="tm" style="display:block">אתרים שאתה רוצה כתבה או קישור מהם, אחד בכל שורה. אפשר להוסיף אחרי מקף את הנושא<textarea rows="3" id="lk-own" data-own="1" placeholder="ynet.co.il - כתבה על ניקוי חניונים">${esc(lown[curSite] || "")}</textarea></label>
       <div class="lkbar" style="padding:0"><span class="tm">אלון בודק כל אתר (חוזק, תנועה, מחיר), משלים אנקור ועמוד, ומחזיר לכאן לסימון.</span><button class="btn ghost" type="button" data-lk="addown">הוספה לרשימה</button></div></div>
   </div></section>` +
-    `<div class="card lkbar"><span class="tm">סימון הוא אישור לכתוב כתבה. "לא רוצה" מוריד את ההצעה מהרשימה. שום קישור לא נקנה ושום כתבה לא נשלחת בלי אישור נוסף שלך.</span><button class="btn" type="button" data-lk="save"${dirty ? "" : " disabled"}>שמירת הבחירות${dirty ? ` (${dirty})` : ""}</button></div>`;
+    `<div class="card lkbar"><span class="tm">סימון הוא אישור לכתוב כתבה. הצעה שהכתבה שלה כבר מוכנה: קוראים אותה כאן ומאשרים. "לא רוצה" מוריד את ההצעה מהרשימה. שום קישור לא נקנה ושום כתבה לא נשלחת בלי אישור נוסף שלך.</span><button class="btn" type="button" data-lk="save"${dirty ? "" : " disabled"}>שמירת הבחירות${dirty ? ` (${dirty})` : ""}</button></div>`;
 }
+// המחקר שמאחורי ההצעות: המתחרים, ומי כבר כתב עליהם
+let resOpen = {};
+function researchCard(s) {
+  const x = s?.research; if (!x) return "";
+  const th = (t) => `<th>${t}</th>`, num = (v) => (v == null ? "לא נבדק" : typeof v === "string" ? esc(v) : Number(v).toLocaleString("he-IL"));
+  return `<details class="card prr" data-res="${esc(s.slug)}"${resOpen[s.slug] === false ? "" : " open"}><summary><b>מה מצאנו אצל המתחרים</b> <span class="tm">${x.date ? `נבדק ב-${esc(x.date.split("-").reverse().join("."))}` : ""}</span></summary>
+    ${(x.summary || []).length ? `<ul>${x.summary.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${(x.competitors || []).length ? `<h4>כמה אנחנו חזקים מולם</h4><div class="prt"><table><tr>${th("אתר")}${th("חוזק")}${th(esc(x.linksLabel || "אתרים שמקשרים אליו"))}${th("ביקורים מגוגל בחודש")}</tr>${x.competitors.map((c) => `<tr${c.us ? ' class="us"' : ""}><td>${esc(c.name)}${c.us ? " (אנחנו)" : ""}</td><td>${num(c.dr)}</td><td>${num(c.links)}</td><td>${num(c.traffic)}</td></tr>`).join("")}</table></div>` : ""}
+    ${(x.publishers || []).length ? `<h4>אילו אתרים כבר מקשרים למתחרים</h4><div class="prt"><table><tr>${th("האתר המפרסם")}${th("מקשר ל")}${th("מה עושים איתו")}</tr>${x.publishers.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc((p.to || []).join(", "))}</td><td>${esc(p.plan || "")}</td></tr>`).join("")}</table></div>` : ""}
+    ${x.published ? `<p><b>מה כבר פורסם עלינו:</b> ${esc(x.published)}</p>` : ""}
+  </details>`;
+}
+$("links").addEventListener("toggle", (e) => { const k = e.target.dataset?.res; if (k) resOpen[k] = e.target.open; }, true);
 function linkCard(r, s) {
   const p = pick[r.id] || {}, st = LST[r.status] || LST.proposed, open = r.status === "proposed", on = p.on ?? false;
   const v = (k) => esc(p[k] ?? r[k] ?? "");
   const f = (k, label, w) => `<label class="${w ? "w" : ""}">${label}${w ? `<textarea rows="2" data-k="${k}" id="lk-${esc(r.id)}-${k}"${open ? "" : " readonly"}>${v(k)}</textarea>` : `<input type="text" dir="auto" data-k="${k}" id="lk-${esc(r.id)}-${k}" value="${v(k)}"${open ? "" : " readonly"}>`}</label>`;
   const a = arts[r.id];
-  return `<div class="card lk${on ? " on" : ""}${p.no ? " no" : ""}" data-lid="${esc(r.id)}"><div class="lkh"><label>${open ? `<input type="checkbox" id="lk-${esc(r.id)}-on" data-k="on"${on ? " checked" : ""}>` : ""}<span><span class="tt">${esc(r.domain)}</span> ${r.rec && open ? `<span class="pill st-done">מומלץ</span>` : ""}<br><span class="tm">${esc(r.kind)} · חוזק ${r.dr == null ? "לא ידוע" : esc(r.dr)} · ${r.traffic == null ? "תנועה לא ידועה" : `${Number(r.traffic).toLocaleString("he-IL")} ביקורים מגוגל בחודש`} · מקשר ל${esc(r.seen)} · מחיר: ${esc(r.price)}</span></span></label><span style="display:flex;gap:6px;align-items:center">${open ? `<button type="button" class="nob" data-lk="no" aria-pressed="${!!p.no}">${p.no ? "✕ לא רוצה" : "לא רוצה"}</button>` : ""}<span class="pill ${st[1]}">${st[0]}</span></span></div>
-    <div class="tm">${esc(r.why)}</div>
-    <div class="lkf">${f("anchor", "אנקור (המילים שמקושרות)")}${f("target", "לאיזה עמוד אצלנו")}${f("topic", "נושא הכתבה", true)}</div>
-    ${r.article ? (a ? `<div class="art"><label class="tm" for="art-${esc(r.id)}">הכתבה. אפשר לתקן כאן</label><textarea id="art-${esc(r.id)}" data-art="1">${esc(a.text)}</textarea><div class="row">${r.status === "review" ? `<button class="btn" type="button" data-lk="ok">שמירה ואישור הכתבה</button>` : ""}<button class="btn ghost" type="button" data-lk="savea">שמירת התיקונים</button><button class="btn ghost" type="button" data-lk="word">הורדה ל-Word</button><button class="lnk" type="button" data-lk="closea">סגירה</button></div></div>` : `<div><button class="btn ghost" type="button" data-lk="opena">קריאת הכתבה</button></div>`) : ""}
+  return `<div class="card lk${on ? " on" : ""}${p.no ? " no" : ""}" data-lid="${esc(r.id)}"><div class="lkh"><label>${open ? `<input type="checkbox" id="lk-${esc(r.id)}-on" data-k="on"${on ? " checked" : ""}>` : ""}<span><span class="tt">${esc(r.domain)}</span> ${r.rec && open ? `<span class="pill st-done">מומלץ</span>` : ""}<br><span class="tm">${esc(r.kind)} · חוזק ${r.dr == null ? "לא ידוע" : esc(r.dr)} · ${r.traffic == null ? "תנועה לא ידועה" : `${Number(r.traffic).toLocaleString("he-IL")} ביקורים מגוגל בחודש`} · מחיר: ${r.price === "לברר" ? "לא פורסם, צריך לשאול את האתר" : esc(r.price)}</span></span></label><span style="display:flex;gap:6px;align-items:center">${open || r.status === "review" ? `<button type="button" class="nob" data-lk="no" aria-pressed="${!!p.no}">${p.no ? "✕ לא רוצה" : "לא רוצה"}</button>` : ""}<span class="pill ${st[1]}">${st[0]}</span></span></div>
+    <dl class="prw"><dt>למה דווקא כאן</dt><dd>${esc(r.why)}</dd>
+      ${(r.links_to || []).length ? `<dt>מי מהמתחרים כבר שם</dt><dd>${esc(r.links_to.join(", "))}</dd>` : r.seen ? `<dt>מי מהמתחרים כבר שם</dt><dd>${esc(r.seen)}</dd>` : ""}
+      ${r.alt ? `<dt>אם לא יתאים</dt><dd>${esc(r.alt)}</dd>` : ""}
+      ${r.missing ? `<dt>מה חסר לפני פרסום</dt><dd>${esc(r.missing)}</dd>` : ""}</dl>
+    ${r.article ? "" : `<div class="tm">${open ? "הכתבה עוד לא נכתבה." : ""}</div>`}
+    <div class="lkf">${f("topic", "הכתבה", true)}${f("anchor", "המילים שמקושרות אלינו")}${f("target", "לאיזה עמוד אצלנו")}</div>
+    ${r.article ? (a ? `<div class="art">${a.edit ? `<label class="tm" for="art-${esc(r.id)}">הכתבה. אפשר לתקן כאן</label><textarea id="art-${esc(r.id)}" data-art="1">${esc(a.text)}</textarea>` : `<div class="read">${mdHtml(a.text)}</div>`}<div class="row">${r.status === "review" ? `<button class="btn" type="button" data-lk="ok">אישור הכתבה</button>` : ""}${a.edit ? `<button class="btn ghost" type="button" data-lk="savea">שמירת התיקונים</button>` : `<button class="btn ghost" type="button" data-lk="edita">תיקון הטקסט</button>`}<button class="btn ghost" type="button" data-lk="word">הורדה ל-Word</button><button class="lnk" type="button" data-lk="closea">סגירה</button></div></div>` : `<div><button class="btn ghost" type="button" data-lk="opena">קריאת הכתבה המוכנה</button></div>`) : ""}
   </div>`;
 }
 const lown = {};
@@ -672,6 +694,7 @@ $("links").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-lk]"); if (!b || !db || linkBusy) return;
   const act = b.dataset.lk, id = b.closest("[data-lid]")?.dataset.lid, r = id && linkRows().find((x) => x.id === id);
   if (act === "closea") { delete arts[id]; drawLinks(); return; }
+  if (act === "edita") { arts[id].edit = true; drawLinks(); return; }
   if (act === "word") { wordFile(r, arts[id].text); return; }
   linkBusy = true; b.disabled = true;
   try {
@@ -706,7 +729,7 @@ $("links").addEventListener("click", async (e) => {
       const want = JSON.parse(JSON.stringify(pick)), iso = new Date().toISOString();
       const bad = linkRows().find((x) => want[x.id]?.on && ["anchor", "target", "topic"].some((k) => !(want[x.id][k] ?? x[k] ?? "").trim()));
       if (bad) throw new Error(`חסר אנקור, עמוד או נושא ב-${bad.domain}`);
-      await saveLinks((d) => { for (const s of d.sites) for (const x of s.rows) { const w = want[x.id]; if (!w || x.status !== "proposed") continue; for (const k of ["anchor", "target", "topic"]) if (w[k] != null) x[k] = w[k].trim(); if (w.on) { x.status = "approved"; x.approved = iso; } else if (w.no) { x.status = "rejected"; x.rejected = iso; } } }, "נדב: סימן קישורים במסך");
+      await saveLinks((d) => { for (const s of d.sites) for (const x of s.rows) { const w = want[x.id]; if (!w || (x.status !== "proposed" && !(x.status === "review" && w.no))) continue; for (const k of ["anchor", "target", "topic"]) if (w[k] != null) x[k] = w[k].trim(); if (w.on) { x.status = x.article ? "review" : "approved"; x.approved = iso; } else if (w.no) { x.status = "rejected"; x.rejected = iso; } } }, "נדב: סימן קישורים במסך");
       for (const k in want) delete pick[k];
       const now = new Date(), cm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`; let n = 0, i = 0;
       for (const s of links.sites) {
@@ -1246,7 +1269,7 @@ function drawHome(force) {
   const bar = `<div class="hbar" role="group" aria-label="בחירת פרויקט"><button type="button" class="chip" data-pj="all" aria-pressed="${filter === "all"}">כל הפרויקטים${hn(Object.values(models).reduce((a, x) => a + x.wait.length, 0))}</button>${list.map((p) => `<button type="button" class="chip" data-pj="${esc(p[0])}" aria-pressed="${filter === p[0]}">${esc(p[1])}${hn(models[p[0]].wait.length)}</button>`).join("")}</div>`;
   const prog = (d, t) => `<div class="prog" role="img" aria-label="${d} מתוך ${t} בוצעו"><i style="width:${t ? Math.round((d / t) * 100) : 0}%"></i></div>`;
   const room = (tag, title, color, inner) => `<section class="room" style="--rc:${color}"><div class="lamp"></div><div class="sign"><i>${tag}</i>${title}</div><div class="inner tasks">${inner}</div></section>`;
-  const item = (t, go, id) => `<button type="button" class="hi" data-go="${go}"${id ? ` data-tid="${esc(id)}"` : ""}><span>${esc(t)}</span><span class="go">${({ tasks: "משימות", contents: "תכנים", links: "קישורים", social: "סושיאל", security: "אבטחה", leads: "לידים" })[go]} ›</span></button>`;
+  const item = (t, go, id) => `<button type="button" class="hi" data-go="${go}"${id ? ` data-tid="${esc(id)}"` : ""}><span>${esc(t)}</span><span class="go">${({ tasks: "משימות", contents: "תכנים", links: "יח״צ וקישורים", social: "סושיאל", security: "אבטחה", leads: "לידים" })[go]} ›</span></button>`;
   let html;
   if (filter === "all" || !models[filter]) {
     const cards = list.map((p) => { const x = models[p[0]], d = x.n(x.T, ["done"]); return { p, x, d }; }).sort((a, b) => b.x.wait.length - a.x.wait.length || b.x.T.length - a.x.T.length)
@@ -1254,7 +1277,7 @@ function drawHome(force) {
         <span class="tm">${x.wait.length === 1 ? "דבר אחד מחכה לך" : x.wait.length ? `${x.wait.length} דברים מחכים לך` : "שום דבר לא מחכה לך"} · ${x.T.length ? `${d} מתוך ${x.T.length} משימות בוצעו` : "אין משימות החודש"}${x.n(x.T, ["work", "check", "pc"]) ? ` · ${x.n(x.T, ["work", "check", "pc"])} בעבודה` : ""}</span>${x.T.length ? prog(d, x.T.length) : ""}</button>`).join("");
     const RANK = { security: 0, tasks: 1, social: 2, contents: 3, links: 4 };
     const all = list.flatMap((p) => models[p[0]].wait.map(([t, go, id]) => ({ p, t, go, id }))).sort((a, b) => (RANK[a.go] ?? 5) - (RANK[b.go] ?? 5));
-    const LBL = { tasks: "משימות", contents: "תכנים", links: "קישורים", social: "סושיאל", security: "אבטחה", leads: "לידים" };
+    const LBL = { tasks: "משימות", contents: "תכנים", links: "יח״צ וקישורים", social: "סושיאל", security: "אבטחה", leads: "לידים" };
     const today = all.length ? all.slice(0, 15).map((w) => `<button type="button" class="hi" data-gp="${esc(w.p[0])}" data-go="${w.go}"${w.id ? ` data-tid2="${esc(w.id)}"` : ""} style="border-inline-start:5px solid ${w.p[2]}"><span><span class="tm">${esc(w.p[1])}</span><br>${esc(w.t)}</span><span class="go">${LBL[w.go]} ›</span></button>`).join("") + (all.length > 15 ? `<span class="tm">ועוד ${all.length - 15}. הם מופיעים בכרטיסים של הפרויקטים למטה.</span>` : "") : `<span class="tm">שום דבר לא מחכה לך היום.</span>`;
     html = bar + room("סקירה", `כל הפרויקטים · ${M} ${y}`, "#3d4a52", `<h3 class="hh" style="margin-top:0">מה מחכה לך היום${all.length ? ` (${all.length})` : ""}</h3><div class="hlist">${today}</div><h3 class="hh">הפרויקטים</h3><p class="tm" style="margin:0">בחר פרויקט כדי לראות את כל מה שקורה בו החודש: משימות, תכנים, קישורים, סושיאל, לידים ואבטחה.</p><div class="hgrid">${cards}</div>`);
   } else {
@@ -1265,7 +1288,7 @@ function drawHome(force) {
     const tiles = [tile("tasks", "משימות", x.T.length ? `${d} מתוך ${x.T.length}` : "0", x.T.length ? `בוצעו · ${x.n(x.T, ["work", "check", "pc"])} בעבודה · ${x.n(x.T, ["new"])} חדשות` : "אין משימות החודש", x.n(x.T, ["wait", "fail"]))];
     if (x.isSite) tiles.push(
       tile("contents", "תכנים", `${x.n(x.C, ["live"])} באוויר`, `${x.n(x.C, ["approved", "review", "ready", "scheduled"])} בדרך · ${x.n(x.C, ["proposed"])} מומלצים לבחירה`, x.C.filter((r) => asks(r) || r.status === "review" || r.status === "proposed").length),
-      tile("links", "קישורים", `${x.n(x.L, ["live"])} פורסמו`, `${x.n(x.L, ["approved", "review", "ready", "sent"])} בדרך · ${x.n(x.L, ["proposed"])} מומלצים לבחירה`, x.n(x.L, ["proposed", "review"])),
+      tile("links", "יח״צ וקישורים", `${x.n(x.L, ["live"])} פורסמו`, `${x.n(x.L, ["approved", "review", "ready", "sent"])} בדרך · ${x.n(x.L, ["proposed"])} מומלצים לבחירה`, x.n(x.L, ["proposed", "review"])),
       tile("social", "סושיאל", `${posted} פורסמו`, `${x.P.filter((q) => q.status === "approved" && !soc.posted.has(q.id)).length} מתוזמנים · ${x.P.filter((q) => q.status === "proposed").length} מחכים לאישור`, x.P.filter((q) => q.status === "proposed" && !isAuto(q.slug)).length),
       tile("leads", "לידים", lc ? `${(calls || 0) + (forms || 0)}` : "לא ידוע", lc ? `טלפונים: ${calls == null ? "לא ידוע" : calls} · טפסים: ${forms == null ? "לא ידוע" : forms}` : "אין ספירה לאתר הזה בחודש הזה", 0),
       tile("security", "אבטחה", x.H ? "מוקפא" : x.E.length ? `${x.E.length} פתוחים` : "תקין", x.H ? "לא נוגעים באתר עד שתשחרר" : x.E.length ? "יש אירוע שמחכה לבדיקה" : "אין אירוע פתוח", x.E.length + (x.H ? 1 : 0)));
@@ -1355,7 +1378,7 @@ $("security").addEventListener("click", async (e) => {
   } catch (err) { b.disabled = false; say("לא נשמר: " + (err?.message || err), true); }
 });
 // ---- לשוניות: בראש המסך במחשב ובתחתית בנייד, ומספר מה מחכה לנדב בכל לשונית ----
-const TABS = [["home", "סקירה"], ["tasks", "משימות"], ["contents", "תכנים"], ["social", "סושיאל"], ["links", "קישורים"], ["leads", "לידים"], ["opt", "אופטימיזציה", "טכני"], ["security", "אבטחה"]];
+const TABS = [["home", "סקירה"], ["tasks", "משימות"], ["contents", "תכנים"], ["social", "סושיאל"], ["links", "יח״צ וקישורים", "יח״צ"], ["leads", "לידים"], ["opt", "אופטימיזציה", "טכני"], ["security", "אבטחה"]];
 $("tabs").innerHTML = TABS.map(([k, l, sh]) => `<button type="button" data-tab="${k}" aria-label="${l}"><span class="tl">${l}</span>${sh ? `<span class="ts">${sh}</span>` : ""}<b class="bd" data-bd="${k}"></b></button>`).join("");
 let tab = "home";
 function setTab(k, top = true) {
