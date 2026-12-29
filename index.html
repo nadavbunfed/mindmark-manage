@@ -222,6 +222,7 @@ body:not(.adding) #newroom{display:none}
 #social .lk{grid-template-columns:88px minmax(0,1fr)!important}#social img[data-simg]{width:88px!important}
 }
 .read figure{margin:14px 0}.read img{display:block;max-width:100%;height:auto;border-radius:8px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}.read .gal figure{margin:0}.read .gal img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#fff}.gal figcaption{font-size:13px;line-height:1.4;margin-top:6px}
 .prr{padding:14px 16px;line-height:1.6}.prr summary{cursor:pointer;font-size:16px;min-height:28px}.prr ul{margin:10px 0;padding-inline-start:20px;display:grid;gap:6px}.prr h4{margin:16px 0 6px;font-size:15px}.prr p{margin:14px 0 0}
 .prt{overflow-x:auto}.prt table{border-collapse:collapse;width:100%;font-size:14px}.prt td,.prt th{border:1px solid var(--edge);padding:7px 9px;text-align:start;vertical-align:top}.prt .us{font-weight:700;background:var(--bg)}
 .prw{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;line-height:1.55}.prw dt{font-weight:700}.prw dd{margin:0}
@@ -828,6 +829,8 @@ function mdHtml(md) {
   return md.replace(/<!--[\s\S]*?-->/g, "").trim().split(/\n{2,}/).map((p) => {
     const im = p.trim().match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
     if (im) return /^https:\/\//.test(im[2]) ? `<figure><img src="${esc(im[2])}" alt="${esc(im[1])}" loading="lazy"></figure>` : /^(sites|clients)\/[\w./-]+\.(webp|png|jpe?g)$/.test(im[2]) ? `<figure><img data-img="${esc(im[2])}" alt="${esc(im[1])}"></figure>` : "";
+    const G = /^\[?!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)(?:\]\([^)\s]+\))?$/, gl = p.trim().split("\n").map((x) => x.trim().match(G));
+    if (gl.length && gl.every(Boolean)) return `<div class="gal">${gl.map((g) => `<figure><img src="${esc(g[2])}" alt="${esc(g[1])}" loading="lazy"><figcaption>${esc(g[1])}</figcaption></figure>`).join("")}</div>`;
     const h = p.match(/^(#{1,4}) ([^\n]+)\n?([\s\S]*)$/); if (h) return `<h${h[1].length}>${inl(h[2])}</h${h[1].length}>${h[3].trim() ? `<p>${inl(h[3])}</p>` : ""}`;
     const l = p.trim().split("\n");
     if (l.length > 1 && l.every((x) => /^\|.*\|\s*$/.test(x))) return `<table>${l.filter((x) => !/^\|[\s:|-]+\|\s*$/.test(x)).map((x, i) => `<tr>${x.trim().slice(1, -1).split("|").map((c) => i ? `<td>${inl(c.trim())}</td>` : `<th>${inl(c.trim())}</th>`).join("")}</tr>`).join("")}</table>`;
