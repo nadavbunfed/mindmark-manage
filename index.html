@@ -487,6 +487,9 @@ body:not([data-tab=biz]) #biz,body:not([data-tab=fin]) #fin{display:none!importa
 .filters{align-items:center}
 .idc header{margin:0;padding:0;min-height:0}.idg{align-items:start}
 .sheet nav h2{grid-column:1/-1;font:700 14px var(--body);color:#a9b6cc;margin:8px 4px -2px}.sheet nav h2:first-child{margin-top:0}
+/* --- מה אלון מציע --- */
+.rcs{margin:6px 0 0;font-size:17px;line-height:1.55}.rcl{list-style:none;margin:0;padding:0}.rcl>li{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}.rcl>li:first-child{border:0}.rct{display:flex;gap:14px;justify-content:space-between;align-items:start}.rct b{font-size:17px;line-height:1.45;font-weight:600}.rct .pill{flex:none}.rca{display:flex;gap:8px}.rca .btn{min-width:84px}.rcq textarea{width:100%;box-sizing:border-box;font:inherit}
+.rcd summary{cursor:pointer;font-size:15px;color:var(--muted)}.rcd p{margin:6px 0 0;font-size:15.5px;line-height:1.5}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.scr{font-weight:700;font-size:15px;color:light-dark(#5a41d8,#b9a9ff)}.scr.ok{color:light-dark(#12805c,#6fd3ad)}
 .wk .h3{font:500 20px var(--display);display:flex;align-items:center;justify-content:space-between;gap:4px 8px}
 @media(max-width:900px){.wk .h3{font-size:18px;flex-wrap:wrap}}
 .ph{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}.ph select{width:auto;flex:0 1 260px;font-weight:700}
@@ -823,8 +826,8 @@ async function refresh(quiet) {
 }
 function listen() {
   tasks = []; render(); refresh(false); loadLinks(true); loadCont(true); loadSocial(); loadSec(); loadPlan(true); loadOpt(true);
-  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) { refresh(true); loadLinks(); loadCont(); loadSocial(); loadSec(); loadPlan(); loadOpt(); if (tab === "contents" || tab === "links") loadNext(); } }, 20000);
-  bizAt = 0; loadBiz(); loadLive(); loadLog(); clearInterval(lpoll); let k = 0; lpoll = setInterval(() => { if (document.hidden) return; if (tab === "home" || tab === "team") loadLive(); if (++k % 12 === 0) loadLog(); if (who && tab === "team" && !waits(who) && k % 3 === 0) loadWorker(who); }, 10000);
+  clearInterval(poll); poll = setInterval(() => { if (!document.hidden) { refresh(true); loadLinks(); loadCont(); loadSocial(); loadSec(); loadPlan(); loadOpt(); if (tab === "contents" || tab === "links") loadNext(); loadRecs(); } }, 20000);
+  bizAt = 0; loadBiz(); recAt = 0; loadRecs(); loadLive(); loadLog(); clearInterval(lpoll); let k = 0; lpoll = setInterval(() => { if (document.hidden) return; if (tab === "home" || tab === "team") loadLive(); if (++k % 12 === 0) loadLog(); if (who && tab === "team" && !waits(who) && k % 3 === 0) loadWorker(who); }, 10000);
 }
 async function loadProjects() {
   try {
@@ -1180,6 +1183,48 @@ function drawTasks(list, m) {
     return `<section class="tgr${k === "stuck" ? " st" : ""}"><h2>${fold ? `<button type="button" data-act="grp" data-g="${k}" aria-expanded="${open}">${l} (${rs.length})<span>${open ? "להסתיר" : "להציג"}</span></button>` : `${l} (${rs.length})`}</h2>${open ? `<div class="tasks">${[...by.values()].map(([t, ...old]) => row(t) + (old.length ? `<details class="old"><summary>${old.length === 1 ? "עוד משימה קודמת באותו נושא" : `עוד ${old.length} משימות קודמות באותו נושא`}</summary><div class="tasks">${old.map(row).join("")}</div></details>` : "")).join("")}</div>` : ""}</section>`; }).join("");
   $("rooms").innerHTML = down + flow(TS, q.map((t) => t), tSt, taskF, "data-tf") + (n && !taskF && !down ? `<section class="nband bad"><p><b>${n === 1 ? "משימה אחת לא התקדמה" : `${n} משימות לא התקדמו`}</b> יומיים או יותר.</p></section>` : "") + (body || `<div class="card empty">${taskF ? "אין משימות במצב הזה." : `אין משימות ל${MONTHS[m - 1]}.`}</div>`);
 }
+// ---- מה אלון מציע לכל אתר (mindmark/reports/opt/<slug>.json): לאישור, לתשובה, בביצוע ובוצע ----
+const recs = {}, recPick = {}, recAns = {}; let recAt = 0, recBusy = false;
+async function loadRecs(force) {
+  if (!db || recBusy || (!force && Date.now() - recAt < 120000)) return; recAt = Date.now();
+  try {
+    const ix = JSON.parse((await getFile("mindmark/reports/opt/index.json")).text), k = Object.keys(ix.sites);
+    await Promise.all(k.map(async (s) => { try { recs[s] = JSON.parse((await getFile(`mindmark/reports/opt/${s}.json`)).text); } catch {} }));
+    if (!document.activeElement?.closest?.(".rec")) drawOpt(); badges();
+  } catch {}
+}
+const recAsk = (x) => x.status === "proposed" && (x.kind === "ask" || x.who === "לקוח"), recWait = (slug) => (recs[slug]?.items || []).filter(recAsk).length;
+const recTotal = () => Object.keys(recs).filter((s) => !held(s)).reduce((a, s) => a + recWait(s), 0);
+function recHtml(slug) {
+  const j = recs[slug]; if (!j) return "";
+  const P = recPick[slug] ||= {}, L = [["דחוף", "sv-red"], ["חשוב", "sv-or"], ["שיפור קטן", "st-new"]], short = (u) => { try { return decodeURI(u).replace(/^https?:\/\/[^/]+/, "") || "/"; } catch { return u; } };
+  const more = (x) => `<details class="rcd"><summary>למה, ומה הסיכון</summary><p>${esc(x.why)}</p><p><b>הסיכון:</b> ${esc(x.risk || "לא ידוע")}</p><p><b>המדידה:</b> ${esc(x.evidence)}</p>${x.where?.length ? `<p>${x.where.slice(0, 12).map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><bdi dir="ltr">${esc(short(u))}</bdi></a>`).join(" · ")}${x.where.length > 12 ? ` ועוד ${x.where.length - 12}` : ""}</p>` : ""}</details>`;
+  const it = (x, act) => `<li><div class="rct"><b>${esc(x.what)}</b><span class="pill ${L[x.level][1]}">${L[x.level][0]}</span></div>${act}${more(x)}</li>`;
+  const I = j.items, q = I.filter((x) => recAsk(x) && x.who === "לקוח"), a = I.filter((x) => recAsk(x) && x.who !== "לקוח"), w = I.filter((x) => ["approved", "answered"].includes(x.status) || (x.status === "proposed" && x.kind === "safe" && x.who !== "לקוח")), d = I.filter((x) => x.status === "done"), n = Object.values(P).filter(Boolean).length + q.filter((x) => (recAns[x.id] || "").trim()).length;
+  const grp = (t, s, list, f) => list.length ? `<div class="sph"><h3>${t} (${list.length})</h3>${s ? `<p class="tm">${s}</p>` : ""}</div><ul class="rcl">${list.map(f).join("")}</ul>` : "";
+  return `<section class="box rec"><div class="bh"><h2>מה אלון מציע</h2><span class="tm">נבדק ${hdate(j.date)}</span></div><p class="rcs">${esc(j.summary)}</p>
+    ${grp("לאישור שלך", "דברים שמשנים טקסט, כתובת או עמוד. בלי אישור לא נוגעים.", a, (x) => it(x, `<div class="rca" role="group" aria-label="החלטה">${[["go", "לבצע"], ["no", "לא"]].map(([k, l]) => `<button type="button" class="btn ${P[x.id] === k ? "" : "ghost"}" data-rp="${k}" data-ri="${esc(x.id)}" aria-pressed="${P[x.id] === k}">${l}</button>`).join("")}</div>`))}
+    ${grp("שאלות אליך", "בלי התשובה אי אפשר להתקדם.", q, (x) => it(x, `<label class="rcq"><span class="vh">התשובה שלך</span><textarea rows="2" data-rq="${esc(x.id)}" placeholder="התשובה שלך">${esc(recAns[x.id] || "")}</textarea></label>`))}
+    ${a.length + q.length ? `<div class="card lkbar"><span class="tm" data-rn>${n ? `סימנת ${n}. ` : ""}מה שאישרת נכנס לביצוע, עם גיבוי ודרך השער של גיא.</span><button class="btn" type="button" data-rs>שמירה</button></div>` : ""}
+    ${grp("בביצוע", "תיקונים טכניים שהגולש לא רואה, ומה שאישרת.", w, (x) => it(x, `<span class="tm">${esc(x.who === "לקוח" ? `ענית: ${x.answer || ""}` : `אצל ${x.who}`)}</span>`))}
+    ${grp("בוצע", "", d, (x) => it(x, x.result ? `<span class="tm">${esc(x.result)}</span>` : ""))}</section>`;
+}
+async function saveRecs(slug) {
+  const P = recPick[slug] || {}, at = new Date().toISOString(), hit = [];
+  const set = recs[slug].items.map((x) => { const t = (recAns[x.id] || "").trim(); return recAsk(x) && x.who === "לקוח" ? t && [x.id, { status: "answered", answer: t, at }] : recAsk(x) && P[x.id] && [x.id, { status: P[x.id] === "go" ? "approved" : "no", at }]; }).filter(Boolean);
+  if (!set.length) { say("לא סימנת כלום עדיין.", true); return; }
+  recBusy = true;
+  try {
+    await fileEdit(`mindmark/reports/opt/${slug}.json`, (raw) => { const j = JSON.parse(raw); for (const [id, v] of set) { const x = j.items.find((y) => y.id === id); if (x) Object.assign(x, v); } recs[slug] = j; return JSON.stringify(j, null, 1) + "\n"; }, `נדב: ${set.length} החלטות על התיקונים ב-${slug}`);
+    for (const [id, v] of set) if (v.status !== "no") hit.push(recs[slug].items.find((y) => y.id === id));
+    if (hit.length) await newTask("alon", { title: `תיקונים שנדב אישר (${hit.length})`, project: slug, details: `מתוך mindmark/reports/opt/${slug}.json. הערכים המדויקים בדוח sites/${slug}/reports/optimization-${recs[slug].date}.md.\n${hit.map((x) => `- ${x.id}: ${x.what}${x.answer ? `\n  התשובה של נדב: ${x.answer}` : ""}`).join("\n")}\nלפני כל שינוי: גיבוי ובדיקת נזק. אחרי כל תיקון: status "done" ו-result בקובץ, ואז node tools/opt-index.mjs.` });
+    recPick[slug] = {}; for (const [id] of set) delete recAns[id];
+    say(hit.length ? "נשמר, והתיקונים נכנסו לביצוע." : "נשמר."); 
+  } catch (e) { say("לא נשמר: " + (e?.message || e), true); }
+  recBusy = false; drawOpt(); badges();
+}
+$("opt").addEventListener("click", (e) => { const b = e.target.closest("[data-rp],[data-rs]"); if (!b || !db) return; const s = optOpen; if ("rs" in b.dataset) { b.disabled = true; saveRecs(s); return; } const P = recPick[s] ||= {}; P[b.dataset.ri] = P[b.dataset.ri] === b.dataset.rp ? "" : b.dataset.rp; const y = scrollY; drawOpt(); scrollTo(0, y); document.querySelector(`[data-ri="${b.dataset.ri}"][data-rp="${b.dataset.rp}"]`)?.focus({ preventScroll: true }); });
+$("opt").addEventListener("input", (e) => { if (e.target.dataset.rq) recAns[e.target.dataset.rq] = e.target.value; });
 function genRoom() {
   const list = Object.entries(gen?.sites || {}).filter(([k]) => k === curSite); if (!list.length) return "";
   return `<section class="room" style="--rc:#6a4c93"><div class="sign"><i>תכנים</i>שאלות כלליות, פעם אחת לכל אתר</div><div class="inner tasks">${list.map(([k, g]) => `<details class="card" style="padding:8px 16px 12px" data-gid="${esc(k)}"${gopen.has(k) ? " open" : ""}><summary style="cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><b>${esc(g.domain)}</b><span class="pill ${g.answers ? "st-done" : "st-new"}">${g.answers ? "נענה" : "עוד לא נענה"}</span></summary>
@@ -1622,7 +1667,7 @@ function drawOptAll(box) {
   const cards = all.filter((x) => optF < 0 || x.l === optF).map((x) => `<button type="button" class="sc" data-oo="${esc(x.slug)}" style="--lc:${LV[x.l][1]}">
     <span class="sct">${ring(x.n, LV[x.l][1])}<span class="scn"><b><bdi dir="ltr">${esc(domOf(x.s.url))}</bdi></b><small>${x.slug === "mindmark" ? "האתר של הסוכנות" : x.s.kind === "client" && x.slug !== "isravolt" ? "לקוח" : "אתר לידים"}</small><em>${LV[x.l][0]}</em></span></span>
     <span class="scp">${parts(x.s).map(([k, v, t]) => `<span class="${v == null ? "" : v >= 90 ? "g" : v >= 70 ? "m" : "b"}"><b>${v == null ? "?" : t || Math.round(v)}</b>${k}</span>`).join("")}</span>
-    <span class="scw">${esc(held(x.slug) ? `לא נוגעים כרגע. ${x.why}` : x.why)}</span></button>`).join("");
+    ${recWait(x.slug) ? `<span class="scr">${many(recWait(x.slug), "הצעה אחת של אלון מחכה לך", "הצעות של אלון מחכות לך")}</span>` : recs[x.slug] ? `<span class="scr ok">אלון בדק, אין מה לאשר</span>` : ""}<span class="scw">${esc(held(x.slug) ? `לא נוגעים כרגע. ${x.why}` : x.why)}</span></button>`).join("");
   box.innerHTML = `<div class="lvs" role="group" aria-label="סינון לפי דחיפות"><button type="button" data-ol="-1" aria-pressed="${optF < 0}" style="--lc:var(--acc)"><b>${all.length}</b><span>כל האתרים<small>ציון ממוצע ${avg}</small></span></button>${LV.map((v, i) => `<button type="button" data-ol="${i}" aria-pressed="${optF === i}" style="--lc:${v[1]}"><b>${cnt(i)}</b><span>${v[0]}<small>${v[2]}</small></span></button>`).join("")}</div>
     <div class="scg">${cards || `<div class="box">אין אתרים ברמה הזאת.</div>`}</div>
     <p class="tm" style="margin:0">הציון הוא הממוצע של שש הבדיקות של גוגל בדף הבית: מהירות בנייד ובמחשב, נגישות, SEO, תקינות טכנית וסוכני AI. נמדד: ${new Date(optd.sp.updated).toLocaleDateString("he-IL")}. דנה מודדת כל חודש.</p>`;
@@ -1713,7 +1758,7 @@ function drawOpt() {
   const sch = (ai?.checked || []).map((c) => `<tr><td><bdi dir="ltr">${esc(decodeURI(c.path))}</bdi></td><td>${esc([...new Set(c.schema || [])].filter((x) => !SKIP.has(x)).join(", ") || "אין")}</td><td>${c.words ?? "לא ידוע"}</td></tr>`).join("");
   const REPO_URL = "https://github.com/nadavbunfed/mindmark-office/blob/main/";
   const links = [r?.health ? `<a href="${REPO_URL}sites/${esc(site.slug)}/reports/health-${esc(r.health)}.md" target="_blank" rel="noopener">הדוח המלא של דנה</a>` : "", `<a href="${REPO_URL}mindmark/reports/seo/status.md" target="_blank" rel="noopener">כל האתרים בטבלה אחת</a>`].filter(Boolean).join(" · ");
-  box.innerHTML = bar + room("טכני", `${esc(site.domain)} · המצב הטכני`, `
+  box.innerHTML = bar + recHtml(site.slug) + room("טכני", `${esc(site.domain)} · המצב הטכני`, `
     <p class="tm" style="margin:0">בדיקת תקינות: ${day(r?.health)} · מהירות: ${day(sp?.date || r?.speed)} · Search Console: ${day(g ? optd.gsc.date : null)} · סוכני AI: ${day(ai ? optd.ai.made : null)}. דנה בודקת כל שבוע, ואלון מתקן רק מה שאישרת.</p>
     ${checks.length ? `<div class="ckg">${checks.join("")}</div>` : ""}
     <h3 class="hh">מה צריך לתקן${fixes.length ? ` (${fixes.length})` : ""}</h3>
@@ -1735,7 +1780,7 @@ $("opt").addEventListener("click", async (e) => {
     say(`נפתחה משימה לאלון: תיקונים טכניים ב-${site.domain}.`); refresh(true);
   } catch (err) { say("המשימה לא נפתחה: " + (err?.message || err), true); }
 });
-$("tabs").addEventListener("click", (e) => { if (e.target.closest("[data-tab=opt]")) loadOpt(); });
+$("tabs").addEventListener("click", (e) => { if (e.target.closest("[data-tab=opt]")) { loadOpt(); loadRecs(); } });
 // ---- סקירה: כל מה שקורה בפרויקט החודש, ומה מחכה לנדב ----
 let homeHtml = "", recOpen = false, allw = false;
 document.addEventListener("toggle", (e) => { if (e.target.id === "hrec") { recOpen = e.target.open; } }, true);
@@ -2216,7 +2261,7 @@ function badges() {
   try { n.contents = contRows().filter((r) => asks(r) || r.status === "review").length; } catch {}
   try { n.social = Object.values(soc.files).filter((v) => v.post?.status === "proposed" && !isAuto(v.post.slug)).length; } catch {}
   try { n.links = linkRows().filter((r) => r.status === "proposed" || r.status === "review").length; } catch {}
-  try { n.opt = Object.keys(optd?.sp?.sites || {}).filter((k) => optLevel(k)[0] === 0 && !held(k)).length; } catch {}
+  try { n.opt = recTotal(); } catch {}
   try { n.security = Object.values(secd.events).filter((e) => e.open && e.level === "red").length + Object.keys(secd.hold.sites || {}).length; } catch {}
   for (const b of document.querySelectorAll("[data-bd]")) b.textContent = n[b.dataset.bd] || "";
   try { drawHome(); } catch (err) { console.error(err); }
