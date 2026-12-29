@@ -1409,7 +1409,7 @@ function drawOptAll(box) {
   if (!all.length) { box.innerHTML = `<div class="box">אין עדיין ציונים. דנה מודדת את כל האתרים פעם בחודש.</div>`; return; }
   const cnt = (l) => all.filter((x) => x.l === l).length, avg = Math.round(all.reduce((a, x) => a + (x.n || 0), 0) / all.length);
   const cards = all.filter((x) => optF < 0 || x.l === optF).map((x) => `<button type="button" class="sc" data-oo="${esc(x.slug)}" style="--lc:${LV[x.l][1]}">
-    <span class="sct">${ring(x.n, LV[x.l][1])}<span class="scn"><b><bdi dir="ltr">${esc(domOf(x.s.url))}</bdi></b><small>${x.s.kind === "client" ? "לקוח" : "אתר לידים"}</small><em>${LV[x.l][0]}</em></span></span>
+    <span class="sct">${ring(x.n, LV[x.l][1])}<span class="scn"><b><bdi dir="ltr">${esc(domOf(x.s.url))}</bdi></b><small>${x.slug === "mindmark" ? "האתר של הסוכנות" : x.s.kind === "client" && x.slug !== "isravolt" ? "לקוח" : "אתר לידים"}</small><em>${LV[x.l][0]}</em></span></span>
     <span class="scp">${parts(x.s).map(([k, v, t]) => `<span class="${v == null ? "" : v >= 90 ? "g" : v >= 70 ? "m" : "b"}"><b>${v == null ? "?" : t || Math.round(v)}</b>${k}</span>`).join("")}</span>
     <span class="scw">${esc(held(x.slug) ? `לא נוגעים כרגע. ${x.why}` : x.why)}</span></button>`).join("");
   box.innerHTML = `<div class="lvs" role="group" aria-label="סינון לפי דחיפות"><button type="button" data-ol="-1" aria-pressed="${optF < 0}" style="--lc:var(--acc)"><b>${all.length}</b><span>כל האתרים<small>ציון ממוצע ${avg}</small></span></button>${LV.map((v, i) => `<button type="button" data-ol="${i}" aria-pressed="${optF === i}" style="--lc:${v[1]}"><b>${cnt(i)}</b><span>${v[0]}<small>${v[2]}</small></span></button>`).join("")}</div>
