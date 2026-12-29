@@ -744,7 +744,7 @@ $("links").addEventListener("click", async (e) => {
   linkBusy = false; render(); drawLinks();
 });
 // ---- תכנים: הקובץ mindmark/content/<חודש>.json, שורה לכל תוכן. נדב מסמן, מוסיף רשימה משלו, כותב הערות, קורא טיוטות ומאשר ----
-const CST = { proposed: ["הצעה", "st-new"], approved: ["בכתיבה", "st-work"], ask: ["שאלה אליך", "st-wait"], review: ["טיוטה מחכה לאישור שלך", "st-wait"], ready: ["אושר, בדרך לאתר", "st-work"], scheduled: ["מתוזמן", "st-check"], live: ["באוויר", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
+const CST = { proposed: ["הצעה", "st-new"], approved: ["בכתיבה", "st-work"], rewrite: ["נכתבת מחדש, עוד לא לקריאה", "st-work"], ask: ["שאלה אליך", "st-wait"], review: ["טיוטה מחכה לאישור שלך", "st-wait"], ready: ["אושר, בדרך לאתר", "st-work"], scheduled: ["מתוזמן", "st-check"], live: ["באוויר", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
 const CTYPES = ["מאמר", "עמוד שירות", "שיפור עמוד קיים"];
 let cont = null, contSha = null, contBusy = false, sites = [];
 const cpick = {}, drafts2 = {}, cadd = { slug: "", type: "מאמר", list: "", notes: "" }, cans = {}, gopen = new Set(), gans = {};
@@ -820,7 +820,7 @@ function contCard(r) {
   const url = r.url && !/^https?:/.test(r.url) ? `https://${contRows().find((x) => x.id === r.id)?.site.domain}${r.url}` : r.url;
   return `<div class="card ct" data-cid="${esc(r.id)}"><span class="d">${hdate(r.date)}</span><span class="tt">${esc(r.topic)}</span><span class="pill ${st[1]}">${st[0]}</span>
     <div class="more tm">${meta}${r.notes ? `<div class="dt">${esc(r.notes)}</div>` : ""}${miss}${r.status === "live" && url ? `<div><a href="${esc(url)}" target="_blank" rel="noopener">לעמוד באתר</a></div>` : ""}</div>
-    ${r.file && r.status !== "live" ? `<div class="more art">${d ? `${d.edit ? `<label class="tm" for="dr-${esc(r.id)}">הטיוטה. אפשר לתקן כאן</label><textarea id="dr-${esc(r.id)}" data-dr="1">${esc(d.body)}</textarea>` : `<div class="read">${mdHtml(d.body)}</div>`}<div class="row">${r.status === "review" ? `<button class="btn" type="button" data-ct="ok">אישור הטיוטה</button>` : ""}<button class="btn ghost" type="button" data-ct="${d.edit ? "savedr" : "edit"}">${d.edit ? "שמירת התיקונים" : "תיקון הטקסט"}</button><button class="lnk" type="button" data-ct="close">סגירה</button></div>` : `<div><button class="btn ghost" type="button" data-ct="open">קריאת הטיוטה</button></div>`}</div>` : ""}</div>`;
+    ${r.file && !["live", "rewrite"].includes(r.status) ? `<div class="more art">${d ? `${d.edit ? `<label class="tm" for="dr-${esc(r.id)}">הטיוטה. אפשר לתקן כאן</label><textarea id="dr-${esc(r.id)}" data-dr="1">${esc(d.body)}</textarea>` : `<div class="read">${mdHtml(d.body)}</div>`}<div class="row">${r.status === "review" ? `<button class="btn" type="button" data-ct="ok">אישור הטיוטה</button>` : ""}<button class="btn ghost" type="button" data-ct="${d.edit ? "savedr" : "edit"}">${d.edit ? "שמירת התיקונים" : "תיקון הטקסט"}</button><button class="lnk" type="button" data-ct="close">סגירה</button></div>` : `<div><button class="btn ghost" type="button" data-ct="open">קריאת הטיוטה</button></div>`}</div>` : ""}</div>`;
 }
 // הטיוטה כמו שהגולש יקרא אותה: בלי טבלת הראש ובלי ההערות הפנימיות
 const BODY = /(<!--\s*body:start\s*-->)([\s\S]*?)(<!--\s*body:end\s*-->)/;
@@ -1290,7 +1290,7 @@ function drawHome(force) {
     const lc = x.lead, calls = lc && lc.calls != null ? lc.callers : null, forms = lc ? lc.forms : null;
     const tiles = [tile("tasks", "משימות", x.T.length ? `${d} מתוך ${x.T.length}` : "0", x.T.length ? `בוצעו · ${x.n(x.T, ["work", "check", "pc"])} בעבודה · ${x.n(x.T, ["new"])} חדשות` : "אין משימות החודש", x.n(x.T, ["wait", "fail"]))];
     if (x.isSite) tiles.push(
-      tile("contents", "תכנים", `${x.n(x.C, ["live"])} באוויר`, `${x.n(x.C, ["approved", "review", "ready", "scheduled"])} בדרך · ${x.n(x.C, ["proposed"])} מומלצים לבחירה`, x.C.filter((r) => asks(r) || r.status === "review" || r.status === "proposed").length),
+      tile("contents", "תכנים", `${x.n(x.C, ["live"])} באוויר`, `${x.n(x.C, ["approved", "rewrite", "review", "ready", "scheduled"])} בדרך · ${x.n(x.C, ["proposed"])} מומלצים לבחירה`, x.C.filter((r) => asks(r) || r.status === "review" || r.status === "proposed").length),
       tile("links", "יח״צ וקישורים", `${x.n(x.L, ["live"])} פורסמו`, `${x.n(x.L, ["approved", "review", "ready", "sent"])} בדרך · ${x.n(x.L, ["proposed"])} מומלצים לבחירה`, x.n(x.L, ["proposed", "review"])),
       tile("social", "סושיאל", `${posted} פורסמו`, `${x.P.filter((q) => q.status === "approved" && !soc.posted.has(q.id)).length} מתוזמנים · ${x.P.filter((q) => q.status === "proposed").length} מחכים לאישור`, x.P.filter((q) => q.status === "proposed" && !isAuto(q.slug)).length),
       tile("leads", "לידים", lc ? `${(calls || 0) + (forms || 0)}` : "לא ידוע", lc ? `טלפונים: ${calls == null ? "לא ידוע" : calls} · טפסים: ${forms == null ? "לא ידוע" : forms}` : "אין ספירה לאתר הזה בחודש הזה", 0),
@@ -1303,7 +1303,7 @@ function drawHome(force) {
       + x.C.filter((r) => r.status === "live").map((r) => item(`עלה לאתר: ${r.topic}`, "contents")).join("")
       + x.L.filter((r) => r.status === "live").map((r) => item(`קישור פורסם: ${r.domain}`, "links")).join("")
       + x.P.filter((q) => soc.posted.has(q.id)).map((q) => item(`פוסט פורסם ב${socWhen(q.at)}`, "social")).join("");
-    const CHOSEN_C = ["approved", "review", "ready", "scheduled", "live"], CHOSEN_L = ["approved", "review", "ready", "sent", "live"];
+    const CHOSEN_C = ["approved", "rewrite", "review", "ready", "scheduled", "live"], CHOSEN_L = ["approved", "review", "ready", "sent", "live"];
     const special = x.T.filter((t) => (t.details || "").includes("משימה מיוחדת מתכנון")), notes = (plan?.sites?.[filter]?.notes || "").trim();
     const planBox = `<h3 class="hh">התוכנית של ${M}</h3><div class="hgrid">${x.isSite ? tile("contents", "מאמרים ועמודים", `${x.n(x.C, CHOSEN_C)}`, `בתוכנית החודש · ${x.n(x.C, ["live"])} כבר באוויר`, 0) + tile("links", "קישורים וכתבות", `${x.n(x.L, CHOSEN_L)}`, `בתוכנית החודש · ${x.n(x.L, ["live"])} כבר פורסמו`, 0) : ""}
       <button type="button" class="hcard" data-goplan="1"><h3><span>משימות מיוחדות</span></h3><span class="big">${special.length}</span><span class="tm">${special.length ? `${special.filter((t) => t.status === "done").length} מהן בוצעו` : "אפשר להוסיף בתחתית העמוד"}</span></button>
