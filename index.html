@@ -124,6 +124,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .lkf input,.lkf textarea{color:var(--ink);font-weight:400;text-align:right}
 .lkbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px}
 .art textarea{min-height:340px;line-height:1.7}
+.sch{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-top:6px}.sch label{display:grid;gap:4px}.sch p{flex-basis:100%;margin:0}
 .art{display:grid;gap:8px}.art .row{display:flex;gap:8px;flex-wrap:wrap}
 .ct{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;align-items:start}
 .ct .d{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -852,7 +853,8 @@ async function loadProjects() {
 }
 // ---- קישורים וכתבות יח"צ: הקובץ mindmark/links/<חודש>.json. נדב מסמן, משנה אנקור, עמוד ונושא, ומאשר כתבות ----
 const LAPI = `https://api.github.com/repos/${REPO}/contents/`;
-const LST = { proposed: ["הצעה", "st-new"], approved: ["אושר, בכתיבה", "st-work"], review: ["כתבה מחכה לאישור שלך", "st-wait"], ready: ["מוכנה לשליחה", "st-done"], sent: ["נשלחה", "st-done"], live: ["פורסמה", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
+const lfix = {}, lurl = {};
+const LST = { rewrite: ["בתיקון", "st-work"], proposed: ["הצעה", "st-new"], approved: ["אושר, בכתיבה", "st-work"], review: ["כתבה מחכה לאישור שלך", "st-wait"], ready: ["מוכנה לשליחה", "st-done"], sent: ["נשלחה", "st-done"], live: ["פורסמה", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
 let links = null, linkSha = null, linkBusy = false;
 const pick = {}; // מה שנדב שינה ועוד לא נשמר
 let curSite = ""; try { curSite = localStorage.getItem("mm-site") || ""; } catch {}
@@ -948,15 +950,18 @@ function linkCard(r, s) {
       ${(r.links_to || []).length ? `<dt>מי מהמתחרים כבר שם</dt><dd>${esc(r.links_to.join(", "))}</dd>` : r.seen ? `<dt>מי מהמתחרים כבר שם</dt><dd>${esc(r.seen)}</dd>` : ""}
       ${r.alt ? `<dt>אם לא יתאים</dt><dd>${esc(r.alt)}</dd>` : ""}
       ${r.missing ? `<dt>מה חסר לפני פרסום</dt><dd>${esc(r.missing)}</dd>` : ""}</dl>
-    ${r.article ? "" : `<div class="tm">${open ? "הכתבה עוד לא נכתבה." : ""}</div>`}
+    ${r.article ? "" : `<div class="tm">${open ? "הכתבה עוד לא נכתבה." : ""}</div>`}${dueC({ ...r, file: r.article }) ? `<div class="tm">${r.status === "rewrite" ? "התיקון מוכן עד" : "הכתבה מוכנה עד"} ${hdate(dueC({ ...r, file: r.article }))}</div>` : ""}${(r.fixes || []).map((x) => `<div class="tm" style="white-space:pre-line"><b>ההערות שלך:</b> ${esc(x.note)}${x.did ? `<br><b>מה תוקן:</b> ${esc(x.did)}` : ""}</div>`).join("")}
     <div class="lkf">${f("topic", "הכתבה", true)}${f("anchor", "המילים שמקושרות אלינו")}${f("target", "לאיזה עמוד אצלנו")}</div>
-    ${r.article ? (a ? `<div class="art">${a.edit ? `<label class="tm" for="art-${esc(r.id)}">הכתבה. אפשר לתקן כאן</label><textarea id="art-${esc(r.id)}" data-art="1">${esc(a.text)}</textarea>` : `<div class="read">${mdHtml(a.text)}</div>`}<div class="row">${r.status === "review" ? `<button class="btn" type="button" data-lk="ok">אישור הכתבה</button>` : ""}${a.edit ? `<button class="btn ghost" type="button" data-lk="savea">שמירת התיקונים</button>` : `<button class="btn ghost" type="button" data-lk="edita">תיקון הטקסט</button>`}<button class="btn ghost" type="button" data-lk="word">הורדה ל-Word</button><button class="lnk" type="button" data-lk="closea">סגירה</button></div></div>` : `<div><button class="btn ghost" type="button" data-lk="opena">קריאת הכתבה המוכנה</button></div>`) : ""}
+    ${r.article && r.status !== "rewrite" ? (a ? `<div class="art">${a.edit ? `<label class="tm" for="art-${esc(r.id)}">הכתבה. אפשר לתקן כאן</label><textarea id="art-${esc(r.id)}" data-art="1">${esc(a.text)}</textarea>` : `<div class="read">${mdHtml(a.text)}</div>`}<div class="row">${r.status === "review" ? `<button class="btn" type="button" data-lk="ok">אישור הכתבה</button>` : ""}${a.edit ? `<button class="btn ghost" type="button" data-lk="savea">שמירת התיקונים</button>` : `<button class="btn ghost" type="button" data-lk="edita">תיקון הטקסט</button>`}<button class="btn ghost" type="button" data-lk="word">הורדה ל-Word</button><button class="btn ghost" type="button" data-lk="copy">העתקת הכתבה</button><button class="lnk" type="button" data-lk="closea">סגירה</button></div>${r.status === "review" ? `<label class="tm" for="lf-${esc(r.id)}">הערות לתיקון. שירה מתקנת ומחזירה אליך עד יום<textarea rows="4" id="lf-${esc(r.id)}" data-lf2="1" style="min-height:96px">${esc(lfix[r.id] || "")}</textarea></label><div class="row"><button class="btn ghost" type="button" data-lk="fix">החזרה לשירה עם ההערות</button></div>` : ""}</div>` : `<div><button class="btn ghost" type="button" data-lk="opena">${r.status === "ready" ? "פתיחת הכתבה, להורדה או להעתקה" : "קריאת הכתבה המוכנה"}</button></div>`) : ""}
+    ${r.status === "ready" ? `<div class="lkbar" style="padding:0"><span class="tm">מורידים או מעתיקים את הכתבה, שולחים לספק, ומסמנים כאן.</span><button class="btn" type="button" data-lk="sent">שלחתי לספק</button></div>` : ""}${r.status === "sent" ? `<div class="sch"><label class="tm" style="flex:1 1 240px">${r.sentAt ? `נשלחה ב-${hdate(r.sentAt.slice(0, 10))}. ` : ""}הכתובת של הכתבה, אחרי שעלתה<input type="url" dir="ltr" id="lu-${esc(r.id)}" data-lu="1" placeholder="https://" value="${esc(lurl[r.id] || "")}"></label><button class="btn" type="button" data-lk="live">הכתבה פורסמה</button></div>` : ""}${r.status === "live" && /^https?:/.test(r.url || "") ? `<div class="tm"><a href="${esc(r.url)}" target="_blank" rel="noopener">לכתבה שפורסמה</a></div>` : ""}
   </div>`;
 }
 const lown = {};
 $("links").addEventListener("input", (e) => {
   if (e.target.dataset.own) { lown[curSite] = e.target.value; return; }
   const c = e.target.closest("[data-lid]"); if (!c) return; const id = c.dataset.lid;
+  if (e.target.dataset.lf2) { lfix[id] = e.target.value; return; }
+  if (e.target.dataset.lu) { lurl[id] = e.target.value; return; }
   if (e.target.dataset.art) { arts[id].text = e.target.value; return; }
   const k = e.target.dataset.k; if (!k) return;
   const r = linkRows().find((x) => x.id === id), p = (pick[id] ??= {});
@@ -975,13 +980,31 @@ $("links").addEventListener("click", async (e) => {
   if (act === "closea") { delete arts[id]; drawLinks(); return; }
   if (act === "edita") { arts[id].edit = true; drawLinks(); return; }
   if (act === "word") { wordFile(r, arts[id].text); return; }
+  if (act === "copy") { const h = artHtml(arts[id].text), was = b.textContent; try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([h], { type: "text/html" }), "text/plain": new Blob([arts[id].text], { type: "text/plain" }) })]); b.textContent = "הועתק, עם הקישור"; setTimeout(() => { b.textContent = was; }, 4000); } catch { say("ההעתקה לא הצליחה. אפשר להוריד ל-Word.", true); } return; }
   linkBusy = true; b.disabled = true;
   try {
     if (act === "opena") { const f = await getFile(r.article); if (!f) throw new Error("הכתבה לא נמצאה"); arts[id] = { text: f.text, sha: f.sha }; }
+    if (act === "fix") {
+      const note = (lfix[id] || "").trim(), iso = new Date().toISOString(), now = new Date(), cm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`; if (!note) throw new Error("כתוב קודם מה לתקן");
+      if (arts[id].edit) arts[id].sha = await putFile(r.article, arts[id].text, arts[id].sha, `נדב: תיקן כתבה – ${r.domain}`);
+      await saveLinks((d) => { const x = d.sites.flatMap((s) => s.rows).find((y) => y.id === id); (x.fixes ||= []).push({ note, at: iso }); x.status = "rewrite"; }, `נדב: הערות לכתבה – ${r.domain}`);
+      const slug = links.sites.find((s) => s.rows.some((y) => y.id === id)).slug, t = { id: `${cm}-pr${Date.now().toString(36)}`, month: cm, project: slug, worker: "שירה", kind: "pr", title: `לתקן כתבת יח"צ לפי ההערות: ${r.domain}`, details: `mindmark/links/${month}.json, השורות: ${id}`, repeat: false, status: "new", result: "", reviewer: "", created: iso, updated: iso, log: [{ at: iso, who: "נדב", what: "החזיר את הכתבה עם הערות. אישור לתקן, לא לקנות ולא לשלוח" }] };
+      const x = await ghPut(t, null, `נדב: ${t.title}`.slice(0, 120)); if (!x.ok) throw new Error(`ההערות נשמרו, אבל המשימה לא נפתחה (GitHub ${x.status})`);
+      delete lfix[id]; delete arts[id]; say("ההערות נשלחו. שירה מתקנת, והכתבה חוזרת לכאן עד יום."); refresh(true);
+    }
+    if (act === "sent") { await saveLinks((d) => { const x = d.sites.flatMap((s) => s.rows).find((y) => y.id === id); x.status = "sent"; x.sentAt = new Date().toISOString(); }, `נדב: שלח לספק – ${r.domain}`); say("סומן שנשלחה לספק. כשהכתבה עולה, הדבק כאן את הכתובת שלה."); }
+    if (act === "live") {
+      let u = ""; try { u = new URL((lurl[id] || "").trim()).href; } catch {} if (!/^https?:/.test(u)) throw new Error("הדבק את הכתובת המלאה של הכתבה");
+      const iso = new Date().toISOString(), now = new Date(), cm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      await saveLinks((d) => { const x = d.sites.flatMap((s) => s.rows).find((y) => y.id === id); x.status = "live"; x.url = u; x.published = iso; }, `נדב: הכתבה פורסמה – ${r.domain}`);
+      const slug = links.sites.find((s) => s.rows.some((y) => y.id === id)).slug, t = { id: `${cm}-pl${Date.now().toString(36)}`, month: cm, project: slug, worker: "אלון", kind: "pr-live", title: `לבדוק את הקישור בכתבה שפורסמה: ${r.domain}`, details: `mindmark/links/${month}.json, השורות: ${id}. הכתבה: ${u}`, repeat: false, status: "new", result: "", reviewer: "", created: iso, updated: iso, log: [{ at: iso, who: "נדב", what: "הדביק את הכתובת של הכתבה שפורסמה" }] };
+      const x = await ghPut(t, null, `נדב: ${t.title}`.slice(0, 120)); if (!x.ok) throw new Error(`הכתובת נשמרה, אבל הבדיקה לא נפתחה (GitHub ${x.status})`);
+      delete lurl[id]; say("הכתובת נשמרה. אלון בודק שהקישור אלינו קיים ונכון."); refresh(true);
+    }
     if (act === "savea" || act === "ok") {
       arts[id].sha = await putFile(r.article, arts[id].text, arts[id].sha, `נדב: ${act === "ok" ? "אישר" : "תיקן"} כתבה – ${r.domain}`);
       if (act === "ok") await saveLinks((d) => { const x = d.sites.flatMap((s) => s.rows).find((y) => y.id === id); x.status = "ready"; x.approvedArticle = new Date().toISOString(); }, `נדב: אישר כתבה – ${r.domain}`);
-      say(act === "ok" ? "הכתבה אושרה, ומוכנה לשליחה." : "התיקונים נשמרו.");
+      say(act === "ok" ? "הכתבה אושרה. אפשר להוריד או להעתיק אותה, ולשלוח לספק." : "התיקונים נשמרו.");
     }
     if (act === "addown") {
       const site = sites.find((x) => x.slug === curSite), iso = new Date().toISOString();
@@ -1008,7 +1031,7 @@ $("links").addEventListener("click", async (e) => {
       const want = JSON.parse(JSON.stringify(pick)), iso = new Date().toISOString();
       const bad = linkRows().find((x) => want[x.id]?.on && ["anchor", "target", "topic"].some((k) => !(want[x.id][k] ?? x[k] ?? "").trim()));
       if (bad) throw new Error(`חסר אנקור, עמוד או נושא ב-${bad.domain}`);
-      await saveLinks((d) => { for (const s of d.sites) for (const x of s.rows) { const w = want[x.id]; if (!w || (x.status !== "proposed" && !(x.status === "review" && w.no))) continue; for (const k of ["anchor", "target", "topic"]) if (w[k] != null) x[k] = w[k].trim(); if (w.on) { x.status = x.article ? "review" : "approved"; x.approved = iso; } else if (w.no) { x.status = "rejected"; x.rejected = iso; } } }, "נדב: סימן קישורים במסך");
+      await saveLinks((d) => { for (const s of d.sites) for (const x of s.rows) { const w = want[x.id]; if (!w || (x.status !== "proposed" && !(x.status === "review" && w.no))) continue; for (const k of ["anchor", "target", "topic"]) if (w[k] != null) x[k] = w[k].trim(); if (w.on) { x.status = x.article ? "review" : "approved"; x.approved = iso; if (x.article) x.told = iso; } else if (w.no) { x.status = "rejected"; x.rejected = iso; } } }, "נדב: סימן קישורים במסך");
       for (const k in want) delete pick[k];
       const now = new Date(), cm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`; let n = 0, i = 0;
       for (const s of links.sites) {
@@ -1016,7 +1039,7 @@ $("links").addEventListener("click", async (e) => {
         const t = { id: `${cm}-pr${(Date.now() + i++).toString(36)}`, month: cm, project: s.slug, worker: "שירה", kind: "pr", title: `כתבות יח"צ: ${rows.map((x) => x.domain).join(", ")}`, details: `mindmark/links/${month}.json, השורות: ${rows.map((x) => x.id).join(", ")}`, repeat: false, status: "new", result: "", reviewer: "", created: iso, updated: iso, log: [{ at: iso, who: "נדב", what: `סימן במסך ${rows.length} קישורים. אישור לכתוב כתבות, לא לקנות ולא לשלוח` }] };
         const x = await ghPut(t, null, `נדב: כתבות יח"צ – ${s.domain}`); if (!x.ok) throw new Error(`הסימון נשמר, אבל המשימה של ${s.domain} לא נפתחה (GitHub ${x.status})`);
       }
-      say(n ? `${n} קישורים אושרו. שירה מתחילה לכתוב, והכתבות יחכו כאן לאישור שלך.` : "השינויים נשמרו."); refresh(true);
+      say(n ? `${n === 1 ? "כתבה אחת אושרה" : `${n} כתבות אושרו`} לכתיבה. שירה מתחילה, והכתבות מוכנות לקריאה כאן תוך יומיים. כשהכול מוכן יוצא אליך מייל.` : "השינויים נשמרו."); refresh(true);
     }
   } catch (err) { say("לא נשמר: " + (err?.message || err), true); $("msg").scrollIntoView({ block: "center" }); }
   linkBusy = false; render(); drawLinks();
@@ -1025,6 +1048,11 @@ $("links").addEventListener("click", async (e) => {
 const CST = { proposed: ["הצעה", "st-new"], approved: ["בכתיבה", "st-work"], rewrite: ["בתיקון, עוד לא לקריאה", "st-work"], ask: ["שאלה אליך", "st-wait"], review: ["טיוטה מחכה לאישור שלך", "st-wait"], ready: ["אושר, בדרך לאתר", "st-work"], scheduled: ["מתוזמן", "st-check"], live: ["באוויר", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
 const CTYPES = ["מאמר", "עמוד שירות", "שיפור עמוד קיים"];
 let cont = null, contSha = null, contBusy = false, sites = [];
+const csch = {}; // מועד שנדב בחר ועוד לא נשמר
+const minDay = () => new Date(Date.now() + 2 * 864e5).toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
+const canSch = (r) => r.type !== "שיפור עמוד קיים" && (["review", "ready"].includes(r.status) || (r.status === "scheduled" && r.approvedDraft));
+const schForm = (r) => { const q = csch[r.id] || {}, box = "min-height:44px;font-size:16px;background:var(--bg);border:1.5px solid var(--edge);border-radius:8px;padding:8px 10px"; return `<div class="sch"><label class="tm">יום הפרסום<input type="date" id="sd-${esc(r.id)}" data-sd="date" min="${minDay()}" value="${esc(q.date ?? r.date ?? "")}" style="${box}"></label><label class="tm">שעה<input type="time" id="st-${esc(r.id)}" data-sd="time" value="${esc(q.time ?? r.time ?? "")}" style="${box}"></label><button class="btn ghost" type="button" data-ct="sched">שמירת המועד</button><p class="tm">${r.dateBy === "נדב" ? "זה המועד שבחרת." : r.status === "scheduled" ? "המשרד קבע את המועד. אפשר לשנות." : "לא חובה. אם לא תבחר, המשרד יקבע מועד במרווח של כמה ימים עד שבועיים מהתוכן הקודם באתר."}</p></div>`; };
+const schCheck = (q, need) => { if (!q.date) { if (need) throw new Error("בחר יום לפרסום"); return; } if (q.date < minDay()) throw new Error(`היום הכי מוקדם לתזמון הוא ${hdate(minDay())}`); };
 const cfix = {}; // הערות לתיקון שעוד לא נשלחו
 // המועד שהבטחנו: טיוטה עד יומיים אחרי הסימון או התשובה, תיקון עד יום אחרי ההערות
 const dueC = (r) => { const f = (r.fixes || []).filter((x) => !x.done).at(-1), at = r.status === "rewrite" ? f?.at : r.status === "approved" && !r.file && !asks(r) ? (r.answers || []).at(-1)?.at || r.approved : ""; return at ? new Date(Date.parse(at) + (f ? 1 : 2) * 864e5).toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }) : ""; };
@@ -1040,7 +1068,7 @@ const CS = [["prop", "הצעות לבחירה", "#5a41d8", "הצעה"], ["ask", 
 const LS = [["prop", "הצעות לבחירה", "#5a41d8", "הצעה"], ["write", "בכתיבה", "#b8620e", "בכתיבה"], ["draft", "כתבות לאישור", "#b92f97", "לאישור"], ["sched", "מוכנות או נשלחו", "#2f6fd0", "מוכנה"], ["live", "פורסמו", "#12805c", "פורסמה"]];
 const ONE = { "הצעות לבחירה": "הצעה לבחירה", "שאלות אליך": "שאלה אליך", "טיוטות לאישור": "טיוטה לאישור", "מתוזמנים": "מתוזמן", "כתבות לאישור": "כתבה לאישור", "מוכנות או נשלחו": "מוכנה או נשלחה", "פורסמו": "פורסמה" }, lab = (n, l) => n === 1 ? ONE[l] || l : l;
 const cSt = (r) => asks(r) ? "ask" : { proposed: "prop", approved: "write", rewrite: "write", review: "draft", ready: "sched", scheduled: "sched", live: "live" }[r.status] || "no";
-const lSt = (r) => ({ proposed: "prop", approved: "write", review: "draft", ready: "sched", sent: "sched", live: "live" }[r.status] || "no");
+const lSt = (r) => ({ proposed: "prop", approved: "write", rewrite: "write", review: "draft", ready: "sched", sent: "sched", live: "live" }[r.status] || "no");
 const pCol = (slug) => (proj[slug] || [])[2] || "#5b6b73", short = (d) => esc((d || "").replace(/\.(co\.il|com|net|org\.il)$/, ""));
 // what waits in the months next to this one, so that a list that opened early or was left behind is not missed
 async function loadNext() {
@@ -1311,7 +1339,7 @@ function contCard(r) {
   const url = r.url && !/^https?:/.test(r.url) ? `https://${contRows().find((x) => x.id === r.id)?.site.domain}${r.url}` : r.url;
   return `<div class="card ct" data-cid="${esc(r.id)}"><span class="d">${hdate(r.date)}</span><span class="tt">${esc(r.topic)}</span><span class="pill ${st[1]}">${st[0]}</span>
     <div class="more tm">${meta}${r.notes ? `<div class="dt">${esc(r.notes)}</div>` : ""}${miss}${dueC(r) ? `<div>${r.status === "rewrite" ? "התיקון מוכן עד" : "הטיוטה מוכנה עד"} ${hdate(dueC(r))}</div>` : ""}${(r.fixes || []).map((x) => `<div class="dt"><b>ההערות שלך:</b> ${esc(x.note)}${x.did ? `<br><b>מה תוקן:</b> ${esc(x.did)}` : ""}</div>`).join("")}${r.status === "live" && url ? `<div><a href="${esc(url)}" target="_blank" rel="noopener">לעמוד באתר</a></div>` : ""}</div>
-    ${r.file && !["live", "rewrite"].includes(r.status) ? `<div class="more art">${d ? `${d.edit ? `<label class="tm" for="dr-${esc(r.id)}">הטיוטה. אפשר לתקן כאן</label><textarea id="dr-${esc(r.id)}" data-dr="1">${esc(d.body)}</textarea>` : `<div class="read">${mdHtml(d.body)}</div>`}<div class="row">${r.status === "review" ? `<button class="btn" type="button" data-ct="ok">אישור הטיוטה</button>` : ""}<button class="btn ghost" type="button" data-ct="${d.edit ? "savedr" : "edit"}">${d.edit ? "שמירת התיקונים" : "תיקון הטקסט"}</button><button class="lnk" type="button" data-ct="close">סגירה</button></div>${r.status === "review" ? `<label class="tm" for="fx-${esc(r.id)}">הערות לתיקון. שירה מתקנת ומחזירה אליך עד יום<textarea rows="4" id="fx-${esc(r.id)}" data-fx="1" style="min-height:96px" placeholder="למשל: הפתיחה ארוכה מדי, וחסר מחיר">${esc(cfix[r.id] || "")}</textarea></label><div class="row"><button class="btn ghost" type="button" data-ct="fix">החזרה לשירה עם ההערות</button></div>` : ""}` : `<div><button class="btn ghost" type="button" data-ct="open">קריאת הטיוטה</button></div>`}</div>` : ""}</div>`;
+    ${canSch(r) ? `<div class="more">${schForm(r)}</div>` : ""}${r.file && !["live", "rewrite"].includes(r.status) ? `<div class="more art">${d ? `${d.edit ? `<label class="tm" for="dr-${esc(r.id)}">הטיוטה. אפשר לתקן כאן</label><textarea id="dr-${esc(r.id)}" data-dr="1">${esc(d.body)}</textarea>` : `<div class="read">${mdHtml(d.body)}</div>`}<div class="row">${r.status === "review" ? `<button class="btn" type="button" data-ct="ok">אישור הטיוטה</button>` : ""}<button class="btn ghost" type="button" data-ct="${d.edit ? "savedr" : "edit"}">${d.edit ? "שמירת התיקונים" : "תיקון הטקסט"}</button><button class="lnk" type="button" data-ct="close">סגירה</button></div>${r.status === "review" ? `<label class="tm" for="fx-${esc(r.id)}">הערות לתיקון. שירה מתקנת ומחזירה אליך עד יום<textarea rows="4" id="fx-${esc(r.id)}" data-fx="1" style="min-height:96px" placeholder="למשל: הפתיחה ארוכה מדי, וחסר מחיר">${esc(cfix[r.id] || "")}</textarea></label><div class="row"><button class="btn ghost" type="button" data-ct="fix">החזרה לשירה עם ההערות</button></div>` : ""}` : `<div><button class="btn ghost" type="button" data-ct="open">קריאת הטיוטה</button></div>`}</div>` : ""}</div>`;
 }
 // הטיוטה כמו שהגולש יקרא אותה: בלי טבלת הראש ובלי ההערות הפנימיות
 const BODY = /(<!--\s*body:start\s*-->)([\s\S]*?)(<!--\s*body:end\s*-->)/;
@@ -1336,6 +1364,7 @@ $("contents").addEventListener("input", (e) => {
   if (e.target.dataset.a) { cadd[e.target.dataset.a] = e.target.value; return; }
   const c = e.target.closest("[data-cid]"); if (!c) return; const id = c.dataset.cid;
   if (e.target.dataset.an) { cans[id] = e.target.value; return; }
+  if (e.target.dataset.sd) { const y = contRows().find((x) => x.id === id); (csch[id] ??= { date: y.date || "", time: y.time || "" })[e.target.dataset.sd] = e.target.value; return; }
   if (e.target.dataset.fx) { cfix[id] = e.target.value; return; }
   if (e.target.dataset.dr) { drafts2[id].body = e.target.value; return; }
   const k = e.target.dataset.k; if (!k) return;
@@ -1359,21 +1388,28 @@ $("contents").addEventListener("click", async (e) => {
   contBusy = true; b.disabled = true; const iso = new Date().toISOString();
   try {
     if (act === "open") { const f = await getFile(r.file); if (!f) throw new Error("הטיוטה לא נמצאה"); drafts2[id] = { full: f.text, body: (f.text.match(BODY)?.[2] ?? f.text).trim(), sha: f.sha, edit: false }; }
+    if (act === "sched") {
+      const q = csch[id]; if (!q) throw new Error("לא שינית את המועד"); schCheck(q, r.status !== "review");
+      await saveCont((t) => { const x = t.sites.flatMap((s) => s.rows).find((y) => y.id === id); x.date = q.date; x.time = q.date ? q.time : ""; x.dateBy = q.date ? "נדב" : ""; x.updated = iso; }, `נדב: קבע מועד – ${r.topic}`.slice(0, 120));
+      if (r.status !== "review") await contTask(r.site.slug, "עומר", "content-up", `לשנות מועד: ${r.topic}`, [r], `אישר את הטיוטה במסך, ושינה את המועד ל-${hdate(q.date)}${q.time ? ` בשעה ${q.time}` : ""}`, 0);
+      delete csch[id]; say(!q.date ? "המועד נמחק. המשרד יקבע אותו אחרי האישור." : r.status === "review" ? `המועד נשמר: ${hdate(q.date)}${q.time ? `, ${q.time}` : ""}. התוכן יתוזמן אחרי שתאשר את הטיוטה.` : "המועד החדש נשמר. עומר מעדכן את התזמון באתר."); refresh(true);
+    }
     if (act === "fix" && !(cfix[id] || "").trim()) throw new Error("כתוב קודם מה לתקן");
     if (act === "savedr" || act === "ok" || act === "fix") {
       const full = BODY.test(d.full) ? d.full.replace(BODY, (_, a, x, z) => `${a}\n\n${d.body.trim()}\n\n${z}`) : d.body;
       if (d.edit) { d.sha = await putFile(r.file, full, d.sha, `נדב: תיקן טיוטה – ${r.topic}`.slice(0, 120)); d.full = full; }
       if (act === "ok") {
-        await saveCont((t) => { const x = t.sites.flatMap((s) => s.rows).find((y) => y.id === id); x.status = "ready"; x.approvedDraft = iso; x.updated = iso; }, `נדב: אישר טיוטה – ${r.topic}`.slice(0, 120));
-        await contTask(r.site.slug, "עומר", "content-up", `להעלות ולתזמן: ${r.topic}`, [r], `אישר את הטיוטה במסך${r.date ? `, לפרסום ב-${hdate(r.date)}` : ""}`, 0);
-        delete drafts2[id];
+        const q = csch[id]; if (q) schCheck(q);
+        await saveCont((t) => { const x = t.sites.flatMap((s) => s.rows).find((y) => y.id === id); x.status = "ready"; x.approvedDraft = iso; x.updated = iso; if (q) { x.date = q.date; x.time = q.date ? q.time : ""; x.dateBy = q.date ? "נדב" : ""; } }, `נדב: אישר טיוטה – ${r.topic}`.slice(0, 120));
+        await contTask(r.site.slug, "עומר", "content-up", `להעלות ולתזמן: ${r.topic}`, [r], `אישר את הטיוטה במסך${(q || r).date && (q || r.dateBy) ? `, לפרסום ב-${hdate((q || r).date)}` : ""}`, 0);
+        delete drafts2[id]; delete csch[id];
       } else if (act === "fix") {
         const note = cfix[id].trim();
         await saveCont((t) => { const x = t.sites.flatMap((s) => s.rows).find((y) => y.id === id); (x.fixes ||= []).push({ note, at: iso }); x.status = "rewrite"; x.updated = iso; }, `נדב: הערות לטיוטה – ${r.topic}`.slice(0, 120));
         await contTask(r.site.slug, "שירה", "content-fix", `לתקן לפי ההערות: ${r.topic}`, [r], "החזיר את הטיוטה עם הערות. אישור לתקן, לא לפרסם", 0);
         delete cfix[id]; delete drafts2[id];
       } else d.edit = false;
-      say(act === "ok" ? "הטיוטה אושרה. עומר מכין את ההעלאה." : act === "fix" ? "ההערות נשלחו. שירה מתקנת, והטיוטה חוזרת לכאן עד יום." : "התיקונים נשמרו."); if (act !== "savedr") refresh(true);
+      say(act === "ok" ? (r.type === "שיפור עמוד קיים" ? "הטיוטה אושרה. עומר מעדכן את העמוד באתר." : "הטיוטה אושרה. עומר מעלה ומתזמן, והמועד יופיע כאן.") : act === "fix" ? "ההערות נשלחו. שירה מתקנת, והטיוטה חוזרת לכאן עד יום." : "התיקונים נשמרו."); if (act !== "savedr") refresh(true);
     }
     if (act === "gsave") {
       const a = (gans[gk] ?? gen.sites[gk].answers).trim(); if (!a) throw new Error("אין עדיין תשובות לשמור");
@@ -1390,7 +1426,7 @@ $("contents").addEventListener("click", async (e) => {
     if (act === "save") {
       const want = JSON.parse(JSON.stringify(cpick)), F = ["topic", "kw", "date", "notes"];
       if (contRows().some((x) => want[x.id]?.on && !(want[x.id].topic ?? x.topic).trim())) throw new Error("חסר נושא באחת השורות שסימנת");
-      await saveCont((t) => { for (const s of t.sites) for (const x of s.rows) { const w = want[x.id]; if (!w || x.status !== "proposed") continue; for (const k of F) if (w[k] != null) x[k] = w[k].trim(); if (w.on) { x.status = "approved"; x.approved = iso; } else if (w.no) { x.status = "rejected"; x.rejected = iso; } x.updated = iso; } }, "נדב: סימן תכנים במסך");
+      await saveCont((t) => { for (const s of t.sites) for (const x of s.rows) { const w = want[x.id]; if (!w || x.status !== "proposed") continue; for (const k of F) if (w[k] != null) x[k] = w[k].trim(); if (w.date) x.dateBy = "נדב"; if (w.on) { x.status = "approved"; x.approved = iso; } else if (w.no) { x.status = "rejected"; x.rejected = iso; } x.updated = iso; } }, "נדב: סימן תכנים במסך");
       for (const k in want) delete cpick[k];
       let n = 0, i = 0;
       for (const s of cont.sites) { const rows = s.rows.filter((x) => want[x.id]?.on && x.status === "approved"); if (!rows.length) continue; n += rows.length; await contTask(s.slug, "שירה", "content", `לכתוב ${rows.length} תכנים ל-${s.domain}`, rows, `סימן במסך ${rows.length} תכנים. אישור לכתוב, לא לפרסם`, i++); }
@@ -1420,9 +1456,13 @@ async function fillPics() {
   }
 }
 new MutationObserver(fillPics).observe($("contents"), { childList: true, subtree: true });
-function wordFile(r, md) {
+function artHtml(md) {
   const inl = (t) => esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   const html = md.trim().split(/\n{2,}/).map((p) => { const h = p.match(/^(#{1,3}) (.+)$/s); if (h) return `<h${h[1].length}>${inl(h[2])}</h${h[1].length}>`; if (/^[-*] /.test(p)) return `<ul>${p.split("\n").map((l) => `<li>${inl(l.replace(/^[-*] /, ""))}</li>`).join("")}</ul>`; return `<p>${inl(p).replace(/\n/g, "<br>")}</p>`; }).join("");
+  return html;
+}
+function wordFile(r, md) {
+  const html = artHtml(md);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["\ufeff" + `<html dir="rtl" lang="he"><head><meta charset="utf-8"><style>body{font-family:Arial;font-size:12pt;line-height:1.6;direction:rtl;text-align:right}</style></head><body dir="rtl">${html}</body></html>`], { type: "application/msword" }));
   a.download = `${r.site.domain} - ${r.domain}.doc`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -1885,7 +1925,7 @@ function drawHome(force) {
       + x.C.filter((r) => r.status === "live").map((r) => item(`עלה לאתר: ${r.topic}`, "contents")).join("")
       + x.L.filter((r) => r.status === "live").map((r) => item(`קישור פורסם: ${r.domain}`, "links")).join("")
       + x.P.filter((q) => soc.posted.has(q.id)).map((q) => item(`פוסט פורסם ב${socWhen(q.at)}`, "social")).join("");
-    const CHOSEN_C = ["approved", "rewrite", "review", "ready", "scheduled", "live"], CHOSEN_L = ["approved", "review", "ready", "sent", "live"];
+    const CHOSEN_C = ["approved", "rewrite", "review", "ready", "scheduled", "live"], CHOSEN_L = ["approved", "rewrite", "review", "ready", "sent", "live"];
     const special = x.T.filter((t) => (t.details || "").includes("משימה מיוחדת מתכנון")), notes = (plan?.sites?.[filter]?.notes || "").trim();
     const planBox = `<h3 class="hh">התוכנית של ${M}</h3><div class="hgrid">${x.isSite ? tile("contents", "מאמרים ועמודים", `${x.n(x.C, CHOSEN_C)}`, `בתוכנית החודש · ${x.n(x.C, ["live"])} כבר באוויר`, 0) + tile("links", "קישורים וכתבות", `${x.n(x.L, CHOSEN_L)}`, `בתוכנית החודש · ${x.n(x.L, ["live"])} כבר פורסמו`, 0) : ""}
       <button type="button" class="hcard" data-goplan="1"><h3><span>משימות מיוחדות</span></h3><span class="big">${special.length}</span><span class="tm">${special.length ? `${special.filter((t) => t.status === "done").length} מהן בוצעו` : "אפשר להוסיף בתחתית העמוד"}</span></button>
