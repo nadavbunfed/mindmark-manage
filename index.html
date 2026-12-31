@@ -108,8 +108,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 #spv .note{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#f0f2f5;font:600 13px system-ui;color:#65676b}
 #spv .note button{font:700 14px system-ui;border:0;background:#e4e6eb;border-radius:6px;padding:8px 16px;cursor:pointer;color:#050505}
 .socimg{cursor:zoom-in}
-.bbar{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}.bbar .chip{flex:none;min-height:44px}.bwrap{display:grid;gap:12px}
-.bcol{background:var(--plate);border-radius:20px;box-shadow:var(--sh);min-width:0}.bcol h2{margin:0;font:inherit}.bh2{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;width:100%;padding:14px 16px;border-radius:20px}.bh2::after{content:"";grid-row:1/3;grid-column:2;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-5px 4px 0;transition:transform .2s}.bh2[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}.bh2:focus-visible,.bib:focus-visible,.bck:focus-visible,.badd:focus-visible,.bmore:focus-visible,.bg2 h3 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.bnm{font:500 19px/1.3 var(--display);overflow-wrap:anywhere}.bln{color:var(--muted);font-size:15px}.bln b{color:var(--ink);font-weight:700}
+.bbar{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}.bbar .chip{flex:none;min-height:44px}
 .bbody{padding:0 12px 14px;display:grid;gap:16px;align-content:start}.bnow{margin:0;font-size:15px;line-height:1.45;background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:12px;padding:9px 12px}
 .badd{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:46px;display:flex;align-items:center;padding:0 14px;border:1.5px dashed var(--edge);border-radius:14px;color:var(--muted);font-weight:600;font-size:16px}.badd:hover{border-color:var(--acc);color:var(--ink)}
 .baf{display:grid;gap:12px;background:var(--bg);border-radius:16px;padding:12px}.baf label{display:grid;gap:5px;font-size:15px}.baf textarea,.baf select,.baf input[type=date]{width:100%;font-size:16px;min-height:46px;background:var(--plate);border:1.5px solid var(--edge);border-radius:12px;padding:10px}.baf .bch{display:flex;align-items:center;gap:8px;min-height:44px}.baf .bch input{width:20px;height:20px}
@@ -120,9 +119,20 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .bck{all:unset;cursor:pointer;flex:none;width:44px;display:grid;place-items:center;border-radius:14px}.bck::before{content:"";width:22px;height:22px;border:2px solid var(--muted);border-radius:7px}.bck:hover::before{background:var(--acc);border-color:var(--acc)}.bck+.bib{padding-inline-start:0}
 .bmore{all:unset;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;margin:0 4px;font-size:15px;color:var(--muted);text-decoration:underline;text-underline-offset:4px}
 #tdlg{width:min(720px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 40px);overflow:auto;border:0;border-radius:20px;padding:14px;background:var(--plate);color:var(--ink)}#tdlg::backdrop{background:rgba(10,16,32,.5)}#tdlg .task{box-shadow:none;border:0}.tda{display:grid;gap:10px;margin:4px 14px 0}.tda label{display:grid;gap:5px;font-size:15px}.tda textarea{width:100%;font-size:16px;background:var(--bg);border:1.5px solid var(--edge);border-radius:12px;padding:10px}.tdf{display:flex;justify-content:flex-end;margin-top:12px}
-@media(min-width:900px){.bwrap{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding:2px 2px 14px;scroll-snap-type:x proximity}.bcol{flex:0 0 312px;scroll-snap-align:start;display:flex;flex-direction:column;max-height:calc(100dvh - 210px)}.bbody{overflow-y:auto;overscroll-behavior:contain}}
+.badd i{font-style:normal;font-size:22px;line-height:1;margin-inline-end:10px;color:var(--acc)}.bafr{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end}.bafr .bseg{flex:1 1 200px;max-width:260px}.bafr label:not(.bch){flex:1 1 200px}
+#plist .pls{list-style:none;margin:0;padding:8px;background:var(--plate);border-radius:20px;box-shadow:var(--sh);display:grid;gap:2px}
+.pls button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;min-height:58px;border-radius:14px}.pls button:hover{background:var(--bg)}.pls button:focus-visible,.ptabs button:focus-visible,.pga h2 button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.pls i,.pvh h2 i,.pga h2 i{width:12px;height:12px;border-radius:4px;background:var(--pc);justify-self:center;flex:none}.pls svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pls span{display:grid}.pls b{font-weight:600;font-size:16px;line-height:1.35;overflow-wrap:anywhere}.pls small{font-size:14px;color:var(--muted)}.pls em{font-style:normal;font-weight:700;font-size:14px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--pink) 14%,transparent)}
+.pv,#board{display:grid;gap:16px;align-content:start}.pvh{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between}.pvh h2{margin:0;font:500 26px/1.25 var(--display);display:flex;align-items:center;gap:10px;outline:0;overflow-wrap:anywhere}.pvl{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--muted);align-items:center}.pvl a,.pvl .lnk{color:var(--ink);text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center;font-size:15px}
+.ptabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1.5px solid var(--edge)}.ptabs::-webkit-scrollbar{display:none}.ptabs button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;min-height:48px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:16px;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1.5px}.ptabs button:hover{color:var(--ink)}.ptabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--pc)}.ptabs b{font-size:13px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--pink) 14%,transparent);color:var(--ink)}
+.pga{display:grid;gap:8px}.pga h2{margin:6px 4px 0;font:500 18px/1.3 var(--display)}.pga h2 button{all:unset;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:9px}.pga h2 button:hover bdi{text-decoration:underline;text-underline-offset:4px}
+#board .bi{background:var(--plate);box-shadow:var(--sh)}#board .g-wait .bi{background:var(--plate);box-shadow:var(--sh),inset -4px 0 0 var(--pink)}#board .bit b{font-size:16.5px}#board .bib{padding:12px 16px;gap:14px}#board .g-mine .bib{padding-inline-start:0}.bg2 h3 small{font-weight:600;opacity:.75;font-size:14px}
+body[data-pt] :is(#contents,#links,#opt) .back,body[data-pt] .sitebar,body[data-pt] #social .so-pgh{display:none!important}
+@media(max-width:899px){body[data-tab=tasks][data-ps] #plist,body[data-tab=tasks]:not([data-ps]) #board>:not(.nband){display:none}body[data-tab=tasks]:not([data-ps]) #board:not(:has(.nband)){display:none}body[data-tab=tasks][data-ps] header>div:first-child{display:none}body[data-tab=tasks][data-ps] header{justify-content:flex-end}.ptabs{margin-inline:-14px;padding-inline:10px}.pvh h2{font-size:23px}body[data-tab=tasks]:not([data-ps]) #board{order:-1}}
+@media(min-width:900px){body[data-tab=tasks] .building{grid-template-columns:286px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:18px 24px}body[data-tab=tasks] #plist{grid-column:1;grid-row:1/span 2;position:sticky;top:18px}body[data-tab=tasks] #plist .pls{max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain}body[data-tab=tasks] .building>:not(#plist){grid-column:2}.pback{display:none!important}}
 .so-pgh{font:500 24px/1.3 var(--display);margin:4px 0 0}.so-pg{background:var(--plate);border-radius:20px;box-shadow:var(--sh);padding:0 16px}.so-pg[open]{padding-bottom:16px}
 .so-pg>summary{cursor:pointer;list-style:none;min-height:60px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:8px 0}.so-pg>summary::-webkit-details-marker{display:none}.so-pg>summary b{font:500 19px var(--display)}.so-pg>summary span{color:var(--muted);font-size:15px}.so-pg>summary::after{content:"›";margin-inline-start:auto;font-size:26px;transform:rotate(90deg);transition:transform .2s}.so-pg[open]>summary::after{transform:rotate(-90deg)}.so-pg>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:12px}
+.so-les ul{list-style:none;margin:0;padding:0;display:grid}.so-les li{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:14px 0;border-top:1px solid var(--line)}.so-les li>div{display:grid;gap:6px;min-width:0}.so-les li b{font-weight:600;line-height:1.45}.so-les li p{margin:0;font-size:15px;line-height:1.5}.so-les li i{font-style:normal;color:var(--muted);margin-inline-end:8px}.so-les li small{color:var(--muted);font-size:14px}
 .so-pga{margin-bottom:14px}.so-pgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}.so-pc{display:grid;gap:12px;align-content:start;min-width:0}.so-pci{all:unset;cursor:zoom-in;display:block;border-radius:14px;overflow:hidden;background:var(--bg);aspect-ratio:4/5}.so-pci:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.so-pci .socimg{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border-radius:0}.so-pcs summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;color:var(--muted);text-decoration:underline;text-underline-offset:4px}.so-pcs ul{margin:0;padding-inline-start:18px;display:grid;gap:8px;font-size:15px;line-height:1.5}.so-pcs a{overflow-wrap:anywhere}
 .so-pcb{display:grid;gap:10px;align-content:start}.so-pcb label{display:grid;gap:5px;font-size:15px}.so-pch{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.so-pch small{color:var(--muted);font-size:14px}.so-pct{white-space:pre-wrap;unicode-bidi:plaintext;margin:0;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}.so-pcf{margin:0;font-size:15px;line-height:1.5;background:var(--bg);border-radius:10px;padding:9px 12px}.so-pcb input[type=datetime-local]{width:100%;min-height:44px;font-size:16px;background:var(--bg);border:1.5px solid var(--edge);border-radius:12px;padding:8px 10px}
 .lk{padding:12px;display:grid;gap:8px}
@@ -207,7 +217,7 @@ body[data-tab]:not([data-tab=home]) .t-home,body:not([data-tab=home]) #home,body
 @media(max-width:760px){.hbar{flex-wrap:nowrap;overflow-x:auto}.hgrid{grid-template-columns:1fr 1fr;gap:6px}.hcard{padding:10px;gap:4px}.hcard h3{font-size:14.5px}.hcard .big{font-size:18px}.hcard .tm{font-size:12.5px}}
 @media(max-width:760px){.filters,.hbar,.sitebar{flex-wrap:wrap!important;overflow:visible!important;gap:5px}.filters .chip,.hbar .chip,.sitebar .chip{flex:0 1 auto;min-height:32px;padding:3px 10px;font-size:13px}}
 body[data-tab]:not([data-tab=tasks]) #filters{display:none}
-body:not([data-tab=opt]) #opt,body:not([data-tab=contents]) #contents,body:not([data-tab=social]) #social,body:not([data-tab=links]) #links,body:not([data-tab=leads]) #leads,body:not([data-tab=security]) #security{display:none!important}
+body:not([data-tab=opt]):not([data-pt=opt]) #opt,body:not([data-tab=contents]):not([data-pt=contents]) #contents,body:not([data-tab=social]):not([data-pt=social]) #social,body:not([data-tab=links]):not([data-pt=links]) #links,body:not([data-tab=leads]) #leads,body:not([data-tab=security]) #security{display:none!important}
 #contents:empty::before,#social:empty::before,#links:empty::before,#leads:empty::before,#security:empty::before{content:"אין כאן כרגע משהו שמחכה לך.";display:block;padding:18px 12px;color:#cfd6d2;font-weight:700}
 .sv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;align-items:start}.sv .tm{grid-column:2}
 .sv .sx{grid-column:3;grid-row:1 / span 2;align-self:center;min-height:40px;padding:4px 12px;border:1.5px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink);font:800 13.5px var(--body);cursor:pointer;white-space:nowrap}
@@ -552,6 +562,7 @@ body:not([data-tab=biz]) #biz,body:not([data-tab=fin]) #fin{display:none!importa
   <div class="stats t-home" id="stats"></div>
 
   <div class="building">
+    <div id="plist" class="t-tasks"></div>
     <div id="board" class="t-tasks"></div>
     <div id="home" style="display:grid;gap:18px"></div>
     <div id="team" style="display:grid;gap:18px"></div>
@@ -1005,9 +1016,9 @@ const pCol = (slug) => (proj[slug] || [])[2] || "#5b6b73", short = (d) => esc((d
 async function loadNext() {
   if (!db || (nb.m === month && Date.now() - nb.at < 300000)) return;
   const m = month; nb = { m, at: Date.now() };
-  const get = (k, d) => getFile(`mindmark/${k}/${nx(m, d)}.json`).then((f) => f ? JSON.parse(f.text).sites.flatMap((s) => s.rows) : []).catch(() => []);
+  const get = (k, d) => getFile(`mindmark/${k}/${nx(m, d)}.json`).then((f) => f ? JSON.parse(f.text).sites.flatMap((s) => s.rows.map((r) => ({ ...r, _s: s.slug }))) : []).catch(() => []);
   const [c1, c0, l1, l0] = await Promise.all([get("content", 1), get("content", -1), get("links", 1), get("links", -1)]);
-  if (nb.m !== m) return; Object.assign(nb, { c: { "1": c1, "-1": c0 }, l: { "1": l1, "-1": l0 } }); if (!contOpen) drawCont(); if (!linkOpen) drawLinks();
+  if (nb.m !== m) return; Object.assign(nb, { c: { "1": c1, "-1": c0 }, l: { "1": l1, "-1": l0 } }); if (!contOpen) drawCont(); if (!linkOpen) drawLinks(); drawBoard();
 }
 function nextBand(q, st, names) {
   if (nb.m !== month || !q) return "";
@@ -1145,8 +1156,7 @@ function drawFin() {
 $("fin").addEventListener("click", (e) => { const b = e.target.closest("[data-wk]"); if (b) openWorker(b.dataset.wk); });
 // ---- פרויקטים ומשימות: עמודה לכל אתר, עם כל מה שקורה בו החודש, והוספת משימה בתוך העמודה ----
 const tIdle = (t) => Math.floor((Date.now() - new Date(t.updated || t.created || Date.now())) / 864e5), tStuck = (t) => t.status === "fail" || (["new", "work", "check"].includes(t.status) && t.month <= thisMonth() && tIdle(t) >= 2);
-const bAdd = {}, bOpen = new Map(), bDone = new Set(), wide = matchMedia("(min-width:900px)"); let bF = "", boardHtml = "", bBusy = false;
-wide.addEventListener("change", () => { bOpen.clear(); drawBoard(); });
+const bAdd = {}, bDone = new Set(); let bF = "", boardHtml = "", bBusy = false;
 const BF = [["", "הכול"], ["wait", "מחכה לי"], ["mine", "המשימות שלי"], ["now", "בעבודה"]];
 function boardCol(slug) {
   const x = projModel(slug), day = (d) => dm(d.slice(0, 10)), G = { wait: [], mine: [], now: [], next: [], done: [] };
@@ -1161,43 +1171,82 @@ function boardCol(slug) {
   if (fx) G.now.push(go("social", many(fx, "פוסט אחד בתיקון", "פוסטים בתיקון"), "אצל ליה")); if (sc.length) G.next.push(go("social", many(sc.length, "פוסט אחד מתוזמן", "פוסטים מתוזמנים"), `הקרוב: ${socWhen(sc[0].at)}`)); if (po) G.done.push(go("social", many(po, "פוסט אחד פורסם", "פוסטים פורסמו"), ""));
   const l = x.lead; return { G, leads: l ? (l.calls == null ? 0 : l.callers || 0) + (l.forms || 0) : null, isSite: x.isSite };
 }
+// רשימת הפרויקטים בצד, והפרויקט שנבחר עם לשונית לכל נושא. הלשוניות משתמשות באותם מסכים של תכנים, קישורים, סושיאל ואופטימיזציה
+let pSel = "", pTab = "tasks", plistHtml = "";
+const PT = [["tasks", "משימות"], ["contents", "תכנים"], ["links", "יח״צ וקישורים"], ["social", "סושיאל"], ["opt", "אופטימיזציה"]];
+const inProj = () => tab === "tasks" && pSel && pSel !== "all" ? pSel : "";
+const ptHas = (slug, k) => k === "tasks" || (k === "social" ? soc.pages.some((g) => g.slug === slug) || Object.values(soc.files).some((v) => v.post?.slug === slug) : k === "opt" ? !!(spOf(slug) || recs[slug]) : sites.some((x) => x.slug === slug));
+const nextFor = (k, slug) => { const q = nb.m === month && nb[k]; return q ? { "1": q["1"].filter((r) => r._s === slug), "-1": q["-1"].filter((r) => r._s === slug) } : null; };
+function ptCount(slug, k) {
+  const mine = (rows) => rows.filter((r) => r.site.slug === slug), nx1 = (q, st) => q ? [...q["1"], ...q["-1"]].filter((r) => ["prop", "ask", "draft"].includes(st(r))).length : 0;
+  if (k === "tasks") return tasks.filter((t) => t.project === slug && ["wait", "mine", "fail"].includes(t.status)).length;
+  if (k === "contents") return mine(contRows()).filter((r) => ["prop", "ask", "draft"].includes(cSt(r))).length + nx1(nextFor("c", slug), cSt);
+  if (k === "links") return mine(linkRows()).filter((r) => ["prop", "draft"].includes(lSt(r))).length + nx1(nextFor("l", slug), lSt);
+  if (k === "social") return isAuto(slug) ? 0 : Object.values(soc.files).filter((v) => v.post?.slug === slug && v.post.status === "proposed").length;
+  return held(slug) ? 0 : recWait(slug);
+}
+// כשפרויקט פתוח, המסכים האחרים מציגים רק אותו
+function ptSync() {
+  const one = inProj(), b = document.body.dataset; if (one && !ptHas(one, pTab)) pTab = "tasks";
+  if (tab === "tasks" && pSel) b.ps = one ? "one" : "all"; else delete b.ps;
+  if (!one || pTab === "tasks") { delete b.pt; return; } b.pt = pTab;
+  filter = one; if (sites.some((x) => x.slug === one)) curSite = one; contOpen = linkOpen = true; optOpen = one;
+  if (pTab === "contents") drawCont(); else if (pTab === "links") drawLinks(); else if (pTab === "social") drawSocial(); else { loadOpt(); loadRecs(); drawOpt(); }
+}
+function projOpen(slug, t = "tasks") { pSel = slug; pTab = t; if (slug && slug !== "all") setProj(slug); else if (filter !== "all") setProj("all"); ptSync(); drawBoard(); scrollTo(0, 0); }
+$("plist").addEventListener("click", (e) => { const b = e.target.closest("[data-psel]"); if (b) { projOpen(b.dataset.psel); $("board").querySelector("h2")?.focus({ preventScroll: true }); } });
 function drawBoard() {
   const box = $("board"); if (!db || tab !== "tasks") { return; }
-  const cols = PROJECTS.map((p) => ({ p, ...boardCol(p[0]) })), sum = (k) => cols.reduce((a, c) => a + c.G[k].length, 0);
-  const card = (i, k) => `<li class="bi${i.bad ? " bad" : ""}">${k === "mine" ? `<button type="button" class="bck" data-bdone="${esc(i.id)}" aria-label="סיימתי: ${esc(i.t)}"></button>` : ""}<button type="button" class="bib" ${i.id ? `data-btask="${esc(i.id)}"` : `data-bgo="${i.go}"`}>${k === "mine" ? "" : `<span class="bip">${i.pic}</span>`}<span class="bit"><b>${esc(i.t)}</b>${i.m ? `<small>${esc(i.m)}</small>` : ""}</span></button></li>`;
-  const form = (slug, name) => { const a = bAdd[slug]; if (!a) return `<button type="button" class="badd" data-badd="${esc(slug)}">+ משימה חדשה</button>`;
-    return `<form class="baf" data-bform="${esc(slug)}"><label><span class="vh">משימה חדשה ל${esc(name)}</span><textarea rows="2" data-bk="text" placeholder="מה צריך לעשות?">${esc(a.text)}</textarea></label>
-      <div class="bseg" role="group" aria-label="מי עושה"><button type="button" data-bwho="office" aria-pressed="${a.who === "office"}">המשרד</button><button type="button" data-bwho="me" aria-pressed="${a.who === "me"}">אני</button></div>
-      ${a.who === "office" ? `<label>עובד<select data-bk="worker">${WORKERS.filter((w) => w[0] !== "נדב").map((w) => `<option value="${esc(w[0])}"${w[0] === a.worker ? " selected" : ""}>${esc(w[0] === "auto" ? "מאיה תבחר" : `${w[0]}, ${w[1]}`)}</option>`).join("")}</select></label><label class="bch"><input type="checkbox" data-bk="repeat"${a.repeat ? " checked" : ""}> חוזרת כל חודש</label>` : `<label>עד מתי, אם יש תאריך<input type="date" data-bk="due" value="${esc(a.due)}"></label>`}
-      <div class="spb"><button class="btn" type="submit">הוספה</button><button class="btn ghost" type="button" data-bx="${esc(slug)}">ביטול</button></div></form>`; };
+  const cols = PROJECTS.map((p) => ({ p, ...boardCol(p[0]) })), sum = (k) => cols.reduce((a, c) => a + c.G[k].length, 0), one = inProj(), cur = cols.find((c) => c.p[0] === one);
   const L = { wait: "מחכה לך", mine: "המשימות שלי", now: "בעבודה", next: "הבאות בתור", done: "בוצע החודש" };
-  const col = ({ p, G, leads: ld, isSite }) => { const slug = p[0], keys = bF ? [bF] : Object.keys(L), n = keys.reduce((a, k) => a + G[k].length, 0); if (bF && !n) return "";
-    const open = bOpen.get(slug) ?? (wide.matches || !!bF), w = G.wait.length, all = Object.values(G).reduce((a, g) => a + g.length, 0), on = nowOnProj(slug);
-    const line = [w ? `<b>${w === 1 ? "דבר אחד מחכה לך" : `${w} מחכים לך`}</b>` : "", G.mine.length ? many(G.mine.length, "משימה אחת שלך", "משימות שלך") : "", G.now.length ? `${G.now.length} בעבודה` : "", !all ? "אין כלום פתוח החודש" : ""].filter(Boolean).join(" · ") || `${G.done.length} בוצעו החודש`;
-    return `<section class="bcol" data-col="${esc(slug)}" style="--pc:${p[2]}"><h2><button type="button" class="bh2" data-bo="${esc(slug)}" aria-expanded="${open}"><span class="bnm"><bdi>${esc(p[1])}</bdi></span><span class="bln">${line}</span></button></h2>${open ? `<div class="bbody">
-      ${on ? `<p class="bnow">${esc(on.who)} עובד על זה עכשיו: ${esc(on.what)}</p>` : ""}${form(slug, p[1])}
-      ${keys.map((k) => { const g = G[k]; if (!g.length) return ""; const fold = k === "done" && !bDone.has(slug); return `<div class="bg2 g-${k}"><h3>${k === "done" ? `<button type="button" data-bd2="${esc(slug)}" aria-expanded="${!fold}">${L[k]} (${g.length})</button>` : `${L[k]} (${g.length})`}</h3>${fold ? "" : `<ul>${g.map((i) => card(i, k)).join("")}</ul>`}</div>`; }).join("")}
-      ${slug !== "office" ? `<button type="button" class="bmore" data-bpj="${esc(slug)}">כל הנתונים של האתר${isSite && ld != null ? `, ${many(ld, "פנייה אחת החודש", "פניות החודש")}` : ""}</button>` : ""}</div>` : ""}</section>`; };
+  const card = (i, k) => `<li class="bi${i.bad ? " bad" : ""}">${k === "mine" ? `<button type="button" class="bck" data-bdone="${esc(i.id)}" aria-label="סיימתי: ${esc(i.t)}"></button>` : ""}<button type="button" class="bib" ${i.id ? `data-btask="${esc(i.id)}"` : `data-bgo="${i.go}"`}>${k === "mine" ? "" : `<span class="bip">${i.pic}</span>`}<span class="bit"><b>${esc(i.t)}</b>${i.m ? `<small>${esc(i.m)}</small>` : ""}</span></button></li>`;
+  const form = (slug, name) => { const a = bAdd[slug]; if (!a) return `<button type="button" class="badd" data-badd="${esc(slug)}"><i aria-hidden="true">+</i>משימה חדשה</button>`;
+    return `<form class="baf" data-bform="${esc(slug)}"><label><span class="vh">משימה חדשה ל${esc(name)}</span><textarea rows="2" data-bk="text" placeholder="מה צריך לעשות?">${esc(a.text)}</textarea></label>
+      <div class="bafr"><div class="bseg" role="group" aria-label="מי עושה"><button type="button" data-bwho="office" aria-pressed="${a.who === "office"}">המשרד</button><button type="button" data-bwho="me" aria-pressed="${a.who === "me"}">אני</button></div>
+      ${a.who === "office" ? `<label>עובד<select data-bk="worker">${WORKERS.filter((w) => w[0] !== "נדב").map((w) => `<option value="${esc(w[0])}"${w[0] === a.worker ? " selected" : ""}>${esc(w[0] === "auto" ? "מאיה תבחר" : `${w[0]}, ${w[1]}`)}</option>`).join("")}</select></label><label class="bch"><input type="checkbox" data-bk="repeat"${a.repeat ? " checked" : ""}> חוזרת כל חודש</label>` : `<label>עד מתי, אם יש תאריך<input type="date" data-bk="due" value="${esc(a.due)}"></label>`}</div>
+      <div class="spb"><button class="btn" type="submit">הוספה</button><button class="btn ghost" type="button" data-bx="${esc(slug)}">ביטול</button></div></form>`; };
   const down = health && !health.ok ? `<section class="nband bad"><p><b>המשרד בענן עצור.</b> ${esc(health.why)}. ${health.fix ? `<b>מה עושים:</b> ${esc(health.fix).replace(/https:\/\/platform\.claude\.com\/[\w\/-]+/, (u) => `<a href="${u}" target="_blank" rel="noopener">לפתיחת הדף בחשבון</a>`)}. ` : ""}המשימות נשמרות, ויתחילו כשהתקלה תיפתר.</p></section>` : "";
-  const body = cols.map(col).join("");
-  const html = `${down}<div class="bbar" role="group" aria-label="מה להציג">${BF.map(([k, l]) => `<button type="button" class="chip" data-bff="${k}" aria-pressed="${bF === k}">${l}${k ? `<small>${sum(k)}</small>` : ""}</button>`).join("")}</div><div class="bwrap" id="bwrap">${body || `<p class="card empty">${{ wait: "שום דבר לא מחכה לך.", mine: "אין לך משימות פתוחות.", now: "אף אחד לא עובד עכשיו על משהו." }[bF]}</p>`}</div>`;
-  if (html === boardHtml) return;
-  const a = document.activeElement, fm = a?.closest?.("[data-bform]"), keep = fm && a.dataset.bk ? [fm.dataset.bform, a.dataset.bk, a.selectionStart, a.selectionEnd] : null, x0 = $("bwrap")?.scrollLeft || 0, tops = Object.fromEntries([...box.querySelectorAll(".bbody")].map((e) => [e.parentNode.dataset.col, e.scrollTop]));
-  boardHtml = html; box.innerHTML = html; $("bwrap").scrollLeft = x0; for (const e of box.querySelectorAll(".bbody")) e.scrollTop = tops[e.parentNode.dataset.col] || 0;
+  // הרשימה
+  const sel = pSel || "all", row = (slug, name, color, n, line) => `<li><button type="button" data-psel="${esc(slug)}" aria-current="${sel === slug}"${color ? ` style="--pc:${color}"` : ""}>${color ? "<i></i>" : ico("tasks")}<span><b><bdi>${esc(name)}</bdi></b><small>${line}</small></span>${n ? `<em aria-label="${n} מחכים לך">${n}</em>` : ""}</button></li>`;
+  const tot = (slug) => PT.reduce((a, [k]) => a + (ptHas(slug, k) ? ptCount(slug, k) : 0), 0);
+  const line = (c) => { const now = c.G.now.length, on = nowOnProj(c.p[0]); return on ? `${esc(on.who)} עובד על זה עכשיו` : now ? `${now} בעבודה` : c.G.next.length ? `${c.G.next.length} בתור` : c.G.done.length ? `${c.G.done.length} בוצעו החודש` : "שקט החודש"; };
+  const ph = `<ul class="pls">${row("all", "כל הפרויקטים", "", 0, `${sum("wait")} מחכים לך, ${sum("mine")} משימות שלך`)}${cols.map((c) => row(c.p[0], c.p[1], c.p[2], tot(c.p[0]), line(c))).join("")}</ul>`;
+  if (ph !== plistHtml) { const y = $("plist").firstElementChild?.scrollTop || 0; plistHtml = ph; $("plist").innerHTML = ph; $("plist").firstElementChild.scrollTop = y; }
+  // הפרויקט
+  const groups = (c, keys) => keys.map((k) => { const g = c.G[k], slug = c.p[0]; if (!g.length) return ""; const fold = k === "done" && !bDone.has(slug); return `<section class="bg2 g-${k}"><h3>${k === "done" ? `<button type="button" data-bd2="${esc(slug)}" aria-expanded="${!fold}">${L[k]} (${g.length})</button>` : `${L[k]} <small>${g.length}</small>`}</h3>${fold ? "" : `<ul>${g.map((i) => card(i, k)).join("")}</ul>`}</section>`; }).join("");
+  let html;
+  if (cur) {
+    const slug = one, name = cur.p[1], on = nowOnProj(slug), T = PT.filter(([k]) => ptHas(slug, k)), url = sites.find((x) => x.slug === slug)?.domain || (spOf(slug) && domOf(spOf(slug).url));
+    const nq = pTab === "contents" ? nextBand(nextFor("c", slug), cSt, ["טיוטה אחת", "טיוטות"]) : pTab === "links" ? nextBand(nextFor("l", slug), lSt, ["כתבה אחת", "כתבות"]) : "";
+    html = `<div data-col="${esc(slug)}" style="--pc:${cur.p[2]}" class="pv"><button type="button" class="back pback" data-pback="1">‹ כל הפרויקטים</button>
+      <div class="pvh"><h2 tabindex="-1"><i></i><bdi>${esc(name)}</bdi></h2><div class="pvl">${cur.isSite && cur.leads != null ? `<span>${many(cur.leads, "פנייה אחת", "פניות")} ב${mName(month)}</span>` : ""}${url ? `<a href="https://${esc(url)}" target="_blank" rel="noopener">לפתוח את האתר</a>` : ""}${slug !== "office" ? `<button type="button" class="lnk" data-bpj="${esc(slug)}">כל הנתונים</button>` : ""}</div></div>
+      ${T.length > 1 ? `<div class="ptabs" role="tablist" aria-label="הנושאים בפרויקט">${T.map(([k, l]) => { const n = ptCount(slug, k); return `<button type="button" role="tab" data-pt="${k}" aria-selected="${pTab === k}">${l}${n ? `<b aria-label="${n} מחכים לך">${n}</b>` : ""}</button>`; }).join("")}</div>` : ""}
+      ${pTab === "tasks" ? `${on ? `<p class="bnow">${esc(on.who)} עובד על זה עכשיו: ${esc(on.what)}</p>` : ""}${form(slug, name)}${groups(cur, Object.keys(L)) || `<p class="card empty">אין כאן משימות החודש. אפשר להוסיף אחת.</p>`}` : nq}</div>`;
+  } else {
+    const k = bF || "wait", q = cols.filter((c) => c.G[k].length);
+    html = `${pSel ? `<button type="button" class="back pback" data-pback="1">‹ כל הפרויקטים</button>` : ""}<div class="bbar" role="group" aria-label="מה להציג">${BF.slice(1).map(([x, l]) => `<button type="button" class="chip" data-bff="${x}" aria-pressed="${k === x}">${l}<small>${sum(x)}</small></button>`).join("")}</div>
+      ${q.map((c) => `<section class="pga" data-col="${esc(c.p[0])}" style="--pc:${c.p[2]}"><h2><button type="button" data-popen="1"><i></i><bdi>${esc(c.p[1])}</bdi></button></h2><div class="bg2 g-${k}"><ul>${c.G[k].map((i) => card(i, k)).join("")}</ul></div></section>`).join("") || `<p class="card empty">${{ wait: "שום דבר לא מחכה לך.", mine: "אין לך משימות פתוחות.", now: "אף אחד לא עובד עכשיו על משהו." }[k]}</p>`}`;
+  }
+  html = down + html; if (html === boardHtml) return;
+  const a = document.activeElement, fm = a?.closest?.("[data-bform]"), keep = fm && a.dataset.bk ? [fm.dataset.bform, a.dataset.bk, a.selectionStart, a.selectionEnd] : null, tx = box.querySelector(".ptabs")?.scrollLeft || 0;
+  boardHtml = html; box.innerHTML = html; const tb = box.querySelector(".ptabs"); if (tb) tb.scrollLeft = tx;
   if (keep) { const el = box.querySelector(`[data-bform="${CSS.escape(keep[0])}"] [data-bk="${keep[1]}"]`); el?.focus(); try { el.setSelectionRange(keep[2], keep[3]); } catch {} }
 }
 $("board").addEventListener("input", (e) => { const k = e.target.dataset?.bk, fm = e.target.closest("[data-bform]"); if (k && fm && bAdd[fm.dataset.bform]) bAdd[fm.dataset.bform][k] = e.target.type === "checkbox" ? e.target.checked : e.target.value; });
 $("board").addEventListener("keydown", (e) => { if (e.target.dataset?.bk === "text" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.target.form.requestSubmit(); } });
 $("board").addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset, col = b.closest("[data-col]")?.dataset.col, focus = (q) => $("board").querySelector(`[data-col="${CSS.escape(col)}"] ${q}`)?.focus();
-  if ("bff" in d) { bF = d.bff; bOpen.clear(); drawBoard(); $("board").querySelector(`[data-bff="${bF}"]`)?.focus(); return; }
-  if (d.bo) { bOpen.set(col, b.getAttribute("aria-expanded") !== "true"); drawBoard(); focus(".bh2"); return; }
+  if (d.pback) { projOpen(""); return; }
+  if (d.popen) { projOpen(col); return; }
+  if (d.pt) { pTab = d.pt; ptSync(); drawBoard(); const t = $("board").querySelector(`[data-pt="${d.pt}"]`); t?.focus({ preventScroll: true }); t?.scrollIntoView({ block: "nearest", inline: "nearest" }); return; }
+  if ("bff" in d) { bF = d.bff; drawBoard(); $("board").querySelector(`[data-bff="${bF}"]`)?.focus(); return; }
   if (d.badd) { let who = "office"; try { who = localStorage.getItem("mm-who") || who; } catch {} bAdd[col] = { text: "", who, worker: "auto", due: "", repeat: false }; drawBoard(); focus("textarea"); return; }
   if (d.bx) { delete bAdd[col]; drawBoard(); focus(".badd"); return; }
   if (d.bwho) { bAdd[col].who = d.bwho; try { localStorage.setItem("mm-who", d.bwho); } catch {} drawBoard(); focus(`[data-bwho="${d.bwho}"]`); return; }
   if (d.bd2) { if (bDone.has(col)) bDone.delete(col); else bDone.add(col); drawBoard(); focus("[data-bd2]"); return; }
   if (d.btask) { openTask(d.btask); return; }
   if (d.bpj) { setProj(col); setTab("home"); return; }
+  if (d.bgo && PT.some(([k]) => k === d.bgo) && ptHas(col, d.bgo)) { projOpen(col, d.bgo); return; }
   if (d.bgo) { setProj(col); if (d.bgo === "social") soc.openP = new Set([col]); setTab(d.bgo); if (d.bgo === "opt") { loadOpt(); loadRecs(); } return; }
   if (d.bdone) { const t = tasks.find((x) => x.id === d.bdone); if (!t || bBusy) return; bBusy = b.disabled = true; try { await saveTask({ ...t, status: "done" }); say(`סומן שבוצע: ${t.title}`); } catch (err) { b.disabled = false; say("לא נשמר: " + (err?.message || err), true); } bBusy = false; }
 });
@@ -1484,15 +1533,24 @@ async function loadSocial() {
       if (soc.cache[f.sha]) next[f.path] = { sha: f.sha, post: soc.cache[f.sha] };
     }
     if (!soc.pages.length) { const pg = await getFile("mindmark/social/pages.json"); if (pg) soc.pages = JSON.parse(pg.text).pages.map((x) => ({ slug: x.slug, name: x.name, fb: !!x.facebook, ig: !!x.instagram })); }
-    const au = await getFile(AUTO), autoSha = au?.sha || "";
+    const [au, le] = await Promise.all([getFile(AUTO), getFile(LESSONS)]), autoSha = (au?.sha || "") + (le?.sha || "");
+    soc.lessons = le ? JSON.parse(le.text).lessons : [];
     const same = autoSha === soc.autoSha && JSON.stringify(Object.keys(next).map((k) => next[k].sha)) === JSON.stringify(Object.keys(soc.files).map((k) => soc.files[k].sha));
     soc.auto = au ? JSON.parse(au.text).sites || {} : {}; soc.autoSha = autoSha;
     soc.files = next;
     if (!same || !$("social").innerHTML) drawSocial();
   } catch {}
 }
+const LESSONS = "mindmark/social/lessons.json";
+// what Lia learned from his notes. A lesson she got wrong is removed here, and stops applying at once
+function socLessons() {
+  const L = (soc.lessons || []).filter((l) => !l.off).reverse(); if (!L.length) return "";
+  return `<details class="so-pg so-les"${soc.lesOpen ? " open" : ""}><summary><b>מה ליה למדה ממך</b><span>${L.length === 1 ? "לקח אחד" : `${L.length} לקחים`}, חלים על כל פוסט חדש</span></summary>
+    <ul>${L.map((l) => `<li><div><b>${esc(l.rule)}</b>${l.before ? `<p><i>לפני</i>${esc(l.before)}</p>` : ""}${l.after ? `<p><i>אחרי</i>${esc(l.after)}</p>` : ""}<small>${l.pages?.length ? `רק ב${l.pages.map((s) => esc((soc.pages.find((x) => x.slug === s) || {}).name || s)).join(", ")} · ` : ""}${l.dates.length > 1 ? `חזר ${l.dates.length} פעמים · ` : ""}${dm(l.dates.at(-1))}</small></div><button class="btn ghost" type="button" data-les="${esc(l.id)}">להסיר</button></li>`).join("")}</ul></details>`;
+}
 function drawSocial() {
-  const all = Object.entries(soc.files).map(([path, v]) => ({ path, sha: v.sha, ...v.post })).sort((a, b) => a.at.localeCompare(b.at));
+  const one = inProj(), all = Object.entries(soc.files).map(([path, v]) => ({ path, sha: v.sha, ...v.post })).filter((p) => !one || p.slug === one).sort((a, b) => a.at.localeCompare(b.at));
+  if (one) soc.openP = new Set([one]);
   if (!all.length && !soc.pages.length) { $("social").innerHTML = ""; return; }
   const live = all.filter((p) => ["proposed", "fix"].includes(p.status) || (p.status === "approved" && !soc.posted.has(p.id)));
   const card = (p) => { const e = soc.ed[p.path], fx = (p.fixes || []).at(-1), ok = p.status === "approved", back = p.status === "fix";
@@ -1516,7 +1574,7 @@ function drawSocial() {
   $("social").innerHTML = `${groups.length ? `<h2 class="so-pgh">${tot ? `${tot === 1 ? "פוסט אחד מחכה" : `${tot} פוסטים מחכים`} לאישור שלך` : "הפוסטים שמתוזמנים"}</h2>` : ""}
     ${groups.map((g) => `<details class="so-pg" data-pg="${esc(g.slug)}"${soc.openP.has(g.slug) ? " open" : ""}><summary><b>${esc(g.name)}</b><span>${[g.w && (g.w === 1 ? "אחד מחכה" : `${g.w} מחכים`), g.P.filter((p) => p.status === "approved").length && `${g.P.filter((p) => p.status === "approved").length} מתוזמנים`, g.P.filter((p) => p.status === "fix").length && `${g.P.filter((p) => p.status === "fix").length} בתיקון`].filter(Boolean).join(" · ") || "עולים אוטומטית"}</span></summary>
       ${g.w > 1 ? `<div class="spb so-pga"><button class="btn" data-sa="approve-all" data-pgs="${esc(g.slug)}">לאשר את כל ${g.w}</button><span class="tm">כל אחד יעלה במועד שכתוב עליו</span></div>` : ""}
-      <div class="so-pgg">${g.P.map(card).join("")}</div></details>`).join("")}` + socBoard(all);
+      <div class="so-pgg">${g.P.map(card).join("")}</div></details>`).join("")}` + (one ? "" : socLessons()) + socBoard(all, one);
   loadPics($("social"));
 }
 function loadPics(root) {
@@ -1560,7 +1618,8 @@ function socNext(p) {
     if (k === 59) return first;
   }
 }
-async function socSet(path, act) {
+const socEdit = (p, cap) => { if (cap !== p.caption) (p.edits ||= []).push({ at: new Date().toISOString(), was: p.caption, now: cap }); };
+async function socSet(path, act, why = "") {
   const f = await getFile(path); if (!f) throw new Error("הפוסט לא נמצא");
   const p = JSON.parse(f.text), when = socWhen(p.at), where = p.page || p.slug;
   if (act === "approve") {
@@ -1568,35 +1627,43 @@ async function socSet(path, act) {
     p.at = socNext(p); Object.assign(p, { status: "approved", approvedAt: new Date().toISOString() }); p.approvedSha = await socSha(p);
     const nsha = await putFile(path, JSON.stringify(p, null, 2) + "\n", f.sha, `נדב: אישר פוסט – ${where}, ${socWhen(p.at)}`); soc.files[path] = { sha: nsha, post: p }; return socWhen(p.at) === when ? "" : socWhen(p.at);
   } else if (act === "reject") {
-    Object.assign(p, { status: "rejected", decidedAt: new Date().toISOString() }); delete p.approvedSha;
+    Object.assign(p, { status: "rejected", decidedAt: new Date().toISOString(), ...(why ? { why } : {}) }); delete p.approvedSha;
     await putFile(path, JSON.stringify(p, null, 2) + "\n", f.sha, `נדב: לא לפרסם – ${where}, ${when}`);
   } else if (act === "cancel") {
-    Object.assign(p, { status: "cancelled", decidedAt: new Date().toISOString() }); delete p.approvedSha;
+    Object.assign(p, { status: "cancelled", decidedAt: new Date().toISOString(), ...(why ? { why } : {}) }); delete p.approvedSha;
     await putFile(path, JSON.stringify(p, null, 2) + "\n", f.sha, `נדב: ביטל פוסט – ${where}, ${when}`);
   } else if (act === "save") {
     const e = soc.ed[path], cap = (e.caption || "").trim(), at = e.at === socLocal(p.at) ? p.at : socIso(e.at || "");
     if (!cap || cap.length > 2200) throw new Error("הטקסט: בין תו אחד ל-2,200");
     if (!(Date.parse(at) > Date.now() + 5 * 36e5)) throw new Error("המועד צריך להיות לפחות 5 שעות מעכשיו");
     if (!["proposed", "approved"].includes(p.status) || soc.posted.has(p.id)) throw new Error("הפוסט כבר לא מחכה כאן");
-    Object.assign(p, { caption: cap, at, updated: new Date().toISOString(), told: new Date().toISOString() });
+    socEdit(p, cap); Object.assign(p, { caption: cap, at, updated: new Date().toISOString(), told: new Date().toISOString() });
     if (p.status === "approved") p.approvedSha = await socSha(p); // it stays approved: he is the one who changed it
     await putFile(path, JSON.stringify(p, null, 2) + "\n", f.sha, `נדב: ${p.status === "approved" ? "אישר פוסט, עם שינוי" : "עדכן פוסט"} – ${where}, ${socWhen(at)}`);
   } else if (act === "fix") {
     const note = (soc.ed[path].note || "").trim(), iso = new Date().toISOString(), cap = (soc.ed[path].caption || "").trim();
     if (!note) throw new Error("כתוב קודם מה לשנות");
     if (p.status !== "proposed") throw new Error("הפוסט כבר לא מחכה לאישור");
-    (p.fixes ||= []).push({ note, at: iso }); Object.assign(p, { status: "fix", updated: iso }); if (cap && cap.length <= 2200) p.caption = cap;
+    (p.fixes ||= []).push({ note, at: iso }); Object.assign(p, { status: "fix", updated: iso }); if (cap && cap.length <= 2200) { socEdit(p, cap); p.caption = cap; }
     await putFile(path, JSON.stringify(p, null, 2) + "\n", f.sha, `נדב: הערה לפוסט – ${where}, ${when}`);
     // one task for the page, also when he returns several posts
     const cm = thisMonth(), open = tasks.find((t) => t.kind === "social-fix" && t.project === p.slug && t.status === "new"), t = { id: `${cm}-sf${Date.now().toString(36)}`, month: cm, project: p.slug, worker: "ליה", kind: "social-fix", title: `לתקן פוסטים לפי ההערות: ${where}`, details: `כל הפוסטים של ${p.slug} ב-status fix, תחת mindmark/social/posts/`, repeat: false, status: "new", result: "", reviewer: "", created: iso, updated: iso, log: [{ at: iso, who: "נדב", what: "החזיר פוסט עם הערה. אישור לתקן, לא לפרסם" }] };
     if (!open) { const x = await ghPut(t, null, `נדב: ${t.title}`.slice(0, 120)); if (!x.ok) throw new Error(`ההערה נשמרה, אבל המשימה לא נפתחה (GitHub ${x.status})`); await refresh(true); }
   }
 }
-$("social").addEventListener("toggle", (e) => { const d = e.target.closest?.("details[data-pg]"); if (!d) return; d.open ? soc.openP?.add(d.dataset.pg) : soc.openP?.delete(d.dataset.pg); if (d.open) loadPics(d); }, true);
+$("social").addEventListener("toggle", (e) => { if (e.target.matches?.(".so-les")) { soc.lesOpen = e.target.open; return; } const d = e.target.closest?.("details[data-pg]"); if (!d) return; d.open ? soc.openP?.add(d.dataset.pg) : soc.openP?.delete(d.dataset.pg); if (d.open) loadPics(d); }, true);
 $("social").addEventListener("input", (e) => { const k = e.target.dataset?.se, c = e.target.closest("[data-soc]"); if (k && c && soc.ed[c.dataset.soc]) soc.ed[c.dataset.soc][k] = e.target.value; });
 $("social").addEventListener("click", async (e) => {
   const pv = e.target.closest("[data-sprev]");
   if (pv) { socPreview(pv.dataset.sprev); return; }
+  const le = e.target.closest("button[data-les]");
+  if (le && !soc.busy) {
+    const l = soc.lessons.find((x) => x.id === le.dataset.les); if (!l || !confirm(`להסיר את הלקח? ליה לא תעבוד לפיו יותר.\n\n${l.rule}`)) return;
+    soc.busy = true; le.disabled = true;
+    try { const f = await getFile(LESSONS), d = JSON.parse(f.text), x = d.lessons.find((y) => y.id === l.id); if (x) x.off = new Date().toISOString(); await putFile(LESSONS, JSON.stringify(d, null, 2) + "\n", f.sha, "נדב: הסיר לקח של ליה"); say("הלקח הוסר."); }
+    catch (err) { say("לא נשמר: " + (err?.message || err), true); }
+    soc.busy = false; soc.autoSha = null; await loadSocial(); drawSocial(); return;
+  }
   const sw = e.target.closest("button[data-sauto]");
   if (sw && !soc.busy) {
     const slug = sw.dataset.sauto, name = (soc.pages.find((x) => x.slug === slug) || {}).name || slug, on = !isAuto(slug);
@@ -1620,10 +1687,11 @@ $("social").addEventListener("click", async (e) => {
     ? Object.entries(soc.files).filter(([, v]) => v.post.status === "proposed" && v.post.slug === b.dataset.pgs).sort((x, y) => x[1].post.at.localeCompare(y[1].post.at)).map(([k]) => k)
     : [b.closest("[data-soc]").dataset.soc];
   if (act === "approve-all" && !confirm(`לאשר ${paths.length} פוסטים? כל אחד יעלה בזמן שכתוב בו.`)) return;
-  if (act === "cancel" && !confirm("לבטל את הפוסט? הוא לא יעלה.")) return;
+  let why = "";
+  if (act === "cancel" || act === "reject") { why = prompt(`${act === "cancel" ? "הפוסט יבוטל ולא יעלה." : "הפוסט לא יתפרסם."} מה לא התאים? ליה תלמד מזה לפעם הבאה. אפשר גם להשאיר ריק.`, ""); if (why === null) return; why = why.trim().slice(0, 500); }
   soc.busy = true; b.disabled = true;
   let moved = [];
-  try { for (const [i, p] of paths.entries()) { if (paths.length > 1) b.textContent = `מאשר ${i + 1} מתוך ${paths.length}…`; const m = await socSet(p, act === "approve-all" ? "approve" : act); if (m) moved.push(m); delete soc.ed[p]; } say(act === "save" ? "השינוי נשמר." : act === "fix" ? "ההערה נשלחה לליה. הפוסט חוזר לכאן עד יום." : moved.length ? `אושר. ${moved.length === 1 ? `המועד של פוסט אחד כבר עבר, והוא יעלה ב${moved[0]}` : `המועד של ${moved.length} פוסטים כבר עבר, והם קיבלו מועדים חדשים`}.` : act === "cancel" ? "בוטל. הפוסט לא יעלה." : act === "reject" ? "סומן: לא לפרסם." : `אושר. ${paths.length > 1 ? "הפוסטים יעלו" : "הפוסט יעלה"} בזמן שכתוב, ותקבל הודעה כשהוא עולה.`); }
+  try { for (const [i, p] of paths.entries()) { if (paths.length > 1) b.textContent = `מאשר ${i + 1} מתוך ${paths.length}…`; const m = await socSet(p, act === "approve-all" ? "approve" : act, why); if (m) moved.push(m); delete soc.ed[p]; } say(act === "save" ? "השינוי נשמר." : act === "fix" ? "ההערה נשלחה לליה. הפוסט חוזר לכאן עד יום, והיא רושמת מה ללמוד ממנה." : moved.length ? `אושר. ${moved.length === 1 ? `המועד של פוסט אחד כבר עבר, והוא יעלה ב${moved[0]}` : `המועד של ${moved.length} פוסטים כבר עבר, והם קיבלו מועדים חדשים`}.` : act === "cancel" ? "בוטל. הפוסט לא יעלה." : act === "reject" ? "סומן: לא לפרסם." : `אושר. ${paths.length > 1 ? "הפוסטים יעלו" : "הפוסט יעלה"} בזמן שכתוב, ותקבל הודעה כשהוא עולה.`); }
   catch (err) { say("לא נשמר: " + (err?.message || err), true); }
   soc.busy = false; await loadSocial(); drawSocial();
 });
@@ -1790,9 +1858,9 @@ const SS = { fix: ["ליה מתקנת", "#96500a"], wait: ["מחכה לאישו�
 const sSt = (p) => soc.posted.has(p.id) ? "done" : p.status === "approved" ? (Date.parse(p.at) < Date.now() - 36e5 ? "late" : "ok") : p.status === "fix" ? "fix" : p.status === "proposed" ? (isAuto(p.slug) ? "auto" : "wait") : "no";
 const ilDay = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" });
 const socAsk = (slug) => tasks.find((t) => t.worker === "ליה" && t.project === slug && !["done", "cancelled"].includes(t.status));
-function socBoard(all) {
+function socBoard(all, one) {
   const t0 = new Date(today() + "T12:00:00"), sun = +t0 - t0.getDay() * 864e5, days = Array.from({ length: 21 }, (_, i) => ilDay(sun + i * 864e5)), n = (k) => all.filter((p) => sSt(p) === k).length;
-  const rows = soc.pages.map((g) => { const P = all.filter((p) => p.slug === g.slug), next = P.find((p) => ["wait", "auto", "ok"].includes(sSt(p)) && p.at && Date.parse(p.at) > Date.now()); return { g, P, next }; }).sort((a, b) => !a.next - !b.next);
+  const rows = soc.pages.filter((g) => !one || g.slug === one).map((g) => { const P = all.filter((p) => p.slug === g.slug), next = P.find((p) => ["wait", "auto", "ok"].includes(sSt(p)) && p.at && Date.parse(p.at) > Date.now()); return { g, P, next }; }).sort((a, b) => !a.next - !b.next);
   const empty = rows.filter((x) => !x.next).length;
   const tile = (k, v, l, c) => `<div style="--lc:${c}"><b>${v}</b><span>${l}</span></div>`;
   const card = ({ g, P, next }) => { const c = (proj[g.slug] || [])[2] || "#5b6b73", ask = socAsk(g.slug), last = P.filter((p) => sSt(p) === "done").at(-1);
@@ -1801,6 +1869,7 @@ function socBoard(all) {
       <p>${next ? `<b>הפוסט הבא:</b> ${esc(socWhen(next.at))}<em style="--lc:${SS[sSt(next)][1]}">${SS[sSt(next)][0]}</em>` : `אין פוסט מתוכנן${last ? `. האחרון עלה ב${esc(socWhen(last.at))}` : ""}.`}</p>
       <div class="spb"><button class="btn${isAuto(g.slug) ? "" : " ghost"}" type="button" data-sauto="${esc(g.slug)}" aria-pressed="${isAuto(g.slug)}" aria-label="העלאה אוטומטית ל${esc(g.name)}">העלאה אוטומטית: ${isAuto(g.slug) ? "פועלת" : "כבויה"}</button>${next ? "" : ask ? `<span class="tm">ליה כבר מכינה לוח</span>` : `<button class="btn" type="button" data-slot="${esc(g.slug)}">לבקש לוח מליה</button>`}</div></section>`; };
   const L = logs.filter((x) => x.who === "ליה").slice(0, 5), on = nowOf("ליה")[0], T = tasks.filter((t) => t.worker === "ליה" && !["cancelled"].includes(t.status)).slice(0, 5);
+  if (one) return `<div class="spg">${rows.map(card).join("") || `<p class="card empty">אין עמוד סושיאל מחובר לאתר הזה.</p>`}</div>`;
   return `<div class="lvs st">${tile("", n("wait"), "מחכים לאישור שלך", SS.wait[1])}${tile("", n("ok") + n("auto"), "מתוזמנים", SS.ok[1])}${tile("", n("done"), "פורסמו החודש", SS.done[1])}${tile("", n("late"), "לא עלו בזמן", SS.late[1])}${tile("", empty, "עמודים בלי פוסט מתוכנן", "#7a8396")}</div>
     <div class="spg">${rows.map(card).join("")}</div>
     <p class="tm" style="margin:0">"העלאה אוטומטית" פועלת: הפוסט עולה לבד בזמן שלו, אם חיכה כאן לפחות 24 שעות ולא עצרת אותו. כבויה: כל פוסט מחכה לאישור שלך.</p>
@@ -2325,7 +2394,7 @@ $("team").addEventListener("submit", async (e) => {
 });
 // ---- לשוניות: בראש המסך במחשב ובתחתית בנייד, ומספר מה מחכה לנדב בכל לשונית ----
 const TABS = [["home", "סקירה", 1, "ניהול"], ["tasks", "פרויקטים", 1, "ניהול"], ["team", "העובדים", 1, "ניהול"], ["biz", "פיתוח עסקי", 0, "העסק"], ["fin", "כספים", 0, "העסק"], ["contents", "תכנים", 1, "קידום ושיווק"], ["links", "יח״צ וקישורים", 0, "קידום ושיווק"], ["social", "סושיאל", 0, "קידום ושיווק"], ["leads", "לידים", 0, "האתרים"], ["opt", "אופטימיזציה", 0, "האתרים"], ["security", "אבטחה", 0, "האתרים"]];
-const HEAD = { biz: ["פיתוח עסקי", "מה כל אתר מכניס, מה בעבודה, ומה הכי שווה לעשות עכשיו."], fin: ["כספים", "כמה נכנס, כמה יוצא, וכמה כל אתר שווה."], team: ["העובדים", "לחיצה על עובד פותחת שיחה, משימה או הנחיה קבועה."], tasks: ["פרויקטים ומשימות", "עמודה לכל אתר: מה מחכה לך, מה בעבודה ומה הבא בתור."], contents: ["תכנים", "בוחרים נושאים, ומאשרים טיוטות לפני שהן עולות."], social: ["סושיאל", "כל העמודים, הפוסטים הקרובים ומה שליה עושה."], links: ["יח״צ וקישורים", "כתבות ואתרים מומלצים. שום דבר לא נשלח בלי אישור שלך."], leads: ["לידים", "כמה פניות הגיעו מכל אתר."], opt: ["אופטימיזציה", "הציון של כל אתר, ומה דחוף. לחיצה על אתר פותחת את הפירוט."], security: ["אבטחה", "מה שגיא מצא בסריקה היומית."] };
+const HEAD = { biz: ["פיתוח עסקי", "מה כל אתר מכניס, מה בעבודה, ומה הכי שווה לעשות עכשיו."], fin: ["כספים", "כמה נכנס, כמה יוצא, וכמה כל אתר שווה."], team: ["העובדים", "לחיצה על עובד פותחת שיחה, משימה או הנחיה קבועה."], tasks: ["פרויקטים", "בוחרים פרויקט, ורואים את כל מה שקורה בו."], contents: ["תכנים", "בוחרים נושאים, ומאשרים טיוטות לפני שהן עולות."], social: ["סושיאל", "כל העמודים, הפוסטים הקרובים ומה שליה עושה."], links: ["יח״צ וקישורים", "כתבות ואתרים מומלצים. שום דבר לא נשלח בלי אישור שלך."], leads: ["לידים", "כמה פניות הגיעו מכל אתר."], opt: ["אופטימיזציה", "הציון של כל אתר, ומה דחוף. לחיצה על אתר פותחת את הפירוט."], security: ["אבטחה", "מה שגיא מצא בסריקה היומית."] };
 const tbtn = ([k, l, m]) => `<button type="button" data-tab="${k}" data-m="${m}">${ico(k)}<span class="tl">${l}</span><b class="bd" data-bd="${k}"></b></button>`;
 const byArea = (list, f) => [...new Set(list.map((x) => x[3]))].map((g) => `<h2>${g}</h2>` + list.filter((x) => x[3] === g).map(f).join("")).join("");
 $("tabs").innerHTML = byArea(TABS, tbtn) + `<button type="button" data-tab="more" data-m="1" aria-haspopup="dialog">${ico("more")}<span class="tl">עוד</span><b class="bd" data-bd="more"></b></button>`;
@@ -2344,13 +2413,13 @@ function head() {
   if ($("h1").textContent !== a) $("h1").textContent = a; if ($("sub").textContent !== b) $("sub").textContent = b;
   document.querySelector(".month").style.visibility = ["team", "opt", "security", "social", "biz", "fin"].includes(tab) ? "hidden" : "";
 }
-function go2(k) { if (k === "more") { $("sheet").showModal(); return; } if (k === "home" && filter !== "all") setProj("all"); if (k === "team") { who = null; delete $("team").dataset.w; drawTeam(true); } setTab(k); if (k === "contents") { contOpen = false; drawCont(); } if (k === "links") { linkOpen = false; drawLinks(); } if (k === "opt") { optOpen = ""; optF = -1; drawOpt(); } }
+function go2(k) { if (k === "more") { $("sheet").showModal(); return; } if (k === "tasks") { pSel = ""; pTab = "tasks"; } if (k === "home" && filter !== "all") setProj("all"); if (k === "team") { who = null; delete $("team").dataset.w; drawTeam(true); } setTab(k); if (k === "contents") { contOpen = false; drawCont(); } if (k === "links") { linkOpen = false; drawLinks(); } if (k === "opt") { optOpen = ""; optF = -1; drawOpt(); } }
 function setTab(k, top = true) {
   tab = k; document.body.dataset.tab = k; try { localStorage.setItem("mm-tab", k); } catch {}
   for (const b of $("tabs").querySelectorAll("[data-tab]")) b.setAttribute("aria-current", String(b.dataset.tab === k || (b.dataset.tab === "more" && !TABS.find((x) => x[0] === k)[2])));
   if (k === "opt" && top) { optOpen = filter !== "all" && spOf(filter) ? filter : ""; drawOpt(); }
   if (k === "social" && top) drawSocial();
-  if (k === "tasks") { drawBoard(); loadRecs(); }
+  ptSync(); if (k === "tasks") { drawBoard(); loadRecs(); loadNext(); }
   if (k === "biz" || k === "fin" || k === "tasks") { if (k === "biz" && top) bizF = ""; drawBiz(); drawFin(); loadBiz(); }
   if (k === "contents" && top) { contOpen = filter !== "all" && sites.some((x) => x.slug === filter); contF = ""; drawCont(); loadNext(); }
   if (k === "links" && top) { linkOpen = filter !== "all" && sites.some((x) => x.slug === filter); linkF = ""; drawLinks(); loadNext(); }
