@@ -1189,7 +1189,7 @@ const tSt = (t) => tStuck(t) ? "stuck" : { new: "new", work: "act", check: "act"
 function drawTasks(list, m) {
   const q = list.filter((t) => filter === "all" || t.project === filter), G = [["wait", "מחכות לך"], ["stuck", "לא התקדמו"], ["act", "בעבודה ובבדיקה"], ["new", "עוד לא התחילו"], ["done", "בוצעו"], ["cancel", "בוטלו"]], n = q.filter((t) => tSt(t) === "stuck").length;
   const key = (t) => `${t.worker}|${t.project}|${t.title.replace(/[,\s]*\d{1,2}\.\d{1,2}(\.\d{2,4})?/g, "")}`;
-  const down = health && !health.ok ? `<section class="nband bad"><p><b>המשרד בענן עצור.</b> ${esc(health.why)}. המשימות נשמרות, ויתחילו כשהתקלה תיפתר.<small>הבדיקה האחרונה: ${new Date(health.at).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</small></p></section>` : "";
+  const down = health && !health.ok ? `<section class="nband bad"><p><b>המשרד בענן עצור.</b> ${esc(health.why)}. ${health.fix ? `<b>מה עושים:</b> ${esc(health.fix).replace(/https:\/\/platform\.claude\.com\/[\w\/-]+/, (u) => `<a href="${u}" target="_blank" rel="noopener">לפתיחת הדף בחשבון</a>`)}. ` : ""}המשימות נשמרות, ויתחילו כשהתקלה תיפתר.<small>הבדיקה האחרונה: ${new Date(health.at).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</small></p></section>` : "";
   const body = G.filter(([k]) => !taskF || k === taskF).map(([k, l]) => {
     const rs = q.filter((t) => tSt(t) === k).sort((a, b) => (b.updated || b.created || "").localeCompare(a.updated || a.created || "")); if (!rs.length) return "";
     const fold = !taskF && (k === "done" || k === "cancel"), open = !fold || tgopen.has(k), by = new Map(); for (const t of rs) by.set(key(t), [...(by.get(key(t)) || []), t]);
