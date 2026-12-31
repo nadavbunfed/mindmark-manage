@@ -1022,9 +1022,12 @@ $("links").addEventListener("click", async (e) => {
   linkBusy = false; render(); drawLinks();
 });
 // ---- תכנים: הקובץ mindmark/content/<חודש>.json, שורה לכל תוכן. נדב מסמן, מוסיף רשימה משלו, כותב הערות, קורא טיוטות ומאשר ----
-const CST = { proposed: ["הצעה", "st-new"], approved: ["בכתיבה", "st-work"], rewrite: ["נכתבת מחדש, עוד לא לקריאה", "st-work"], ask: ["שאלה אליך", "st-wait"], review: ["טיוטה מחכה לאישור שלך", "st-wait"], ready: ["אושר, בדרך לאתר", "st-work"], scheduled: ["מתוזמן", "st-check"], live: ["באוויר", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
+const CST = { proposed: ["הצעה", "st-new"], approved: ["בכתיבה", "st-work"], rewrite: ["בתיקון, עוד לא לקריאה", "st-work"], ask: ["שאלה אליך", "st-wait"], review: ["טיוטה מחכה לאישור שלך", "st-wait"], ready: ["אושר, בדרך לאתר", "st-work"], scheduled: ["מתוזמן", "st-check"], live: ["באוויר", "st-done"], rejected: ["לא עכשיו", "st-cancel"] };
 const CTYPES = ["מאמר", "עמוד שירות", "שיפור עמוד קיים"];
 let cont = null, contSha = null, contBusy = false, sites = [];
+const cfix = {}; // הערות לתיקון שעוד לא נשלחו
+// המועד שהבטחנו: טיוטה עד יומיים אחרי הסימון או התשובה, תיקון עד יום אחרי ההערות
+const dueC = (r) => { const f = (r.fixes || []).filter((x) => !x.done).at(-1), at = r.status === "rewrite" ? f?.at : r.status === "approved" && !r.file && !asks(r) ? (r.answers || []).at(-1)?.at || r.approved : ""; return at ? new Date(Date.parse(at) + (f ? 1 : 2) * 864e5).toLocaleDateString("sv-SE", { timeZone: "Asia/Jerusalem" }) : ""; };
 const cpick = {}, drafts2 = {}, cadd = { slug: "", type: "מאמר", list: "", notes: "" }, cans = {}, gopen = new Set(), gans = {};
 let gen = null;
 const gmsg = (g) => `היי${g.who && !/איכות/.test(g.who) ? ` ${g.who.split(" ")[0]}` : ""}, אני מכין תוכן חדש לאתר ${g.domain} ורוצה שיהיה כתוב בו מה שנכון אצלך. אפשר לענות בהודעה קולית, קצר ובמילים שלך. מה שלא רלוונטי, דלג.\n\n${g.questions.map((q, i) => `${i + 1}. ${q}`).join("\n\n")}`;
@@ -1068,7 +1071,7 @@ function drawContAll(box) {
     return `<button type="button" class="stc" data-cs="${esc(s.slug)}" style="--pc:${pCol(s.slug)}"><span class="sth"><i></i><b>${esc(proj[s.slug]?.[1] || s.domain)}</b></span>${stack(C2, q, cSt)}${nxt ? `<span class="nxt"><b>הבא לעלות:</b> ${esc(nxt.topic)}, ${hdate(nxt.date)}</span>` : ""}</button>`; }).join("");
   const head = nextBand(nb.c, cSt, ["טיוטה אחת", "טיוטות"]) + two(contV, "data-cv", [all.length - P.length, "תכנים", "אושרו, נכתבים, מתוזמנים או באוויר"], [P.length, "הצעות לתכנים", "רעיונות שעוד לא בחרת"]);
   const pg = (R, at, li) => sites.map((s) => [s, R.filter((r) => r.site.slug === s.slug)]).filter((x) => x[1].length).map(([s, q]) => `<section class="box prp" style="--pc:${pCol(s.slug)}"><div class="bh"><h2><i></i>${esc(proj[s.slug]?.[1] || s.domain)}<small>${many(q.length, "הצעה אחת", "הצעות")}</small></h2><button class="btn ghost" type="button" ${at}="${esc(s.slug)}">לבחור מההצעות</button></div><ul class="rws">${q.map(li).join("")}</ul></section>`).join("");
-  if (isP) { box.innerHTML = head + `<p class="pnote">הצעה היא רק רעיון. שום דבר לא נכתב עד שאתה בוחר בה.</p>` + (pg(P, "data-cs", li) || `<div class="card empty">אין הצעות שמחכות ב${mName(month)}.</div>`) + (n ? `<div class="card lkbar"><span class="tm">יש בחירות שעוד לא נשמרו.</span><button class="btn" type="button" data-ct="save">שמירת הבחירות (${n})</button></div>` : ""); return; }
+  if (isP) { box.innerHTML = head + `<p class="pnote">הצעה היא רק רעיון. שום דבר לא נכתב עד שאתה בוחר בה. מה שתסמן נכנס לכתיבה מיד, והטיוטות מוכנות לקריאה תוך יומיים.</p>` + (pg(P, "data-cs", li) || `<div class="card empty">אין הצעות שמחכות ב${mName(month)}.</div>`) + (n ? `<div class="card lkbar"><span class="tm">יש בחירות שעוד לא נשמרו.</span><button class="btn" type="button" data-ct="save">שמירת הבחירות (${n})</button></div>` : ""); return; }
   box.innerHTML = head + flow(C2, R, cSt, contF, "data-cf")
     + `<section class="box"><h2>${contF ? S[contF][1] : "מחכה לך"}</h2>${list.length ? `<ul class="rws">${list.map(li).join("")}</ul>` : `<p class="tm" style="margin:0">${contF ? "אין כרגע תכנים בשלב הזה." : P.length ? "אין טיוטות או שאלות שמחכות. אפשר לבחור מתוך ההצעות לתכנים." : "שום דבר לא מחכה לך החודש."}</p>`}</section>`
     + cal + `<h2 class="oh2">לפי אתר</h2>${cards ? `<div class="stg">${cards}</div>` : ""}${none(sites.filter((s) => !R.some((r) => r.site.slug === s.slug)), "data-cs", `אין תכנים ב${mName(month)}. לחיצה פותחת, ואפשר להוסיף משלך:`)}`
@@ -1307,8 +1310,8 @@ function contCard(r) {
   }
   const url = r.url && !/^https?:/.test(r.url) ? `https://${contRows().find((x) => x.id === r.id)?.site.domain}${r.url}` : r.url;
   return `<div class="card ct" data-cid="${esc(r.id)}"><span class="d">${hdate(r.date)}</span><span class="tt">${esc(r.topic)}</span><span class="pill ${st[1]}">${st[0]}</span>
-    <div class="more tm">${meta}${r.notes ? `<div class="dt">${esc(r.notes)}</div>` : ""}${miss}${r.status === "live" && url ? `<div><a href="${esc(url)}" target="_blank" rel="noopener">לעמוד באתר</a></div>` : ""}</div>
-    ${r.file && !["live", "rewrite"].includes(r.status) ? `<div class="more art">${d ? `${d.edit ? `<label class="tm" for="dr-${esc(r.id)}">הטיוטה. אפשר לתקן כאן</label><textarea id="dr-${esc(r.id)}" data-dr="1">${esc(d.body)}</textarea>` : `<div class="read">${mdHtml(d.body)}</div>`}<div class="row">${r.status === "review" ? `<button class="btn" type="button" data-ct="ok">אישור הטיוטה</button>` : ""}<button class="btn ghost" type="button" data-ct="${d.edit ? "savedr" : "edit"}">${d.edit ? "שמירת התיקונים" : "תיקון הטקסט"}</button><button class="lnk" type="button" data-ct="close">סגירה</button></div>` : `<div><button class="btn ghost" type="button" data-ct="open">קריאת הטיוטה</button></div>`}</div>` : ""}</div>`;
+    <div class="more tm">${meta}${r.notes ? `<div class="dt">${esc(r.notes)}</div>` : ""}${miss}${dueC(r) ? `<div>${r.status === "rewrite" ? "התיקון מוכן עד" : "הטיוטה מוכנה עד"} ${hdate(dueC(r))}</div>` : ""}${(r.fixes || []).map((x) => `<div class="dt"><b>ההערות שלך:</b> ${esc(x.note)}${x.did ? `<br><b>מה תוקן:</b> ${esc(x.did)}` : ""}</div>`).join("")}${r.status === "live" && url ? `<div><a href="${esc(url)}" target="_blank" rel="noopener">לעמוד באתר</a></div>` : ""}</div>
+    ${r.file && !["live", "rewrite"].includes(r.status) ? `<div class="more art">${d ? `${d.edit ? `<label class="tm" for="dr-${esc(r.id)}">הטיוטה. אפשר לתקן כאן</label><textarea id="dr-${esc(r.id)}" data-dr="1">${esc(d.body)}</textarea>` : `<div class="read">${mdHtml(d.body)}</div>`}<div class="row">${r.status === "review" ? `<button class="btn" type="button" data-ct="ok">אישור הטיוטה</button>` : ""}<button class="btn ghost" type="button" data-ct="${d.edit ? "savedr" : "edit"}">${d.edit ? "שמירת התיקונים" : "תיקון הטקסט"}</button><button class="lnk" type="button" data-ct="close">סגירה</button></div>${r.status === "review" ? `<label class="tm" for="fx-${esc(r.id)}">הערות לתיקון. שירה מתקנת ומחזירה אליך עד יום<textarea rows="4" id="fx-${esc(r.id)}" data-fx="1" style="min-height:96px" placeholder="למשל: הפתיחה ארוכה מדי, וחסר מחיר">${esc(cfix[r.id] || "")}</textarea></label><div class="row"><button class="btn ghost" type="button" data-ct="fix">החזרה לשירה עם ההערות</button></div>` : ""}` : `<div><button class="btn ghost" type="button" data-ct="open">קריאת הטיוטה</button></div>`}</div>` : ""}</div>`;
 }
 // הטיוטה כמו שהגולש יקרא אותה: בלי טבלת הראש ובלי ההערות הפנימיות
 const BODY = /(<!--\s*body:start\s*-->)([\s\S]*?)(<!--\s*body:end\s*-->)/;
@@ -1333,6 +1336,7 @@ $("contents").addEventListener("input", (e) => {
   if (e.target.dataset.a) { cadd[e.target.dataset.a] = e.target.value; return; }
   const c = e.target.closest("[data-cid]"); if (!c) return; const id = c.dataset.cid;
   if (e.target.dataset.an) { cans[id] = e.target.value; return; }
+  if (e.target.dataset.fx) { cfix[id] = e.target.value; return; }
   if (e.target.dataset.dr) { drafts2[id].body = e.target.value; return; }
   const k = e.target.dataset.k; if (!k) return;
   const r = contRows().find((x) => x.id === id), p = (cpick[id] ??= {});
@@ -1355,15 +1359,21 @@ $("contents").addEventListener("click", async (e) => {
   contBusy = true; b.disabled = true; const iso = new Date().toISOString();
   try {
     if (act === "open") { const f = await getFile(r.file); if (!f) throw new Error("הטיוטה לא נמצאה"); drafts2[id] = { full: f.text, body: (f.text.match(BODY)?.[2] ?? f.text).trim(), sha: f.sha, edit: false }; }
-    if (act === "savedr" || act === "ok") {
+    if (act === "fix" && !(cfix[id] || "").trim()) throw new Error("כתוב קודם מה לתקן");
+    if (act === "savedr" || act === "ok" || act === "fix") {
       const full = BODY.test(d.full) ? d.full.replace(BODY, (_, a, x, z) => `${a}\n\n${d.body.trim()}\n\n${z}`) : d.body;
       if (d.edit) { d.sha = await putFile(r.file, full, d.sha, `נדב: תיקן טיוטה – ${r.topic}`.slice(0, 120)); d.full = full; }
       if (act === "ok") {
         await saveCont((t) => { const x = t.sites.flatMap((s) => s.rows).find((y) => y.id === id); x.status = "ready"; x.approvedDraft = iso; x.updated = iso; }, `נדב: אישר טיוטה – ${r.topic}`.slice(0, 120));
         await contTask(r.site.slug, "עומר", "content-up", `להעלות ולתזמן: ${r.topic}`, [r], `אישר את הטיוטה במסך${r.date ? `, לפרסום ב-${hdate(r.date)}` : ""}`, 0);
         delete drafts2[id];
+      } else if (act === "fix") {
+        const note = cfix[id].trim();
+        await saveCont((t) => { const x = t.sites.flatMap((s) => s.rows).find((y) => y.id === id); (x.fixes ||= []).push({ note, at: iso }); x.status = "rewrite"; x.updated = iso; }, `נדב: הערות לטיוטה – ${r.topic}`.slice(0, 120));
+        await contTask(r.site.slug, "שירה", "content-fix", `לתקן לפי ההערות: ${r.topic}`, [r], "החזיר את הטיוטה עם הערות. אישור לתקן, לא לפרסם", 0);
+        delete cfix[id]; delete drafts2[id];
       } else d.edit = false;
-      say(act === "ok" ? "הטיוטה אושרה. עומר מכין את ההעלאה." : "התיקונים נשמרו."); if (act === "ok") refresh(true);
+      say(act === "ok" ? "הטיוטה אושרה. עומר מכין את ההעלאה." : act === "fix" ? "ההערות נשלחו. שירה מתקנת, והטיוטה חוזרת לכאן עד יום." : "התיקונים נשמרו."); if (act !== "savedr") refresh(true);
     }
     if (act === "gsave") {
       const a = (gans[gk] ?? gen.sites[gk].answers).trim(); if (!a) throw new Error("אין עדיין תשובות לשמור");
@@ -1384,7 +1394,7 @@ $("contents").addEventListener("click", async (e) => {
       for (const k in want) delete cpick[k];
       let n = 0, i = 0;
       for (const s of cont.sites) { const rows = s.rows.filter((x) => want[x.id]?.on && x.status === "approved"); if (!rows.length) continue; n += rows.length; await contTask(s.slug, "שירה", "content", `לכתוב ${rows.length} תכנים ל-${s.domain}`, rows, `סימן במסך ${rows.length} תכנים. אישור לכתוב, לא לפרסם`, i++); }
-      say(n ? `${n} תכנים אושרו. שירה מתחילה לכתוב, והטיוטות יחכו כאן לאישור שלך.` : "השינויים נשמרו."); refresh(true);
+      say(n ? `${n === 1 ? "תוכן אחד אושר" : `${n} תכנים אושרו`}. שירה מתחילה לכתוב, והטיוטות מוכנות לקריאה כאן תוך יומיים. כשהכול מוכן יוצא אליך מייל.` : "השינויים נשמרו."); refresh(true);
     }
     if (act === "add") {
       const site = sites.find((s) => s.slug === curSite), list = [...new Set(cadd.list.split("\n").map((x) => x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean))];
